@@ -2,9 +2,9 @@ import { Product } from "./types";
 import { productPhoto } from "@/content/photos";
 
 const seasonalDisclaimer = {
-  ru: "Итоговая композиция совпадает с каталогом на 95-99%. Возможны минимальные сезонные отличия в оттенках и сортах цветов, не нарушающие общую геометрию, характер и премиальный уровень букета.",
-  en: "The final arrangement will correspond to the catalogue design by approximately 95-99%. Minor seasonal variations in flower varieties and shades may occur without changing the overall shape, character or premium standard of the bouquet.",
-  it: "La composizione finale corrispondera al modello del catalogo per circa il 95-99%. Sono possibili minime variazioni stagionali nelle varieta e nelle tonalita dei fiori, senza modificare la geometria, il carattere o il livello premium del bouquet."
+  ru: "Каждый букет уникален. С учетом сезонности и наличия цветов состав композиции может отличаться от фотографий в каталоге. Мы создадим для вас букет в схожей стилистике и цветовой гамме, сохранив его характер, эстетику и высокий уровень исполнения.",
+  en: "Every bouquet is unique. Depending on the season and flower availability, the composition may differ from the catalogue photographs. We will create a bouquet for you in a similar style and colour palette, preserving its character, aesthetic and high standard of craftsmanship.",
+  it: "Ogni bouquet è unico. In base alla stagione e alla disponibilità dei fiori, la composizione può differire dalle fotografie del catalogo. Creeremo per voi un bouquet con stile e palette di colori simili, conservandone il carattere, l'estetica e l'alto livello di esecuzione."
 };
 
 const care = {
