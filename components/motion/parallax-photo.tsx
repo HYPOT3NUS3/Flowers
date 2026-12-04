@@ -20,10 +20,10 @@ export function ParallaxPhoto({ children, className }: { children: ReactNode; cl
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           root.current,
-          { yPercent: -7, scale: 1.14 },
+          { yPercent: -3, scale: 1.07 },
           {
-            yPercent: 7,
-            scale: 1.14,
+            yPercent: 3,
+            scale: 1.07,
             ease: "none",
             scrollTrigger: {
               trigger: root.current?.parentElement,

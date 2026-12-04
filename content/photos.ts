@@ -86,7 +86,7 @@ const boat: Photo = {
     it: "Motoscafo in legno sul Lago di Como davanti a una villa gialla tra i cipressi"
   },
   // Keeps the villa and the boat together while the photo drifts.
-  focus: { band: "30% 62%" }
+  focus: { band: "30% 65%" }
 };
 
 const studio: Photo = {

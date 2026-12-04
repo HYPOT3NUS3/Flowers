@@ -114,7 +114,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
         <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
           <ParallaxPhoto className="absolute inset-0 will-change-transform">
-            <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 115vw, 70vw" className="object-cover" style={{ objectPosition: photos.homeBand.focus.band }} />
+            <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 160vw, 70vw" className="object-cover max-md:!w-[146%] max-md:!max-w-none" style={{ objectPosition: photos.homeBand.focus.band }} />
           </ParallaxPhoto>
         </div>
         <div className="flex flex-col justify-center px-4 py-14 md:px-16 md:py-20 lg:px-24">
