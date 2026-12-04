@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { MessageCircle, Truck, Clock } from "lucide-react";
+import { MessageCircle, Ruler, Truck, Clock } from "lucide-react";
 import { isBespokeProduct, Product } from "@/content/products/types";
 import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
@@ -129,6 +129,10 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         <li className="flex items-center gap-3">
           <Clock size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
           {t("Минимальное время подготовки:", "Minimum lead time:", "Tempo minimo di preparazione:")} {product.minimumLeadTimeHours} {t("ч", "h", "ore")}
+        </li>
+        <li className="flex items-center gap-3">
+          <Ruler size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
+          {t("Размер букета согласуем индивидуально в WhatsApp.", "Bouquet size is agreed individually on WhatsApp.", "La dimensione del bouquet si concorda individualmente su WhatsApp.")}
         </li>
         <li>
           <a href={whatsappUrl(`${t("Здравствуйте! Вопрос о букете", "Hello! A question about", "Buongiorno! Una domanda su")} ${title}`)} className="flex min-h-11 items-center gap-3 text-ink underline-offset-4 hover:underline">
