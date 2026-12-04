@@ -21,8 +21,5 @@ Not used any more, kept on purpose: `hero.jpg`, `weddings.jpg`, `service-bouquet
 `service-collections.jpg`, `service-events.jpg`, `service-proposals.jpg`, `studio.jpg`.
 
 Remove metadata (including GPS location) from a photo before adding it here.
-When you replace a Commons product photo, also delete its name from the "Photos:" credit line in
-`components/layout/footer.tsx`.
-
 Tips for photos that look professional: daylight from a window, no flash, the same
 background and light for all product shots, flowers filling most of the frame.

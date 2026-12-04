@@ -59,11 +59,6 @@ export function Footer({ locale }: { locale: Locale }) {
             </div>
           </form>
         </div>
-        <p className="col-span-2 border-t border-[var(--border)] pt-4 text-xs leading-5 text-graphite lg:col-span-4">
-          {/* Stand-in photographs from Wikimedia Commons: remove each credit when its photo is replaced. */}
-          Some product photos: Rodion Kutsaev (CC0), Jina Lee (CC BY-SA 3.0), Downtowngal (CC BY-SA 4.0), Alvin Mahmudov (CC0), George E. Koronaios (CC BY-SA 4.0), Megala Shankar (CC BY-SA 4.0), direct2Florist (CC BY 2.0), via{" "}
-          <a href="https://commons.wikimedia.org" className="underline underline-offset-2">Wikimedia Commons</a>.
-        </p>
       </div>
     </footer>
   );
