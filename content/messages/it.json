@@ -1,9 +1,9 @@
 {
   "common": {
     "shop": "Scopri le collezioni",
-    "bespoke": "Ordine su misura",
+    "bespoke": "Un bouquet per il tuo budget",
     "addToBag": "Aggiungi alla borsa",
-    "requestBespoke": "Richiedi su misura",
+    "requestBespoke": "Invia una richiesta",
     "continueShopping": "Continua lo shopping",
     "checkout": "Vai al checkout",
     "subtotal": "Subtotale",
@@ -29,7 +29,7 @@
     "bespokeTitle": "Una composizione creata esclusivamente per voi.",
     "eventsTitle": "Prossimi eventi",
     "weddingTitle": "Matrimoni sul Lago di Como",
-    "weddingText": "Cerimonie intime, ville, cene sull'acqua e grandi celebrazioni con una regia floreale precisa.",
+    "weddingText": "Cerimonie intime, ville, cene sull'acqua e grandi feste, con fiori curati fino all'ultimo stelo.",
     "weddingCta": "Organizza il tuo matrimonio",
     "instagram": "Instagram dello studio",
     "deliveryTitle": "Consegna a Como",
@@ -37,7 +37,7 @@
   },
   "shop": {
     "title": "Collezioni",
-    "intro": "Bouquet d'autore, ceste, composizioni e ordini su misura per momenti speciali.",
+    "intro": "Bouquet d'autore, ceste e composizioni per i momenti speciali, anche secondo il tuo budget.",
     "count": "prodotti",
     "empty": "Nessun prodotto corrisponde a questi filtri.",
     "category": "Categoria"

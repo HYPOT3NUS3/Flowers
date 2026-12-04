@@ -20,6 +20,12 @@ export const siteSettings = {
     en: "Lake Como, Italy",
     it: "Lago di Como, Italia"
   } satisfies LocalizedText,
+  // Legal identity shown in the footer and the legal pages. [Brackets] = still to be provided by the owner.
+  legal: {
+    companyName: "[Ragione sociale]",
+    vatNumber: "[P.IVA]",
+    registeredAddress: "[Indirizzo della sede]"
+  },
   openingHours: {
     ru: "Пн-Сб 10:00-19:00",
     en: "Mon-Sat 10:00-19:00",

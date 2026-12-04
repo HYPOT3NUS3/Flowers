@@ -16,7 +16,7 @@ const categories = [
   { id: "roses", label: { ru: "Розы", en: "Roses", it: "Rose" } },
   { id: "table", label: { ru: "Настольные композиции", en: "Table arrangements", it: "Composizioni da tavola" } },
   { id: "gifts", label: { ru: "Подарки", en: "Gifts", it: "Regali" } },
-  { id: "bespoke", label: { ru: "Индивидуальные", en: "Bespoke", it: "Su misura" } }
+  { id: "bespoke", label: { ru: "По запросу", en: "On request", it: "Su richiesta" } }
 ];
 
 export function ShopCatalogue({ locale }: { locale: Locale }) {
@@ -95,7 +95,7 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
           </div>
         </div>
         <p className="mt-6 text-sm text-graphite" role="status">
-          {filtered.length} {t("товаров", "arrangements", "composizioni")}
+          {countLabel(filtered.length, locale)}
         </p>
         {filtered.length ? (
           <div className="product-grid mt-4">
@@ -110,4 +110,12 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
       </div>
     </div>
   );
+}
+
+/** "1 композиция / 3 композиции / 12 композиций", "1 arrangement", "1 composizione". */
+function countLabel(count: number, locale: Locale) {
+  if (locale === "en") return `${count} ${count === 1 ? "arrangement" : "arrangements"}`;
+  if (locale === "it") return `${count} ${count === 1 ? "composizione" : "composizioni"}`;
+  const form = new Intl.PluralRules("ru").select(count);
+  return `${count} ${form === "one" ? "композиция" : form === "few" ? "композиции" : "композиций"}`;
 }

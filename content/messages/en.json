@@ -1,9 +1,9 @@
 {
   "common": {
     "shop": "View collections",
-    "bespoke": "Bespoke order",
+    "bespoke": "A bouquet to your budget",
     "addToBag": "Add to bag",
-    "requestBespoke": "Request bespoke",
+    "requestBespoke": "Send a request",
     "continueShopping": "Continue shopping",
     "checkout": "Proceed to checkout",
     "subtotal": "Subtotal",
@@ -29,7 +29,7 @@
     "bespokeTitle": "An arrangement created entirely for you.",
     "eventsTitle": "Upcoming events",
     "weddingTitle": "Lake Como weddings",
-    "weddingText": "Intimate ceremonies, villas, dinners by the water and large celebrations with precise floral direction.",
+    "weddingText": "Intimate ceremonies, villas, dinners by the water and grand celebrations, with flowers planned down to the last stem.",
     "weddingCta": "Plan your wedding",
     "instagram": "Studio Instagram",
     "deliveryTitle": "Delivery across Como",
@@ -37,7 +37,7 @@
   },
   "shop": {
     "title": "Collections",
-    "intro": "Signature bouquets, baskets, arrangements and bespoke orders for special moments.",
+    "intro": "Signature bouquets, baskets and arrangements for special moments, and bouquets made to your budget.",
     "count": "products",
     "empty": "No products match these filters.",
     "category": "Category"
@@ -50,7 +50,7 @@
     "care": "Care",
     "delivery": "Delivery",
     "related": "Related arrangements",
-    "seasonal": "Seasonal disclaimer",
+    "seasonal": "Seasonal note",
     "dateTooEarly": "The earliest possible delivery date is {date}."
   },
   "checkout": {

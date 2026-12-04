@@ -53,7 +53,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           <div data-enter className="hero-actions order-3 grid gap-2.5 px-4 py-6 sm:flex sm:flex-wrap md:order-none md:max-w-md md:p-0 md:pt-6">
             <Link href={`/${locale}/shop`} className="button-primary">{shopLabel}</Link>
             <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary">
-              {pick("Индивидуальный заказ", "Bespoke order", "Ordine su misura")}
+              {pick("Букет под ваш бюджет", "A bouquet to your budget", "Un bouquet per il tuo budget")}
             </Link>
           </div>
         </div>

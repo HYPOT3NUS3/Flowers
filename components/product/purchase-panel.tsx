@@ -27,7 +27,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
-  const buyLabel = isBespoke ? t("Запросить индивидуально", "Request bespoke", "Richiedi su misura") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
+  const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
 
   // Phones: when the main button is off screen, a buy bar with the price stays at the bottom.
   useEffect(() => {
@@ -72,7 +72,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
 
   return (
     <div className="px-4 pt-6 md:sticky md:top-28 md:px-0 md:pt-0">
-      <nav aria-label="Breadcrumb" className="text-sm text-graphite">
+      <nav aria-label={t("Навигационная цепочка", "Breadcrumb", "Percorso di navigazione")} className="text-sm text-graphite">
         <Link href={`/${locale}/shop`} className="underline-offset-4 hover:underline">{t("Коллекции", "Collections", "Collezioni")}</Link>
         <span aria-hidden="true" className="mx-2">/</span>
         <span className="text-ink">{title}</span>
@@ -132,12 +132,12 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         </li>
         <li className="flex items-center gap-3">
           <Ruler size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
-          {t("Размер букета согласуем индивидуально в WhatsApp.", "Bouquet size is agreed individually on WhatsApp.", "La dimensione del bouquet si concorda individualmente su WhatsApp.")}
+          {t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")}
         </li>
         <li>
-          <a href={whatsappUrl(`${t("Здравствуйте! Вопрос о букете", "Hello! A question about", "Buongiorno! Una domanda su")} ${title}`)} className="flex min-h-11 items-center gap-3 text-ink underline-offset-4 hover:underline">
+          <a href={whatsappUrl(t(`Здравствуйте! У меня вопрос о композиции «${title}».`, `Hello! I have a question about “${title}”.`, `Buongiorno! Ho una domanda sulla composizione «${title}».`))} className="flex min-h-11 items-center gap-3 text-ink underline-offset-4 hover:underline">
             <MessageCircle size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
-            {t("Вопрос о букете? Напишите в WhatsApp", "A question about this bouquet? Ask on WhatsApp", "Una domanda su questo bouquet? Scrivici su WhatsApp")}
+            {t("Есть вопрос? Напишите в WhatsApp", "A question? Ask us on WhatsApp", "Una domanda? Scrivici su WhatsApp")}
           </a>
         </li>
       </ul>

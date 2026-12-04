@@ -20,6 +20,9 @@ export function Footer({ locale }: { locale: Locale }) {
                 ? "Flowers Boutique. Floristica d'autore, consegne, matrimoni, proposte e workshop sul Lago di Como."
                 : "Flowers Boutique. Artful floristry, delivery, weddings, proposals and workshops on Lake Como."}
           </p>
+          <p className="mt-3 text-xs leading-5 text-graphite">
+            {siteSettings.legal.companyName} · P.IVA {siteSettings.legal.vatNumber}
+          </p>
         </div>
         <div>
           <p className="label">{locale === "ru" ? "Навигация" : locale === "it" ? "Navigazione" : "Navigation"}</p>

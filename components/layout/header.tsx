@@ -127,7 +127,7 @@ export function Header({ locale }: { locale: Locale }) {
             <ChevronRight className="mobile-menu-arrow" size={19} />
           </Link>
           <Link href={`/${locale}/contact?service=bespoke`} className="button-primary mt-5 w-full" onClick={() => setOpen(false)}>
-            {locale === "ru" ? "Индивидуальный заказ" : locale === "it" ? "Ordine su misura" : "Bespoke order"}
+            {locale === "ru" ? "Букет под ваш бюджет" : locale === "it" ? "Un bouquet per il tuo budget" : "A bouquet to your budget"}
           </Link>
         </nav>
       </dialog>

@@ -19,7 +19,7 @@ export const products: Product[] = [
   {
     id: "p-001",
     slug: "soft-elegance",
-    title: { ru: "Нежная элегантность", en: "Soft Elegance", it: "Delicata eleganza" },
+    title: { ru: "Нежная элегантность", en: "Soft Elegance", it: "Eleganza delicata" },
     shortDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
     fullDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
     exactPrice: 120,
@@ -33,7 +33,7 @@ export const products: Product[] = [
     available: true,
     madeToOrder: false,
     minimumLeadTimeHours: 24,
-    seoTitle: { ru: "Нежная элегантность - букет", en: "Soft Elegance bouquet", it: "Bouquet Delicata eleganza" },
+    seoTitle: { ru: "Нежная элегантность - букет", en: "Soft Elegance bouquet", it: "Bouquet Eleganza delicata" },
     seoDescription: { ru: "Авторский букет с доставкой по Комо.", en: "Signature bouquet with delivery across Como.", it: "Bouquet d'autore con consegna a Como." }
   },
   {
@@ -165,7 +165,7 @@ export const products: Product[] = [
     exactPrice: 420,
     images: [productPhoto("garden-of-dreams")],
     categories: ["signature", "gifts"],
-    flowerComposition: { ru: "Гортензии, розы, кустовые розы, маттиола.", en: "Hydrangeas, roses, spray roses and stock.", it: "Ortensie, rose, rose a mazzetti e violacciocche." },
+    flowerComposition: { ru: "Гортензии, розы, кустовые розы, маттиола.", en: "Hydrangeas, roses, spray roses and stock.", it: "Ortensie, rose, rose ramificate e violacciocche." },
     sizeDescription: { ru: "Композиция в корзине.", en: "Basket arrangement.", it: "Composizione in cesto." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -220,12 +220,12 @@ export const products: Product[] = [
     id: "p-011",
     slug: "million-kisses",
     title: { ru: "Миллион поцелуев", en: "Million Kisses", it: "Un milione di baci" },
-    shortDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose a mazzetti a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
-    fullDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose a mazzetti a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
+    shortDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose ramificate a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
+    fullDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose ramificate a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
     exactPrice: 700,
     images: [productPhoto("million-kisses")],
     categories: ["bespoke", "table"],
-    flowerComposition: { ru: "Пионовидные кустовые розы.", en: "Peony-style spray roses.", it: "Rose a mazzetti a forma di peonia." },
+    flowerComposition: { ru: "Пионовидные кустовые розы.", en: "Peony-style spray roses.", it: "Rose ramificate a forma di peonia." },
     sizeDescription: { ru: "Композиция в корзине.", en: "Basket arrangement.", it: "Composizione in cesto." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -234,7 +234,7 @@ export const products: Product[] = [
     madeToOrder: true,
     minimumLeadTimeHours: 72,
     seoTitle: { ru: "Миллион поцелуев - корзина роз", en: "Million Kisses rose basket", it: "Cesto di rose Un milione di baci" },
-    seoDescription: { ru: "Корзина пионовидных кустовых роз от Flowers Boutique.", en: "A basket of peony-style spray roses by Flowers Boutique.", it: "Cesto di rose a mazzetti di Flowers Boutique." }
+    seoDescription: { ru: "Корзина пионовидных кустовых роз от Flowers Boutique.", en: "A basket of peony-style spray roses by Flowers Boutique.", it: "Cesto di rose ramificate di Flowers Boutique." }
   },
   {
     id: "p-012",

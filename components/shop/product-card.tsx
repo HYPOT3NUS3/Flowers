@@ -13,7 +13,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   const title = text(product.title, locale);
   const isBespoke = product.exactPrice >= 500;
   const addLabel = locale === "ru" ? "В корзину" : locale === "it" ? "Aggiungi al carrello" : "Add to cart";
-  const bespokeLabel = locale === "ru" ? "Индивидуально" : locale === "it" ? "Su misura" : "Bespoke";
+  const bespokeLabel = locale === "ru" ? "Запросить" : locale === "it" ? "Richiedi" : "Request";
 
   return (
     <article className="group flex h-full min-w-0 flex-col">
