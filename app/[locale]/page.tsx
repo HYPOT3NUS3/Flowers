@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -28,29 +29,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
   return (
     <>
-      {/* 1. Hero: the photograph bleeds to the screen edge; on phones it fills the first screen. */}
-      <section className="home-hero relative isolate grid min-h-[calc(100svh-6.75rem)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <div data-enter className="hero-photo absolute inset-0 -z-10 overflow-hidden md:relative md:inset-auto md:z-0 md:col-start-2 md:row-start-1">
+      {/* 1. Hero. Phones: headline and text on the pale sky, then the whole photograph, then the
+          buttons. From tablet up: copy beside the photograph, which bleeds to the screen edge. */}
+      <section className="home-hero hero-sky relative isolate flex flex-col md:grid md:min-h-[calc(100svh-6.75rem)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div data-enter className="hero-photo relative order-2 aspect-[var(--ratio)] overflow-hidden md:order-none md:col-start-2 md:row-start-1 md:aspect-auto" style={{ "--ratio": `${photos.hero.width} / ${photos.hero.height}` } as CSSProperties}>
           <Image
-            src={photos.hero}
-            alt={pick("Цветы у окна виллы на озере Комо", "Flowers by a villa window on Lake Como", "Fiori alla finestra di una villa sul Lago di Como")}
+            src={photos.hero.src}
+            alt={text(photos.hero.alt, locale)}
             fill
             priority
-            sizes="(max-width: 767px) 100vw, 53vw"
-            className="object-cover object-[50%_40%]"
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw"
+            className="object-cover"
+            style={{ objectPosition: photos.hero.focus.hero }}
           />
-          <div aria-hidden="true" className="hero-scrim absolute inset-0 md:hidden" />
         </div>
-        <div className="hero-copy flex flex-col justify-end px-4 pb-24 pt-40 text-porcelain md:col-start-1 md:row-start-1 md:justify-center md:py-16 md:pr-12 md:text-ink">
-          <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} className="editorial-title hero-title max-w-[11ch]" />
-          <div data-enter className="hero-actions mt-6 max-w-md md:mt-8">
-            <p className="text-base leading-7 text-[rgba(253,251,246,0.88)] md:text-lg md:text-graphite">{text(homeCopy.heroText, locale)}</p>
-            <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap">
-              <Link href={`/${locale}/shop`} className="button-primary">{shopLabel}</Link>
-              <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary hero-secondary">
-                {pick("Индивидуальный заказ", "Bespoke order", "Ordine su misura")}
-              </Link>
+        <div className="hero-copy contents text-ink md:col-start-1 md:row-start-1 md:flex md:flex-col md:justify-center md:py-16 md:pr-12">
+          <div className="relative z-10 order-1 px-4 pt-8 md:order-none md:p-0">
+            <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} className="editorial-title hero-title max-w-[11ch]" />
+            <div data-enter className="mt-4 max-w-md md:mt-8">
+              <p className="text-base leading-7 text-ink md:text-lg md:text-graphite">{text(homeCopy.heroText, locale)}</p>
             </div>
+          </div>
+          <div data-enter className="hero-actions order-3 grid gap-2.5 px-4 py-6 sm:flex sm:flex-wrap md:order-none md:max-w-md md:p-0 md:pt-6">
+            <Link href={`/${locale}/shop`} className="button-primary">{shopLabel}</Link>
+            <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary">
+              {pick("Индивидуальный заказ", "Bespoke order", "Ordine su misura")}
+            </Link>
           </div>
         </div>
       </section>
@@ -92,8 +96,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       {/* 4. Studio: a large photograph beside the philosophy, set like a magazine page. */}
       <section className="section-pad">
         <div className="container-shell grid items-center gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:gap-16">
-          <div data-reveal="image" className="photo-frame relative aspect-[4/3] overflow-hidden rounded-[0.6rem] md:aspect-[5/4]">
-            <Image src={photos.studio} alt={pick("Флорист собирает букет", "A florist arranging a bouquet", "Una fiorista compone un bouquet")} fill sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" />
+          <div data-reveal="image" className="photo-frame relative aspect-[4/5] overflow-hidden rounded-[0.6rem]">
+            <Image src={photos.studio.src} alt={text(photos.studio.alt, locale)} fill sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" style={{ objectPosition: photos.studio.focus.band }} />
           </div>
           <div>
             <h2 data-reveal="lines" className="section-title">{t("philosophyLabel")}</h2>
@@ -110,7 +114,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
         <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
           <ParallaxPhoto className="absolute inset-0 will-change-transform">
-            <Image src={photos.weddings} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+            <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 115vw, 70vw" className="object-cover" style={{ objectPosition: photos.homeBand.focus.band }} />
           </ParallaxPhoto>
         </div>
         <div className="flex flex-col justify-center px-4 py-14 md:px-16 md:py-20 lg:px-24">

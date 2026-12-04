@@ -1,9 +1,12 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { HeroTitle } from "@/components/motion/hero-title";
 import { ServiceTiles } from "@/components/services/service-tiles";
+import type { Photo } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
+import { text } from "@/lib/localization/strings";
 
 export function ServicePage({
   locale,
@@ -18,7 +21,7 @@ export function ServicePage({
   label: string;
   body: string;
   /** Hero photograph from content/photos.ts. */
-  photo: string;
+  photo: Photo;
   /** This page's path (e.g. "/weddings"), so its own tile is marked current. */
   href?: string;
 }) {
@@ -26,16 +29,16 @@ export function ServicePage({
 
   return (
     <>
-      {/* Hero: the same composition as the home page, with this service's photograph. */}
-      <section className="home-hero relative isolate grid min-h-[calc(100svh-6.75rem)] md:min-h-[min(calc(100svh-6.75rem),820px)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <div data-enter className="hero-photo absolute inset-0 -z-10 overflow-hidden md:relative md:inset-auto md:z-0 md:col-start-2 md:row-start-1">
-          <Image src={photo} alt="" fill priority sizes="(max-width: 767px) 100vw, 53vw" className="object-cover" />
-          <div aria-hidden="true" className="hero-scrim absolute inset-0 md:hidden" />
+      {/* Hero: phones show the whole photograph, then the copy, so nothing covers faces.
+          From tablet up: the same two columns as the home page. */}
+      <section className="home-hero relative isolate flex flex-col md:grid md:min-h-[min(calc(100svh-6.75rem),820px)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div data-enter className="hero-photo relative aspect-[var(--ratio)] overflow-hidden md:col-start-2 md:row-start-1 md:aspect-auto" style={{ "--ratio": `${photo.width} / ${photo.height}` } as CSSProperties}>
+          <Image src={photo.src} alt={text(photo.alt, locale)} fill priority quality={85} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw" className="object-cover" style={{ objectPosition: photo.focus.hero }} />
         </div>
-        <div className="hero-copy flex flex-col justify-end px-4 pb-24 pt-40 text-porcelain md:col-start-1 md:row-start-1 md:justify-center md:py-16 md:pr-12 md:text-ink">
-          <HeroTitle text={title} accent="" className="page-title hero-title max-w-[12ch] break-words" />
+        <div className="hero-copy flex flex-col justify-center px-4 py-8 text-ink md:col-start-1 md:row-start-1 md:py-16 md:pr-12">
+          <HeroTitle text={title} accent="" className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
           <div data-enter className="mt-6 max-w-md">
-            <p className="text-base leading-7 text-[rgba(253,251,246,0.88)] md:text-lg md:text-graphite">{body}</p>
+            <p className="text-base leading-7 text-graphite md:text-lg">{body}</p>
             <Link href={`/${locale}/contact?service=${encodeURIComponent(label)}`} className="button-primary mt-6 w-full sm:w-auto">
               {t("Отправить запрос", "Send enquiry", "Invia una richiesta")}
             </Link>

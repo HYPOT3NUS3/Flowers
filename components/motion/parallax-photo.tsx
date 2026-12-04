@@ -39,7 +39,7 @@ export function ParallaxPhoto({ children, className }: { children: ReactNode; cl
   );
 
   return (
-    <div ref={root} aria-hidden="true" className={className}>
+    <div ref={root} className={className}>
       {children}
     </div>
   );

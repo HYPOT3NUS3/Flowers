@@ -920,12 +920,6 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 @media (max-width: 767px) {
-  .hero-copy :focus-visible {
-    outline-color: var(--porcelain);
-  }
-}
-
-@media (max-width: 767px) {
   .whatsapp-float {
     min-height: 44px;
     min-width: 44px;
@@ -1018,16 +1012,6 @@ input[type="search"]::-webkit-search-decoration {
 @media (min-width: 768px) {
   .home-hero .hero-copy {
     padding-left: max(clamp(1rem, 2.5vw, 2.5rem), calc((100vw - 1480px) / 2));
-  }
-}
-
-/* On phones the hero copy sits on the photo, so the secondary button turns light. */
-@media (max-width: 767px) {
-  .hero-secondary {
-    color: var(--porcelain);
-    border-color: rgba(253, 251, 246, 0.7);
-    background-color: rgba(253, 251, 246, 0.08);
-    backdrop-filter: blur(6px);
   }
 }
 
@@ -1228,38 +1212,22 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/* On the phone hero the accent sits on the photo, so it stays light. */
-/* Phone hero: the copy sits on the photo, so a deep scrim covers the lower 60% and the
-   type gets a soft shadow. Measured on the brightest photo (white hydrangeas). */
-.hero-scrim {
-  background: linear-gradient(
-    to top,
-    rgb(var(--scrim-rgb) / 0.94) 0%,
-    rgb(var(--scrim-rgb) / 0.82) 38%,
-    rgb(var(--scrim-rgb) / 0.5) 62%,
-    rgb(var(--scrim-rgb) / 0.08) 85%
-  );
-}
-
+/* Phone home hero: the top of the photo is empty sky, so the headline sits on that same blue.
+   The photo slides up under the text by about a quarter of its own sky (the column starts lower),
+   and fades in so no edge shows. Black on this blue is about 10:1. */
 @media (max-width: 767px) {
-  .home-hero .hero-copy {
-    text-shadow: 0 1px 18px rgb(var(--scrim-rgb) / 0.45);
+  .home-hero.hero-sky {
+    background: #acb4ca;
   }
 
-  .home-hero .hero-title em {
-    color: var(--hero-accent);
+  .hero-sky .hero-photo {
+    margin-top: -32vw;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent, #000 22%);
   }
 
-  /* On the dark photo the primary turns light so it stays the first thing you see. */
-  .home-hero .button-primary {
+  .hero-sky .button-secondary {
     background-color: var(--porcelain);
-    border-color: var(--porcelain);
-    color: var(--button-dark);
-    text-shadow: none;
-  }
-
-  .home-hero .button-secondary {
-    text-shadow: none;
   }
 }
 

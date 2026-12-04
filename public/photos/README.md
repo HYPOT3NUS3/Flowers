@@ -1,28 +1,28 @@
 # Site photos: how to replace them
 
-Every photo on the site is a file in this folder. To use your own photo, save it over the
-file with **the same name**. Use JPG. No code change is needed.
+Photos live in this folder. The large ones are listed in `content/photos.ts` (file name, size,
+focal point, alt text in ru/en/it). Product photos are picked up by file name.
 
-If the old photo still shows, the dev server is serving a cached resized copy. Stop
-`npm run dev`, delete the folder `.next/cache/images`, and start it again. A production
-deploy rebuilds from scratch and is not affected.
+If an old photo still shows, the dev server is serving a cached resized copy. Stop it, delete
+`.next/cache/images`, and start again.
 
-The current files are temporary: AI-generated images and Wikimedia Commons stand-ins.
-When you replace a Commons photo, also delete its name from the "Photos:" credit line in
+| File | Where it shows |
+|---|---|
+| `hero-lake-como-gate.jpg` | Home, first screen |
+| `premium-collection-basket.jpg` | Tile: Premium collections; top of the Services page |
+| `events-workshop-florist.jpg` | Tile: Events and workshops |
+| `wedding-floristry-villa-couple.jpg` | Tile: Wedding floristry; top of Weddings page |
+| `marriage-proposal-boat-peonies.jpg` | Tile: Marriage proposal; top of Proposals page |
+| `studio-florist-carnation.jpg` | Home, studio section beside the philosophy |
+| `lake-como-boat-villa.jpg` | Home, drifting photo in the Weddings block |
+| `products/<slug>.jpg` | Product card and product page (temporary images) |
+
+Not used any more, kept on purpose: `hero.jpg`, `weddings.jpg`, `service-bouquets.jpg`,
+`service-collections.jpg`, `service-events.jpg`, `service-proposals.jpg`, `studio.jpg`.
+
+Remove metadata (including GPS location) from a photo before adding it here.
+When you replace a Commons product photo, also delete its name from the "Photos:" credit line in
 `components/layout/footer.tsx`.
-
-| File | Where it shows | Best shape |
-|---|---|---|
-| `hero.jpg` | Home, first screen (full height on phones) | Portrait, at least 1200 x 1500 |
-| `weddings.jpg` | Home, weddings section + Weddings tile | Portrait, at least 1200 x 1500 |
-| `studio.jpg` | Home, studio section | Landscape or portrait, at least 1200 wide |
-| `service-bouquets.jpg` | Tile: Premium collections + Services page top | Portrait 4:5, at least 1000 wide |
-| `service-proposals.jpg` | Home tile: Marriage proposals | Portrait 4:5, at least 1000 wide |
-| `service-events.jpg` | Home tile: Events and workshops | Portrait 4:5, at least 1000 wide |
-| `products/<slug>.jpg` | Product card + product page | Portrait 4:5, at least 1200 x 1500 |
-
-Product file names match the product slug in `content/products/products.ts`
-(for example `products/como-morning.jpg`).
 
 Tips for photos that look professional: daylight from a window, no flash, the same
 background and light for all product shots, flowers filling most of the frame.

@@ -6,7 +6,8 @@ const withNextIntl = createNextIntlPlugin("./lib/localization/request.ts");
 const nextConfig = {
   devIndicators: false,
   images: {
-    formats: ["image/avif", "image/webp"]
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85]
   }
 };
 
