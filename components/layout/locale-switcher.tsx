@@ -2,30 +2,90 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Locale, localeNames, locales } from "@/lib/localization/config";
 
-function switchLocale(pathname: string, nextLocale: Locale) {
+/** Same page, other language: swap the first path segment. */
+export function switchLocale(pathname: string, nextLocale: Locale) {
   const parts = pathname.split("/");
   parts[1] = nextLocale;
   return parts.join("/") || `/${nextLocale}`;
 }
 
-export function LocaleSwitcher({ locale, className = "" }: { locale: Locale; className?: string }) {
+function LocaleOptions({ locale, onPick }: { locale: Locale; onPick?: () => void }) {
   const pathname = usePathname();
+  const t = useTranslations("header");
+
+  return locales.map((item) => (
+    <Link
+      key={item}
+      href={switchLocale(pathname, item)}
+      hrefLang={item}
+      lang={item}
+      aria-label={t(`languageNames.${item}`)}
+      aria-current={item === locale ? "page" : undefined}
+      className="lang-glass-option"
+      onClick={onPick}
+    >
+      {localeNames[item]}
+    </Link>
+  ));
+}
+
+/**
+ * Header language switcher. Tablet and desktop: RU · EN · IT in one frosted pill.
+ * Phones: a single pill with the current language that opens the three choices below it.
+ */
+export function LocaleSwitcher({ locale }: { locale: Locale }) {
+  const t = useTranslations("header");
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
 
   return (
-    <nav className={`locale-switcher ${className}`} aria-label={locale === "ru" ? "Выбор языка" : locale === "it" ? "Selezione lingua" : "Language selection"}>
-      {locales.map((item) => (
-        <Link
-          key={item}
-          href={switchLocale(pathname, item)}
-          hrefLang={item}
-          aria-current={item === locale ? "page" : undefined}
-          className={`locale-switcher-pill ${item === locale ? "locale-switcher-pill-active" : ""}`}
-        >
-          {localeNames[item]}
-        </Link>
-      ))}
-    </nav>
+    <div ref={rootRef} className="lang-glass">
+      <nav className="lang-glass-inline lang-glass-surface" aria-label={t("languageList")}>
+        <LocaleOptions locale={locale} />
+      </nav>
+
+      <button
+        ref={triggerRef}
+        type="button"
+        className="lang-glass-trigger lang-glass-surface"
+        aria-expanded={open}
+        aria-controls={popoverId}
+        aria-label={t("languageButton", { language: t(`languageNames.${locale}`) })}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span aria-hidden="true">{localeNames[locale]}</span>
+        <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" className="lang-glass-chevron" />
+      </button>
+      {open ? (
+        <nav id={popoverId} className="lang-glass-popover lang-glass-surface" aria-label={t("languageList")}>
+          <LocaleOptions locale={locale} onPick={() => setOpen(false)} />
+        </nav>
+      ) : null}
+    </div>
   );
 }

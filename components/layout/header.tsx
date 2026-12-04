@@ -10,12 +10,7 @@ import { text } from "@/lib/localization/strings";
 import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { BrandLogo } from "@/components/layout/brand-logo";
-
-function switchLocale(pathname: string, nextLocale: Locale) {
-  const parts = pathname.split("/");
-  parts[1] = nextLocale;
-  return parts.join("/") || `/${nextLocale}`;
-}
+import { LocaleSwitcher, switchLocale } from "@/components/layout/locale-switcher";
 
 export function Header({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
@@ -76,19 +71,7 @@ export function Header({ locale }: { locale: Locale }) {
               <Link href={`/${locale}/shop?search=1`} className="hidden min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-ink hover:text-porcelain md:flex" aria-label={labels.search}>
                 <Search size={18} />
               </Link>
-              <div className="hidden items-center gap-1 rounded-full border border-[var(--border)] bg-porcelain/65 px-2 py-1 min-[1120px]:flex">
-                {locales.map((item) => (
-                  <Link
-                    key={item}
-                    href={switchLocale(pathname, item)}
-                    hrefLang={item}
-                    aria-current={item === locale ? "page" : undefined}
-                    className={`rounded-full px-1.5 py-1 text-xs uppercase tracking-[0.07em] transition ${item === locale ? "bg-ink text-porcelain" : "text-graphite hover:text-ink"}`}
-                  >
-                    {item}
-                  </Link>
-                ))}
-              </div>
+              <LocaleSwitcher locale={locale} />
               <button className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-ink hover:text-porcelain" aria-label={labels.shoppingBag} onClick={openCart}>
                 <ShoppingBag size={20} />
                 {count > 0 ? (
