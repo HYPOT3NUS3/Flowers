@@ -39,13 +39,13 @@ export const products: Product[] = [
   {
     id: "p-002",
     slug: "silk-lake",
-    title: { ru: "Шелковое озеро", en: "Silk Lake", it: "Lago di Seta" },
-    shortDescription: { ru: "Деликатная композиция с мягким силуэтом.", en: "A delicate arrangement with a soft silhouette.", it: "Una composizione delicata dalla silhouette morbida." },
-    fullDescription: { ru: "Создана для спокойных, очень личных моментов и адресных поздравлений.", en: "Created for calm, deeply personal moments and thoughtful greetings.", it: "Creata per momenti quieti, personali e auguri pensati con cura." },
+    title: { ru: "Розовое облако", en: "Pink Cloud", it: "Nuvola rosa" },
+    shortDescription: { ru: "Воплощение романтики и утонченной красоты.", en: "The embodiment of romance and refined beauty.", it: "L’incarnazione del romanticismo e della bellezza raffinata." },
+    fullDescription: { ru: "Воплощение романтики и утонченной красоты.", en: "The embodiment of romance and refined beauty.", it: "L’incarnazione del romanticismo e della bellezza raffinata." },
     exactPrice: 145,
-    images: [productPhoto("silk-lake")],
+    images: [productPhoto("pink-cloud")],
     categories: ["signature", "gifts"],
-    flowerComposition: { ru: "Камелии, ранункулюсы, нежная зелень.", en: "Camellias, ranunculus and soft greenery.", it: "Camelie, ranuncoli e verde leggero." },
+    flowerComposition: { ru: "Гортензии, ранункулюсы, розы, хризантемы.", en: "Hydrangeas, ranunculus, roses and chrysanthemums.", it: "Ortensie, ranuncoli, rose e crisantemi." },
     sizeDescription: { ru: "Компактная композиция, около 40 см.", en: "Compact arrangement, around 40 cm.", it: "Composizione compatta, circa 40 cm." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -53,7 +53,7 @@ export const products: Product[] = [
     available: true,
     madeToOrder: false,
     minimumLeadTimeHours: 24,
-    seoTitle: { ru: "Шелковое озеро - букет", en: "Silk Lake bouquet", it: "Bouquet Lago di Seta" },
+    seoTitle: { ru: "Розовое облако - букет", en: "Pink Cloud bouquet", it: "Bouquet Nuvola rosa" },
     seoDescription: { ru: "Деликатная композиция Flowers Boutique.", en: "A delicate Flowers Boutique arrangement.", it: "Una composizione delicata Flowers Boutique." }
   },
   {
