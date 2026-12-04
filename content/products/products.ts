@@ -143,7 +143,7 @@ export const products: Product[] = [
     shortDescription: { ru: "Эффектная авторская композиция в шляпной коробке в теплой кораллово-розовой палитре. Идеальный подарок, чтобы удивить и восхитить.", en: "A striking signature arrangement in a hat box, composed in a warm coral-pink palette. The perfect gift to surprise and delight.", it: "Una composizione d'autore di grande effetto in cappelliera, nei toni caldi del corallo e del rosa. Il regalo perfetto per sorprendere e incantare." },
     fullDescription: { ru: "Эффектная авторская композиция в шляпной коробке в теплой кораллово-розовой палитре. Идеальный подарок, чтобы удивить и восхитить.", en: "A striking signature arrangement in a hat box, composed in a warm coral-pink palette. The perfect gift to surprise and delight.", it: "Una composizione d'autore di grande effetto in cappelliera, nei toni caldi del corallo e del rosa. Il regalo perfetto per sorprendere e incantare." },
     exactPrice: 300,
-    images: [productPhoto("summer-muse")],
+    images: [productPhoto("summer-muse-framed")],
     categories: ["floral-boxes", "table"],
     flowerComposition: { ru: "Гортензии, розы, антирринумы, эремурусы, целозия.", en: "Hydrangeas, roses, snapdragons, foxtail lilies and celosia.", it: "Ortensie, rose, bocche di leone, eremurus e celosia." },
     sizeDescription: { ru: "Композиция в шляпной коробке.", en: "Hat box arrangement.", it: "Composizione in cappelliera." },
