@@ -82,7 +82,7 @@ export const products: Product[] = [
     title: { ru: "Розовый кашемир", en: "Pink Cashmere", it: "Cashmere rosa" },
     shortDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
     fullDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
-    exactPrice: 190,
+    exactPrice: 150,
     images: [productPhoto("pink-cashmere")],
     categories: ["seasonal", "table"],
     flowerComposition: { ru: "Гортензии, розы, гвоздики.", en: "Hydrangeas, roses and carnations.", it: "Ortensie, rose e garofani." },
