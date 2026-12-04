@@ -18,7 +18,7 @@ const care = {
 export const products: Product[] = [
   {
     id: "p-001",
-    slug: "como-morning",
+    slug: "soft-elegance",
     title: { ru: "Нежная элегантность", en: "Soft Elegance", it: "Delicata eleganza" },
     shortDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
     fullDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
@@ -38,7 +38,7 @@ export const products: Product[] = [
   },
   {
     id: "p-002",
-    slug: "silk-lake",
+    slug: "pink-cloud",
     title: { ru: "Розовое облако", en: "Pink Cloud", it: "Nuvola rosa" },
     shortDescription: { ru: "Воплощение романтики и утонченной красоты.", en: "The embodiment of romance and refined beauty.", it: "L’incarnazione del romanticismo e della bellezza raffinata." },
     fullDescription: { ru: "Воплощение романтики и утонченной красоты.", en: "The embodiment of romance and refined beauty.", it: "L’incarnazione del romanticismo e della bellezza raffinata." },
@@ -58,7 +58,7 @@ export const products: Product[] = [
   },
   {
     id: "p-003",
-    slug: "white-camellia",
+    slug: "gentle-muse",
     title: { ru: "Нежная муза", en: "Gentle Muse", it: "Dolce musa" },
     shortDescription: { ru: "Гармоничное сочетание воздушных текстур и пастельных тонов создает ощущение легкости и утонченной элегантности.", en: "A harmonious blend of airy textures and pastel tones creates a feeling of lightness and refined elegance.", it: "Un armonioso incontro di consistenze leggere e toni pastello crea una sensazione di leggerezza e raffinata eleganza." },
     fullDescription: { ru: "Гармоничное сочетание воздушных текстур и пастельных тонов создает ощущение легкости и утонченной элегантности.", en: "A harmonious blend of airy textures and pastel tones creates a feeling of lightness and refined elegance.", it: "Un armonioso incontro di consistenze leggere e toni pastello crea una sensazione di leggerezza e raffinata eleganza." },
@@ -78,7 +78,7 @@ export const products: Product[] = [
   },
   {
     id: "p-004",
-    slug: "blevio-air",
+    slug: "pink-cashmere",
     title: { ru: "Розовый кашемир", en: "Pink Cashmere", it: "Cashmere rosa" },
     shortDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
     fullDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
@@ -98,7 +98,7 @@ export const products: Product[] = [
   },
   {
     id: "p-005",
-    slug: "bellagio-garden",
+    slug: "peony-love",
     title: { ru: "Пионовая любовь", en: "Peony Love", it: "Amore di peonie" },
     shortDescription: { ru: "Композиция из 35 роскошных нежно-розовых пионов в элегантной корзине.", en: "An arrangement of 35 luxurious soft pink peonies in an elegant basket.", it: "Una composizione di 35 splendide peonie rosa tenue in un elegante cesto." },
     fullDescription: { ru: "Композиция из 35 роскошных нежно-розовых пионов в элегантной корзине.", en: "An arrangement of 35 luxurious soft pink peonies in an elegant basket.", it: "Una composizione di 35 splendide peonie rosa tenue in un elegante cesto." },
@@ -118,7 +118,7 @@ export const products: Product[] = [
   },
   {
     id: "p-006",
-    slug: "villa-carlotta",
+    slug: "bella-vita",
     title: { ru: "Белла Вита", en: "Bella Vita", it: "Bella Vita" },
     shortDescription: { ru: "Нежные кремовые и розовые оттенки создают утонченную выразительную композицию для самых особенных моментов.", en: "Soft cream and pink shades create a refined, expressive arrangement for the most special moments.", it: "Delicate sfumature crema e rosa creano una composizione raffinata ed espressiva per i momenti più speciali." },
     fullDescription: { ru: "Нежные кремовые и розовые оттенки создают утонченную выразительную композицию для самых особенных моментов.", en: "Soft cream and pink shades create a refined, expressive arrangement for the most special moments.", it: "Delicate sfumature crema e rosa creano una composizione raffinata ed espressiva per i momenti più speciali." },
@@ -138,7 +138,7 @@ export const products: Product[] = [
   },
   {
     id: "p-007",
-    slug: "blue-hour",
+    slug: "summer-muse",
     title: { ru: "Летняя муза", en: "Summer Muse", it: "Musa d'estate" },
     shortDescription: { ru: "Эффектная авторская композиция в шляпной коробке в теплой кораллово-розовой палитре. Идеальный подарок, чтобы удивить и восхитить.", en: "A striking signature arrangement in a hat box, composed in a warm coral-pink palette. The perfect gift to surprise and delight.", it: "Una composizione d'autore di grande effetto in cappelliera, nei toni caldi del corallo e del rosa. Il regalo perfetto per sorprendere e incantare." },
     fullDescription: { ru: "Эффектная авторская композиция в шляпной коробке в теплой кораллово-розовой палитре. Идеальный подарок, чтобы удивить и восхитить.", en: "A striking signature arrangement in a hat box, composed in a warm coral-pink palette. The perfect gift to surprise and delight.", it: "Una composizione d'autore di grande effetto in cappelliera, nei toni caldi del corallo e del rosa. Il regalo perfetto per sorprendere e incantare." },
@@ -158,7 +158,7 @@ export const products: Product[] = [
   },
   {
     id: "p-008",
-    slug: "the-cernobbio",
+    slug: "garden-of-dreams",
     title: { ru: "Сад мечты", en: "Garden of Dreams", it: "Giardino dei sogni" },
     shortDescription: { ru: "Роскошная корзина нежных цветов: молочные, пудровые и розовые оттенки напоминают цветущий романтический сад.", en: "A luxurious basket of delicate blooms: milky, powder and pink shades evoke a romantic garden in full flower.", it: "Un sontuoso cesto di fiori delicati: sfumature latte, cipria e rosa evocano un romantico giardino in fiore." },
     fullDescription: { ru: "Роскошная корзина нежных цветов: молочные, пудровые и розовые оттенки напоминают цветущий романтический сад.", en: "A luxurious basket of delicate blooms: milky, powder and pink shades evoke a romantic garden in full flower.", it: "Un sontuoso cesto di fiori delicati: sfumature latte, cipria e rosa evocano un romantico giardino in fiore." },
@@ -178,7 +178,7 @@ export const products: Product[] = [
   },
   {
     id: "p-009",
-    slug: "villa-evening",
+    slug: "white-peony-dream",
     title: { ru: "Белая пионовая мечта", en: "White Peony Dream", it: "Sogno di peonie bianche" },
     shortDescription: { ru: "Роскошная композиция из белоснежных пионов в натуральной плетеной корзине. Изысканный подарок для самых значимых событий.", en: "A luxurious arrangement of snow-white peonies in a natural woven basket. A refined gift for the most meaningful occasions.", it: "Una sontuosa composizione di peonie candide in un cesto naturale intrecciato. Un regalo raffinato per le occasioni più importanti." },
     fullDescription: { ru: "Роскошная композиция из белоснежных пионов в натуральной плетеной корзине. Изысканный подарок для самых значимых событий.", en: "A luxurious arrangement of snow-white peonies in a natural woven basket. A refined gift for the most meaningful occasions.", it: "Una sontuosa composizione di peonie candide in un cesto naturale intrecciato. Un regalo raffinato per le occasioni più importanti." },
@@ -198,7 +198,7 @@ export const products: Product[] = [
   },
   {
     id: "p-010",
-    slug: "lario-atelier",
+    slug: "silk-dream",
     title: { ru: "Шелковая мечта", en: "Silk Dream", it: "Sogno di seta" },
     shortDescription: { ru: "Изысканная композиция из ранункулюсов в нежных пудрово-розовых оттенках, созданная, чтобы выразить самые искренние чувства.", en: "An exquisite arrangement of ranunculus in delicate powder-pink shades, created to express the most heartfelt feelings.", it: "Una raffinata composizione di ranuncoli in delicate sfumature rosa cipria, creata per esprimere i sentimenti più sinceri." },
     fullDescription: { ru: "Изысканная композиция из ранункулюсов в нежных пудрово-розовых оттенках, созданная, чтобы выразить самые искренние чувства.", en: "An exquisite arrangement of ranunculus in delicate powder-pink shades, created to express the most heartfelt feelings.", it: "Una raffinata composizione di ranuncoli in delicate sfumature rosa cipria, creata per esprimere i sentimenti più sinceri." },
@@ -218,7 +218,7 @@ export const products: Product[] = [
   },
   {
     id: "p-011",
-    slug: "villa-guest",
+    slug: "million-kisses",
     title: { ru: "Миллион поцелуев", en: "Million Kisses", it: "Un milione di baci" },
     shortDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose a mazzetti a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
     fullDescription: { ru: "Роскошная корзина из пионовидных кустовых роз в нежно-розовых оттенках. Великолепный подарок для признания в любви и самых особенных событий.", en: "A luxurious basket of peony-style spray roses in delicate pink shades. A magnificent gift for a declaration of love and the most special occasions.", it: "Un sontuoso cesto di rose a mazzetti a forma di peonia in delicate sfumature rosa. Un magnifico regalo per una dichiarazione d'amore e per le occasioni più speciali." },
@@ -238,7 +238,7 @@ export const products: Product[] = [
   },
   {
     id: "p-012",
-    slug: "lake-commission",
+    slug: "royal-passion",
     title: { ru: "Роял. Королевская страсть", en: "Royal. A Royal Passion", it: "Royal. Passione regale" },
     shortDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
     fullDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
