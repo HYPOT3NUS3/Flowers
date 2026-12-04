@@ -239,22 +239,22 @@ export const products: Product[] = [
   {
     id: "p-012",
     slug: "lake-commission",
-    title: { ru: "Индивидуальный проект у озера", en: "Lake Commission", it: "Commissione del Lago" },
-    shortDescription: { ru: "Флористический арт-объект по индивидуальному запросу.", en: "A floral art object by individual request.", it: "Un oggetto d'arte floreale su richiesta individuale." },
-    fullDescription: { ru: "Подходит для предложений, фотосессий, мероприятий и адресных VIP-подарков.", en: "Suitable for proposals, photo sessions, events and highly personal VIP gifts.", it: "Adatto a proposte, shooting, eventi e regali VIP altamente personali." },
-    exactPrice: 920,
-    images: [productPhoto("lake-commission")],
+    title: { ru: "Роял. Королевская страсть", en: "Royal. A Royal Passion", it: "Royal. Passione regale" },
+    shortDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
+    fullDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
+    exactPrice: 3000,
+    images: [productPhoto("royal-passion")],
     categories: ["bespoke", "events"],
-    flowerComposition: { ru: "Флористический состав формируется после брифа.", en: "The floral composition is defined after a brief.", it: "La composizione floreale viene definita dopo il brief." },
-    sizeDescription: { ru: "Индивидуальная инсталляция.", en: "Bespoke installation.", it: "Installazione su misura." },
+    flowerComposition: { ru: "501 красная роза.", en: "501 red roses.", it: "501 rose rosse." },
+    sizeDescription: { ru: "Композиция в корзине.", en: "Basket arrangement.", it: "Composizione in cesto." },
     careInstructions: care,
     seasonalDisclaimer,
     featured: false,
     available: true,
     madeToOrder: true,
     minimumLeadTimeHours: 96,
-    seoTitle: { ru: "Индивидуальный проект у озера", en: "Lake Commission floral art", it: "Arte floreale Commissione del Lago" },
-    seoDescription: { ru: "Флористический арт-объект Flowers Boutique.", en: "A floral art object by Flowers Boutique.", it: "Un oggetto d'arte floreale Flowers Boutique." }
+    seoTitle: { ru: "Роял. Королевская страсть - 501 роза", en: "Royal Passion basket of 501 roses", it: "Cesto di 501 rose Passione regale" },
+    seoDescription: { ru: "Корзина из 501 красной розы от Flowers Boutique.", en: "A basket of 501 red roses by Flowers Boutique.", it: "Cesto di 501 rose rosse di Flowers Boutique." }
   }
 ];
 
