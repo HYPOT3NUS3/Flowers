@@ -57,7 +57,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <div className="mt-5 grid gap-2.5">
           {contactLinks.map((item) => (
             <a key={item.href} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noreferrer" : undefined} className="surface-panel grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl p-3 transition-colors hover:border-ink/40">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-powder text-ink">{item.icon}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint text-on-tint">{item.icon}</span>
               <span>
                 <span className="label block text-toile">{item.label}</span>
                 <span className="mt-1 block text-sm text-graphite [overflow-wrap:anywhere]">{item.value}</span>
@@ -65,7 +65,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             </a>
           ))}
           <div className="surface-panel grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl p-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-powder text-ink"><MapPin size={19} aria-hidden="true" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint text-on-tint"><MapPin size={19} aria-hidden="true" /></span>
             <span>
               <span className="label block text-toile">{copy.address}</span>
               <span className="mt-1 block text-sm text-graphite">{text(siteSettings.address, locale)}</span>

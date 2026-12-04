@@ -1,4 +1,7 @@
 import Link from "next/link";
+// This page sits outside the [locale] layout, so it loads the styles itself.
+import "./fonts.css";
+import "./globals.css";
 
 export default function NotFound() {
   return (

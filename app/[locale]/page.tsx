@@ -107,7 +107,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       </section>
 
       {/* 5. Weddings: the page's one scroll moment (the photo drifts inside its half). */}
-      <section className="grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
+      <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
         <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
           <ParallaxPhoto className="absolute inset-0 will-change-transform">
             <Image src={photos.weddings} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />

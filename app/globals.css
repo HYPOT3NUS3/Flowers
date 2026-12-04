@@ -3,36 +3,83 @@
 @tailwind utilities;
 
 :root {
-  /* Toile de Como: warm paper, navy ink, porcelain blue (from the toile and porcelain moodboard). */
+  /* ===== PALETTE: MONOCHROME (colour test, 2026-12-04) =====
+     Dark blues are black, light blues are graphite. Every colour on the site reads these lines
+     (Tailwind classes too, through tailwind.config.ts).
+     SWITCH BACK TO THE BLUE TOILE PALETTE IN ONE STEP: in app/[locale]/layout.tsx change
+       <html lang={locale} ...>  to  <html lang={locale} data-palette="toile-blue" ...>
+     The saved blue values are in the :root[data-palette="toile-blue"] block right below this one.
+     The *-rgb lines are the same colour written as "R G B", for see-through shades. */
   --ivory: #f7f4ec;
   --porcelain: #fdfbf6;
-  --ink: #1c2433;
   --graphite: #545b66;
-  --powder: #e1e8f0;
-  --toile: #2f4f86;
-  --toile-deep: #1f3560;
-  /* BUTTON COLOUR EXPERIMENT (2026-12-04). Every dark and light button reads these lines.
-     Back to the original dark blue: --button-dark: var(--toile-deep); --button-dark-hover: var(--toile);
-     Back to the original pale blue menu buttons: delete the block "Instagram and Contacts in the
-     burger menu" further down. Any other colour: change the hex values here. */
+  --ink: #000000;
+  --ink-rgb: 0 0 0;
+  --toile: #000000;
+  --toile-rgb: 0 0 0;
+  --toile-deep: #000000;
+  --powder: #545b66;
+  --powder-rgb: 84 91 102;
+  --aqua: #545b66;
+  --aqua-rgb: 84 91 102;
+  --aqua-deep: #545b66;
+  --aqua-deep-rgb: 84 91 102;
+  /* Shade laid over photos so white text stays readable. */
+  --scrim-rgb: 0 0 0;
+  /* Tinted surfaces and the text that sits on them (flips to ivory on graphite). */
+  --tint: var(--powder);
+  --tint-rgb: var(--powder-rgb);
+  --on-tint: var(--ivory);
+  /* Quiet text inside the pale tinted bands (bespoke form, hero): graphite is too weak on grey. */
+  --band-muted-text: var(--ink);
+  /* Accents on dark grounds (footer labels and focus, hero italic on the photo). */
+  --on-dark-accent: #e4e1d9;
+  --on-dark-accent-rgb: 228 225 217;
+  --hero-accent: var(--ivory);
+  /* Buttons. Dark buttons black, light (burger menu Instagram/Contacts) graphite. */
   --button-dark: #000000;
   --button-dark-hover: #2a2a2a;
   --button-dark-text: var(--porcelain);
   --button-light: #545b66;
   --button-light-hover: #474d57;
   --button-light-text: var(--porcelain);
-  --aqua: #c7e5ec;
-  --aqua-deep: #7fa8bb;
   --botanical: #b6c0bc;
   --blush: #eadbd8;
   --sage: #d8ddd5;
   --shadow-soft: 0 24px 70px rgba(22, 22, 22, 0.10);
   --shadow-lift: 0 30px 90px rgba(22, 22, 22, 0.16);
-  --border: rgba(28, 36, 51, 0.14);
+  --border: rgb(var(--ink-rgb) / 0.14);
   --font-editorial: "Cormorant Garamond", "Lora", Georgia, serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --font-manrope: "Manrope", system-ui, sans-serif;
+}
+
+/* ===== PALETTE: TOILE BLUE (the original, saved) =====
+   Active only when <html> has data-palette="toile-blue". Warm paper, navy ink, porcelain blue. */
+:root[data-palette="toile-blue"] {
+  --ink: #1c2433;
+  --ink-rgb: 28 36 51;
+  --toile: #2f4f86;
+  --toile-rgb: 47 79 134;
+  --toile-deep: #1f3560;
+  --powder: #e1e8f0;
+  --powder-rgb: 225 232 240;
+  --aqua: #c7e5ec;
+  --aqua-rgb: 199 229 236;
+  --aqua-deep: #7fa8bb;
+  --aqua-deep-rgb: 113 141 165;
+  --scrim-rgb: 14 20 32;
+  --on-tint: var(--ink);
+  --band-muted-text: var(--graphite);
+  --on-dark-accent: #b9c9e3;
+  --on-dark-accent-rgb: 185 201 227;
+  --hero-accent: #dde7f7;
+  --button-dark: var(--toile-deep);
+  --button-dark-hover: var(--toile);
+  --button-light: color-mix(in srgb, var(--aqua) 42%, var(--porcelain));
+  --button-light-hover: color-mix(in srgb, var(--aqua) 60%, var(--porcelain));
+  --button-light-text: var(--ink);
 }
 
 * {
@@ -54,8 +101,8 @@ textarea::placeholder {
 }
 
 ::selection {
-  background: var(--aqua);
-  color: var(--ink);
+  background: var(--tint);
+  color: var(--on-tint);
 }
 
 body {
@@ -95,7 +142,8 @@ svg {
 }
 
 ::selection {
-  background: var(--powder);
+  background: var(--tint);
+  color: var(--on-tint);
 }
 
 :focus-visible {
@@ -263,7 +311,7 @@ svg {
   }
 
   .button-secondary:hover {
-    background-color: rgba(199, 229, 236, 0.45);
+    background-color: rgb(var(--aqua-rgb) / 0.45);
     border-color: var(--ink);
   }
 }
@@ -317,9 +365,9 @@ svg {
   backdrop-filter: blur(16px) saturate(1.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 0 0 0.5px rgba(28, 36, 51, 0.14),
-    0 1px 2px rgba(28, 36, 51, 0.06),
-    0 8px 20px -10px rgba(28, 36, 51, 0.28);
+    0 0 0 0.5px rgb(var(--ink-rgb) / 0.14),
+    0 1px 2px rgb(var(--ink-rgb) / 0.06),
+    0 8px 20px -10px rgb(var(--ink-rgb) / 0.28);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -374,7 +422,7 @@ svg {
 
 @media (hover: hover) and (pointer: fine) {
   .lang-glass-option:not([aria-current="page"]):hover {
-    background: rgba(28, 36, 51, 0.07);
+    background: rgb(var(--ink-rgb) / 0.07);
   }
 }
 
@@ -474,13 +522,36 @@ svg {
 }
 
 .studio-mission-panel {
-  border-top: 1px solid rgba(113, 141, 165, 0.36);
+  border-top: 1px solid rgb(var(--aqua-deep-rgb) / 0.36);
   padding-top: clamp(1.5rem, 3vw, 2.4rem);
 }
 
 .bespoke-band {
   border-block: 1px solid var(--border);
-  background: color-mix(in srgb, var(--powder) 34%, var(--ivory));
+  background: color-mix(in srgb, var(--tint) 34%, var(--ivory));
+}
+
+/* Graphite text is too faint on the grey band, so quiet text there uses the band colour. */
+.bespoke-band .text-graphite,
+.home-hero .text-graphite {
+  color: var(--band-muted-text);
+}
+
+@media (min-width: 768px) {
+  .home-hero .md\:text-graphite {
+    color: var(--band-muted-text);
+  }
+}
+
+/* Solid tinted panel (About page): text flips to ivory on graphite. */
+.tint-panel {
+  background: rgb(var(--tint-rgb) / 0.9);
+  color: var(--on-tint);
+}
+
+.tint-panel .editorial-note,
+.tint-panel .editorial-note em {
+  color: var(--on-tint);
 }
 
 .whatsapp-float {
@@ -493,7 +564,7 @@ svg {
   min-width: 54px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(28, 36, 51, 0.28);
+  border: 1px solid rgb(var(--ink-rgb) / 0.28);
   border-radius: 999px;
   background: var(--porcelain);
   color: var(--toile-deep);
@@ -502,7 +573,8 @@ svg {
 }
 
 .whatsapp-float:hover {
-  background: var(--powder);
+  background: var(--tint);
+  color: var(--on-tint);
   box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
@@ -559,7 +631,7 @@ svg {
 
 .mobile-menu-link:hover,
 .mobile-menu-link:active {
-  border-color: rgba(113, 141, 165, 0.7);
+  border-color: rgb(var(--aqua-deep-rgb) / 0.7);
   background: color-mix(in srgb, var(--aqua) 30%, var(--porcelain));
 }
 
@@ -574,7 +646,7 @@ svg {
 .mobile-menu-link-social {
   grid-template-columns: auto 1fr auto;
   margin-top: 0.4rem;
-  background: linear-gradient(135deg, rgba(169, 211, 221, 0.42), rgba(255, 253, 249, 0.98));
+  background: linear-gradient(135deg, rgb(var(--aqua-rgb) / 0.42), rgba(255, 253, 249, 0.98));
 }
 
 .mobile-menu-icon {
@@ -654,7 +726,7 @@ svg {
   gap: 0.75rem;
   border: 1px solid rgba(22, 22, 22, 0.1);
   border-radius: 999px;
-  background: rgba(245, 249, 251, 0.82);
+  background: rgba(253, 251, 246, 0.82);
   padding: 0.65rem 0.9rem;
   color: var(--ink);
   transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
@@ -662,7 +734,7 @@ svg {
 
 .mobile-contact-link:hover {
   border-color: rgba(22, 22, 22, 0.24);
-  background: rgba(169, 211, 221, 0.28);
+  background: rgb(var(--aqua-rgb) / 0.28);
   transform: translateY(-1px);
 }
 
@@ -735,7 +807,7 @@ a.lift-card:active,
 .field-shell:focus-within {
   border-color: var(--toile);
   background: var(--porcelain);
-  box-shadow: 0 0 0 3px rgba(47, 79, 134, 0.22);
+  box-shadow: 0 0 0 3px rgb(var(--toile-rgb) / 0.22);
 }
 
 /* The rounded field shows focus (above), so the control inside must not draw the square
@@ -806,7 +878,7 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .home-hero {
-  background: color-mix(in srgb, var(--powder) 26%, var(--porcelain));
+  background: color-mix(in srgb, var(--tint) 26%, var(--porcelain));
 }
 
 .home-hero .editorial-title {
@@ -841,8 +913,16 @@ input[type="search"]::-webkit-search-decoration {
   overflow: hidden;
 }
 
-.bg-ink :focus-visible {
+/* Keyboard focus on black blocks and on shaded photos must be light. */
+.bg-ink :focus-visible,
+.on-dark :focus-visible {
   outline-color: var(--porcelain);
+}
+
+@media (max-width: 767px) {
+  .hero-copy :focus-visible {
+    outline-color: var(--porcelain);
+  }
 }
 
 @media (max-width: 767px) {
@@ -1010,7 +1090,7 @@ input[type="search"]::-webkit-search-decoration {
 
 .mobile-order-bar .button-primary {
   min-height: 44px;
-  box-shadow: 0 10px 24px -8px rgba(28, 36, 51, 0.35);
+  box-shadow: 0 10px 24px -8px rgb(var(--ink-rgb) / 0.35);
 }
 
 /* ---------- Shop + product ---------- */
@@ -1049,7 +1129,7 @@ input[type="search"]::-webkit-search-decoration {
 .chip {
   flex: none;
   min-height: 44px;
-  border: 1px solid rgba(28, 36, 51, 0.2);
+  border: 1px solid rgb(var(--ink-rgb) / 0.2);
   border-radius: 999px;
   padding: 0.55rem 1.05rem;
   font-size: 0.875rem;
@@ -1124,7 +1204,7 @@ input[type="search"]::-webkit-search-decoration {
   background: rgba(253, 251, 246, 0.94);
   backdrop-filter: blur(10px);
   padding: 0.3rem 0.3rem 0.3rem 1.1rem;
-  box-shadow: 0 10px 28px -10px rgba(28, 36, 51, 0.35);
+  box-shadow: 0 10px 28px -10px rgb(var(--ink-rgb) / 0.35);
   transform: translateY(calc(100% + 1.5rem));
   transition: transform 320ms var(--ease-out);
 }
@@ -1154,20 +1234,20 @@ input[type="search"]::-webkit-search-decoration {
 .hero-scrim {
   background: linear-gradient(
     to top,
-    rgba(14, 20, 32, 0.94) 0%,
-    rgba(14, 20, 32, 0.82) 38%,
-    rgba(14, 20, 32, 0.5) 62%,
-    rgba(14, 20, 32, 0.08) 85%
+    rgb(var(--scrim-rgb) / 0.94) 0%,
+    rgb(var(--scrim-rgb) / 0.82) 38%,
+    rgb(var(--scrim-rgb) / 0.5) 62%,
+    rgb(var(--scrim-rgb) / 0.08) 85%
   );
 }
 
 @media (max-width: 767px) {
   .home-hero .hero-copy {
-    text-shadow: 0 1px 18px rgba(8, 12, 20, 0.45);
+    text-shadow: 0 1px 18px rgb(var(--scrim-rgb) / 0.45);
   }
 
   .home-hero .hero-title em {
-    color: #dde7f7;
+    color: var(--hero-accent);
   }
 
   /* On the dark photo the primary turns light so it stays the first thing you see. */
@@ -1183,7 +1263,7 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/* ---------- Footer: deep porcelain blue, like the end of a printed catalogue ---------- */
+/* ---------- Footer: the deepest palette colour, like the end of a printed catalogue ---------- */
 .site-footer {
   --border: rgba(253, 251, 246, 0.16);
   background: var(--toile-deep);
@@ -1199,7 +1279,7 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .site-footer .label {
-  color: #b9c9e3;
+  color: var(--on-dark-accent);
 }
 
 .site-footer .brand-logo {
@@ -1212,8 +1292,8 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .site-footer .field-shell:focus-within {
-  border-color: #b9c9e3;
-  box-shadow: 0 0 0 4px rgba(185, 201, 227, 0.18);
+  border-color: var(--on-dark-accent);
+  box-shadow: 0 0 0 4px rgb(var(--on-dark-accent-rgb) / 0.18);
 }
 
 .site-footer input {
@@ -1226,7 +1306,7 @@ input[type="search"]::-webkit-search-decoration {
 
 .site-footer a:focus-visible,
 .site-footer button:focus-visible {
-  outline: 2px solid #b9c9e3;
+  outline: 2px solid var(--on-dark-accent);
   outline-offset: 3px;
 }
 
@@ -1318,7 +1398,7 @@ html.drawer-open {
 @media (hover: hover) and (pointer: fine) {
   .marquee-toggle:hover {
     color: var(--ink);
-    background: rgba(28, 36, 51, 0.06);
+    background: rgb(var(--ink-rgb) / 0.06);
   }
 }
 

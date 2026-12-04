@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import "../fonts.css";
@@ -12,6 +12,11 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { ScrollReveals } from "@/components/motion/scroll-reveals";
 import { isLocale, Locale, locales } from "@/lib/localization/config";
 import { siteSettings } from "@/content/site";
+
+// Browser bar colour on phones: the ivory of the header.
+export const viewport: Viewport = {
+  themeColor: "#f7f4ec"
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -62,6 +67,7 @@ export default async function LocaleLayout({
   const locale = rawLocale as Locale;
   const messages = (await import(`../../content/messages/${locale}.json`)).default;
 
+  // Colour palette: monochrome by default. For the original blue, add data-palette="toile-blue" to <html>.
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
