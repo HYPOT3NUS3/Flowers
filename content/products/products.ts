@@ -59,13 +59,13 @@ export const products: Product[] = [
   {
     id: "p-003",
     slug: "white-camellia",
-    title: { ru: "Белая камелия", en: "White Camellia", it: "Camelia Bianca" },
-    shortDescription: { ru: "Утонченный белый букет для элегантного жеста.", en: "A refined white bouquet for an elegant gesture.", it: "Un raffinato bouquet bianco per un gesto elegante." },
-    fullDescription: { ru: "Чистый, собранный образ с мягким объемом и воздушной графикой.", en: "A pure, composed design with gentle volume and airy line.", it: "Un disegno puro e composto, con volume lieve e linea ariosa." },
+    title: { ru: "Нежная муза", en: "Gentle Muse", it: "Dolce musa" },
+    shortDescription: { ru: "Гармоничное сочетание воздушных текстур и пастельных тонов создает ощущение легкости и утонченной элегантности.", en: "A harmonious blend of airy textures and pastel tones creates a feeling of lightness and refined elegance.", it: "Un armonioso incontro di consistenze leggere e toni pastello crea una sensazione di leggerezza e raffinata eleganza." },
+    fullDescription: { ru: "Гармоничное сочетание воздушных текстур и пастельных тонов создает ощущение легкости и утонченной элегантности.", en: "A harmonious blend of airy textures and pastel tones creates a feeling of lightness and refined elegance.", it: "Un armonioso incontro di consistenze leggere e toni pastello crea una sensazione di leggerezza e raffinata eleganza." },
     exactPrice: 170,
-    images: [productPhoto("white-camellia")],
+    images: [productPhoto("gentle-muse")],
     categories: ["signature", "roses"],
-    flowerComposition: { ru: "Белые розы, камелии, сезонные акценты.", en: "White roses, camellias and seasonal accents.", it: "Rose bianche, camelie e accenti stagionali." },
+    flowerComposition: { ru: "Гортензии, розы, кустовые розы.", en: "Hydrangeas, roses and spray roses.", it: "Ortensie, rose e roselline." },
     sizeDescription: { ru: "Средний букет, около 45 см.", en: "Medium bouquet, around 45 cm.", it: "Bouquet medio, circa 45 cm." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -73,8 +73,8 @@ export const products: Product[] = [
     available: true,
     madeToOrder: false,
     minimumLeadTimeHours: 24,
-    seoTitle: { ru: "Белая камелия - букет", en: "White Camellia bouquet", it: "Bouquet Camelia Bianca" },
-    seoDescription: { ru: "Белый авторский букет на озере Комо.", en: "White signature bouquet on Lake Como.", it: "Bouquet bianco d'autore sul Lago di Como." }
+    seoTitle: { ru: "Нежная муза - букет", en: "Gentle Muse bouquet", it: "Bouquet Dolce musa" },
+    seoDescription: { ru: "Авторский букет на озере Комо.", en: "Signature bouquet on Lake Como.", it: "Bouquet d'autore sul Lago di Como." }
   },
   {
     id: "p-004",
