@@ -22,10 +22,10 @@ export function CartPageClient({ locale }: { locale: Locale }) {
     continue: locale === "ru" ? "Продолжить покупки" : locale === "it" ? "Continua lo shopping" : "Continue shopping",
     note:
       locale === "ru"
-        ? "Доставка рассчитывается на следующем шаге по индексу и городу. Итоговая композиция совпадает с каталогом на 95-99%."
+        ? "Доставка рассчитывается на следующем шаге по индексу и городу. Состав может отличаться от фото в зависимости от сезонности и наличия цветов."
         : locale === "it"
-          ? "La consegna viene calcolata nel passaggio successivo in base a CAP e località. La composizione finale corrisponde al catalogo per il 95-99%."
-          : "Delivery is calculated in the next step by postal code and town. The final arrangement corresponds to the catalogue by 95-99%."
+          ? "La consegna viene calcolata nel passaggio successivo in base a CAP e località. La composizione può differire dalle foto in base alla stagione e alla disponibilità dei fiori."
+          : "Delivery is calculated in the next step by postal code and town. The composition may differ from the photos depending on the season and flower availability."
   };
 
   if (!items.length) {

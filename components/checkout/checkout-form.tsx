@@ -169,7 +169,7 @@ export function CheckoutForm({ locale, leadTimes }: { locale: Locale; leadTimes:
     anonymousSender: locale === "ru" ? "Анонимный отправитель" : locale === "it" ? "Mittente anonimo" : "Anonymous sender",
     terms: locale === "ru" ? "Я принимаю условия." : locale === "it" ? "Accetto i termini." : "I accept the terms.",
     privacy: locale === "ru" ? "Я ознакомлен(а) с политикой конфиденциальности." : locale === "it" ? "Ho letto l'informativa privacy." : "I acknowledge the privacy notice.",
-    seasonal: locale === "ru" ? "Я понимаю, что сезонные цветы могут отличаться на 1-5%." : locale === "it" ? "Confermo che i fiori stagionali possono variare dell'1-5%." : "I acknowledge the 95-99% seasonal floral disclaimer.",
+    seasonal: locale === "ru" ? "Я понимаю, что состав букета может отличаться от фото в зависимости от сезонности и наличия цветов." : locale === "it" ? "Confermo che la composizione può differire dalle foto in base alla stagione e alla disponibilità dei fiori." : "I understand the composition may differ from the photos depending on the season and flower availability.",
     order: locale === "ru" ? "Заказ" : locale === "it" ? "Ordine" : "Order",
     subtotal: locale === "ru" ? "Сумма" : locale === "it" ? "Subtotale" : "Subtotal",
     total: locale === "ru" ? "Итого" : locale === "it" ? "Totale" : "Total",
