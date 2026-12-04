@@ -14,6 +14,8 @@ export function findDeliveryZone(input: { town?: string; postalCode?: string }) 
   const byTown = town ? deliveryZones.find((item) => item.active && item.towns.includes(town)) : undefined;
   const byPostalCode = postalCode ? deliveryZones.find((item) => item.active && item.postalCodes.includes(postalCode)) : undefined;
   if (byTown && byPostalCode && byTown !== byPostalCode) return undefined;
+  // Free delivery needs the zone's own postcode: a town name alone could hide a faraway address.
+  if (byTown?.deliveryFee === 0 && !byPostalCode) return undefined;
   return byTown ?? byPostalCode;
 }
 
