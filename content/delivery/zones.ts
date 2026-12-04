@@ -10,6 +10,8 @@ export type DeliveryZone = {
   availableTimeSlots: LocalizedText[];
   active: boolean;
   manualQuote?: boolean;
+  /** Still priced at checkout, but not listed on the Delivery page. */
+  hideOnDeliveryPage?: boolean;
 };
 
 // Editable demonstration values. Replace fees and coverage with verified commercial data before launch.
@@ -20,6 +22,7 @@ export const deliveryZones: DeliveryZone[] = [
     townLabels: [{ ru: "Комо", en: "Como", it: "Como" }],
     postalCodes: ["22100"],
     deliveryFee: 18,
+    hideOnDeliveryPage: true,
     minimumLeadTimeHours: 24,
     availableTimeSlots: [
       { ru: "10:00-12:00", en: "10:00-12:00", it: "10:00-12:00" },
@@ -39,7 +42,7 @@ export const deliveryZones: DeliveryZone[] = [
       { ru: "Мольтразио", en: "Moltrasio", it: "Moltrasio" }
     ],
     postalCodes: ["22012", "22020", "22034", "22030", "22010"],
-    deliveryFee: 32,
+    deliveryFee: 20,
     minimumLeadTimeHours: 36,
     availableTimeSlots: [
       { ru: "11:00-14:00", en: "11:00-14:00", it: "11:00-14:00" },
@@ -57,7 +60,21 @@ export const deliveryZones: DeliveryZone[] = [
       { ru: "Варенна", en: "Varenna", it: "Varenna" }
     ],
     postalCodes: ["22021", "22017", "22016", "23829"],
-    deliveryFee: 65,
+    deliveryFee: 50,
+    minimumLeadTimeHours: 72,
+    availableTimeSlots: [{ ru: "По договоренности", en: "By appointment", it: "Su appuntamento" }],
+    active: true,
+    manualQuote: true
+  },
+  {
+    zoneName: { ru: "Другие города", en: "Other cities", it: "Altre città" },
+    towns: ["varese", "milan", "milano", "варезе", "милан"],
+    townLabels: [
+      { ru: "Варезе", en: "Varese", it: "Varese" },
+      { ru: "Милан", en: "Milan", it: "Milano" }
+    ],
+    postalCodes: [],
+    deliveryFee: 50,
     minimumLeadTimeHours: 72,
     availableTimeSlots: [{ ru: "По договоренности", en: "By appointment", it: "Su appuntamento" }],
     active: true,

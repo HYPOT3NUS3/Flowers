@@ -7,15 +7,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
   const copy = {
     label: locale === "ru" ? "Озеро Комо" : locale === "it" ? "Lago di Como" : "Lake Como",
     title: locale === "ru" ? "Доставка" : locale === "it" ? "Consegna" : "Delivery",
-    intro:
-      locale === "ru"
-        ? "Зоны, сроки и стоимость доставки можно обновлять в контенте или CMS."
-        : locale === "it"
-          ? "Zone, tempi e costi di consegna possono essere aggiornati nei contenuti o nel CMS."
-          : "Delivery zones, timing and fees can be updated in the content file or CMS.",
     fee: locale === "ru" ? "Стоимость" : locale === "it" ? "Costo" : "Fee",
-    leadTime: locale === "ru" ? "Минимальный срок" : locale === "it" ? "Tempo minimo" : "Lead time",
-    hours: locale === "ru" ? "ч" : locale === "it" ? "ore" : "h",
     manualQuote:
       locale === "ru"
         ? "Для сложных адресов доступен индивидуальный расчет."
@@ -28,16 +20,12 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
     <section className="container-shell py-14 text-center md:py-20">
       <p className="label text-toile">{copy.label}</p>
       <h1 className="page-title mx-auto mt-4 max-w-4xl">{copy.title}</h1>
-      <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-graphite">
-        {copy.intro}
-      </p>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {deliveryZones.map((zone) => (
-          <article key={zone.postalCodes.join("-")} className="surface-panel rounded-[1.25rem] p-6">
+        {deliveryZones.filter((zone) => zone.active && !zone.hideOnDeliveryPage).map((zone) => (
+          <article key={zone.zoneName.en} className="surface-panel rounded-[1.25rem] p-6">
             <h2 className="section-title">{text(zone.zoneName, locale)}</h2>
             <p className="mt-4 text-sm leading-7 text-graphite">{zone.townLabels.map((town) => text(town, locale)).join(", ")}</p>
             <p className="mt-4 text-sm">{copy.fee}: {formatCurrency(zone.deliveryFee)}</p>
-            <p className="mt-2 text-sm">{copy.leadTime}: {zone.minimumLeadTimeHours} {copy.hours}</p>
             {zone.manualQuote ? <p className="mt-2 text-sm text-toile">{copy.manualQuote}</p> : null}
           </article>
         ))}
