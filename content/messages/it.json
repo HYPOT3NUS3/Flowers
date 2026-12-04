@@ -60,7 +60,6 @@
     "payment": "Pagamento",
     "consent": "Consensi",
     "submit": "Continua al pagamento",
-    "demoStripe": "Stripe non è configurato. Questa è una modalità demo sicura.",
     "deliveryQuote": "Richiedi un preventivo di consegna",
     "earliestDate": "Prima consegna possibile: {date}.",
     "dateTooEarly": "La prima data di consegna possibile è il {date}."

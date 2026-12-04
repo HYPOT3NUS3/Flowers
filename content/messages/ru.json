@@ -60,7 +60,6 @@
     "payment": "Оплата",
     "consent": "Согласия",
     "submit": "Отправить в WhatsApp",
-    "demoStripe": "Stripe не настроен. Это безопасный демо-режим.",
     "deliveryQuote": "Запросить расчет доставки",
     "earliestDate": "Ближайшая возможная доставка: {date}",
     "dateTooEarly": "Самая ранняя возможная дата доставки: {date}"

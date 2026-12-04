@@ -22,7 +22,16 @@ function failureMessage(failure: PricingFailure, t: CheckoutApiTranslator, local
   }
 }
 
+/**
+ * Card payment is switched off: orders are requests confirmed on WhatsApp.
+ * The route answers 404 unless CARD_PAYMENTS_ENABLED is exactly "true" (test keys only until launch).
+ */
+const cardPaymentsEnabled = () => process.env.CARD_PAYMENTS_ENABLED === "true";
+
 export async function POST(request: Request) {
+  if (!cardPaymentsEnabled()) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
   const body: unknown = await request.json().catch(() => null);
   const parsed = checkoutRequestSchema.safeParse(body);
 

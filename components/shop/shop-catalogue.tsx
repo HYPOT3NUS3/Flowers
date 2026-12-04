@@ -96,7 +96,7 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
         </p>
         {filtered.length ? (
           <div className="product-grid mt-4">
-            {filtered.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} eager={index < 2} />)}
+            {filtered.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} eager={index < 4} />)}
           </div>
         ) : (
           <div className="mt-12 border-y border-[var(--border)] py-14 text-center">

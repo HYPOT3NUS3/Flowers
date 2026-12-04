@@ -60,7 +60,6 @@
     "payment": "Payment",
     "consent": "Consent",
     "submit": "Continue to payment",
-    "demoStripe": "Stripe is not configured. This is safe demo mode.",
     "deliveryQuote": "Request a delivery quote",
     "earliestDate": "Earliest possible delivery: {date}.",
     "dateTooEarly": "The earliest possible delivery date is {date}."

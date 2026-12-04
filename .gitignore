@@ -4,3 +4,13 @@ node_modules/
 dist/
 build/
 .DS_Store
+# Local secrets: never commit. The example file stays.
+.env*
+!.env.example
+
+# Package store, TypeScript build cache, old static prototype
+.pnpm-store/
+*.tsbuildinfo
+/index.html
+/script.js
+/style.css
