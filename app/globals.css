@@ -3,51 +3,52 @@
 @tailwind utilities;
 
 :root {
-  /* ===== PALETTE: MONOCHROME (colour test, 2026-12-04) =====
-     Dark blues are black, light blues are graphite. Every colour on the site reads these lines
-     (Tailwind classes too, through tailwind.config.ts).
-     SWITCH BACK TO THE BLUE TOILE PALETTE IN ONE STEP: in app/[locale]/layout.tsx change
-       <html lang={locale} ...>  to  <html lang={locale} data-palette="toile-blue" ...>
-     The saved blue values are in the :root[data-palette="toile-blue"] block right below this one.
-     The *-rgb lines are the same colour written as "R G B", for see-through shades. */
-  --ivory: #f7f4ec;
+  /* ===== PALETTE: WARM GRAPHITE AND CHAMPAGNE (chosen 2026-12-04) =====
+     Warm near-black ink, ivory paper, stone surfaces and a champagne-brown accent, taken from
+     the beige walls, stone and dried tones in the studio's own photographs. Every colour on the
+     site reads these lines (Tailwind classes too, through tailwind.config.ts).
+     The older blue palette is kept below: <html data-palette="toile-blue"> in app/[locale]/layout.tsx.
+     The *-rgb lines are the same colour written as "R G B", for see-through shades.
+     Contrast on ivory: ink 14:1, graphite 5.4:1, accent (toile) 5.0:1. */
+  --ivory: #f8f4ec;
   --porcelain: #fdfbf6;
-  --graphite: #545b66;
-  --ink: #000000;
-  --ink-rgb: 0 0 0;
-  --toile: #000000;
-  --toile-rgb: 0 0 0;
-  --toile-deep: #000000;
-  --powder: #545b66;
-  --powder-rgb: 84 91 102;
-  --aqua: #545b66;
-  --aqua-rgb: 84 91 102;
-  --aqua-deep: #545b66;
-  --aqua-deep-rgb: 84 91 102;
+  --graphite: #6b625a;
+  --ink: #2b2622;
+  --ink-rgb: 43 38 34;
+  --toile: #7a6243;
+  --toile-rgb: 122 98 67;
+  --toile-deep: #2b2622;
+  --powder: #e9e0d3;
+  --powder-rgb: 233 224 211;
+  --aqua: #e9e0d3;
+  --aqua-rgb: 233 224 211;
+  --aqua-deep: #b89b72;
+  --aqua-deep-rgb: 184 155 114;
+  --champagne: #b89b72;
   /* Shade laid over photos so white text stays readable. */
-  --scrim-rgb: 0 0 0;
-  /* Tinted surfaces and the text that sits on them (flips to ivory on graphite). */
+  --scrim-rgb: 30 26 22;
+  /* Tinted surfaces and the text that sits on them. */
   --tint: var(--powder);
   --tint-rgb: var(--powder-rgb);
-  --on-tint: var(--ivory);
-  /* Quiet text inside the pale tinted bands (bespoke form, hero): graphite is too weak on grey. */
-  --band-muted-text: var(--ink);
+  --on-tint: var(--ink);
+  /* Quiet text inside the pale tinted bands (bespoke form, hero). */
+  --band-muted-text: var(--graphite);
   /* Accents on dark grounds (footer labels and focus, hero italic on the photo). */
-  --on-dark-accent: #e4e1d9;
-  --on-dark-accent-rgb: 228 225 217;
+  --on-dark-accent: #d9c6a5;
+  --on-dark-accent-rgb: 217 198 165;
   --hero-accent: var(--ivory);
-  /* Buttons. Dark buttons black, light (burger menu Instagram/Contacts) graphite. */
-  --button-dark: #000000;
-  --button-dark-hover: #2a2a2a;
+  /* Buttons: warm graphite solid; light buttons (burger menu Instagram/Contacts) in stone. */
+  --button-dark: #2b2622;
+  --button-dark-hover: #453d36;
   --button-dark-text: var(--porcelain);
-  --button-light: #545b66;
-  --button-light-hover: #474d57;
-  --button-light-text: var(--porcelain);
+  --button-light: #e9e0d3;
+  --button-light-hover: #ddd1bf;
+  --button-light-text: var(--ink);
   --botanical: #b6c0bc;
   --blush: #eadbd8;
   --sage: #d8ddd5;
-  --shadow-soft: 0 24px 70px rgba(22, 22, 22, 0.10);
-  --shadow-lift: 0 30px 90px rgba(22, 22, 22, 0.16);
+  --shadow-soft: 0 24px 70px rgb(43 38 34 / 0.10);
+  --shadow-lift: 0 30px 90px rgb(43 38 34 / 0.16);
   --border: rgb(var(--ink-rgb) / 0.14);
   --font-editorial: "Cormorant Garamond", "Lora", Georgia, serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -301,7 +302,7 @@ svg {
 .button-secondary {
   background-color: transparent;
   color: var(--ink);
-  border-color: rgba(22, 22, 22, 0.32);
+  border-color: rgb(var(--ink-rgb) / 0.42);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -568,7 +569,7 @@ svg {
   border-radius: 999px;
   background: var(--porcelain);
   color: var(--toile-deep);
-  box-shadow: 0 4px 14px rgba(22, 22, 22, 0.1);
+  box-shadow: 0 4px 14px rgb(var(--ink-rgb) / 0.1);
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
@@ -622,7 +623,7 @@ svg {
   align-items: center;
   gap: 1rem;
   overflow: hidden;
-  border: 1px solid rgba(22, 22, 22, 0.13);
+  border: 1px solid rgb(var(--ink-rgb) / 0.13);
   border-radius: 1.15rem;
   background: rgba(255, 253, 249, 0.98);
   padding: 0.75rem 1rem;
@@ -661,7 +662,7 @@ svg {
 }
 
 .mobile-menu-arrow {
-  color: rgba(22, 22, 22, 0.52);
+  color: rgb(var(--ink-rgb) / 0.52);
 }
 
 /* Instagram and Contacts in the burger menu: the light button colour. */
@@ -687,7 +688,7 @@ svg {
 
 .mobile-locale-pill {
   min-height: 48px;
-  border: 1px solid rgba(22, 22, 22, 0.14);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -697,7 +698,7 @@ svg {
   font-size: 0.72rem;
   letter-spacing: 0.085em;
   text-transform: uppercase;
-  box-shadow: 0 12px 30px rgba(22, 22, 22, 0.06);
+  box-shadow: 0 12px 30px rgb(var(--ink-rgb) / 0.06);
   transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
@@ -711,11 +712,11 @@ svg {
 
 .mobile-contact-panel {
   margin-top: 0.5rem;
-  border: 1px solid rgba(22, 22, 22, 0.13);
+  border: 1px solid rgb(var(--ink-rgb) / 0.13);
   border-radius: 1.15rem;
   background: rgba(255, 253, 249, 0.96);
   padding: 1.1rem;
-  box-shadow: 0 18px 46px rgba(22, 22, 22, 0.08);
+  box-shadow: 0 18px 46px rgb(var(--ink-rgb) / 0.08);
 }
 
 .mobile-contact-link {
@@ -724,7 +725,7 @@ svg {
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0.75rem;
-  border: 1px solid rgba(22, 22, 22, 0.1);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 999px;
   background: rgba(253, 251, 246, 0.82);
   padding: 0.65rem 0.9rem;
@@ -733,7 +734,7 @@ svg {
 }
 
 .mobile-contact-link:hover {
-  border-color: rgba(22, 22, 22, 0.24);
+  border-color: rgb(var(--ink-rgb) / 0.24);
   background: rgb(var(--aqua-rgb) / 0.28);
   transform: translateY(-1px);
 }
@@ -748,19 +749,19 @@ svg {
 
 .shop-clean-zone {
   background: linear-gradient(rgba(255, 253, 249, 0.92), rgba(255, 253, 249, 0.96));
-  border-block: 1px solid rgba(22, 22, 22, 0.08);
+  border-block: 1px solid rgb(var(--ink-rgb) / 0.08);
   backdrop-filter: blur(10px);
 }
 
 .glass-panel {
-  border: 1px solid rgba(22, 22, 22, 0.12);
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
   background: rgba(255, 253, 249, 0.78);
   box-shadow: var(--shadow-soft);
   backdrop-filter: blur(18px);
 }
 
 .surface-panel {
-  border: 1px solid rgba(22, 22, 22, 0.12);
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
   background: var(--porcelain);
 }
 
@@ -780,8 +781,8 @@ svg {
   .lift-card:hover,
   .group:hover .lift-card {
     transform: translateY(-2px);
-    border-color: rgba(22, 22, 22, 0.28);
-    box-shadow: 0 12px 28px -8px rgba(22, 22, 22, 0.16);
+    border-color: rgb(var(--ink-rgb) / 0.28);
+    box-shadow: 0 12px 28px -8px rgb(var(--ink-rgb) / 0.16);
   }
 
   .group:hover .photo-frame img,
@@ -799,7 +800,8 @@ a.lift-card:active,
 
 .field-shell {
   border-radius: 12px;
-  border: 1px solid rgba(22, 22, 22, 0.14);
+  /* Edge at 3:1 against the page so every field is easy to find. */
+  border: 1px solid #958a7f;
   background: rgba(255, 253, 249, 0.82);
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
@@ -1212,22 +1214,48 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/* Phone home hero: the top of the photo is empty sky, so the headline sits on that same blue.
-   The photo slides up under the text by about a quarter of its own sky (the column starts lower),
-   and fades in so no edge shows. Black on this blue is about 10:1. */
+/* Phone home hero: the lake photograph fills the first screen. The headline sits in the photo's
+   own sky (a veil of the same sky tone keeps it readable over the column), the two buttons sit on
+   the flowers at the bottom: one solid, one frosted. No separate colour band. */
 @media (max-width: 767px) {
   .home-hero.hero-sky {
+    min-height: calc(100svh - 5.25rem);
     background: #acb4ca;
   }
 
   .hero-sky .hero-photo {
-    margin-top: -32vw;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
-    mask-image: linear-gradient(to bottom, transparent, #000 22%);
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
 
-  .hero-sky .button-secondary {
-    background-color: var(--porcelain);
+  .hero-sky .hero-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(172 180 202 / 0.94) 0%, rgb(172 180 202 / 0.62) 26%, rgb(172 180 202 / 0) 46%),
+      linear-gradient(to top, rgb(var(--scrim-rgb) / 0.42) 0%, rgb(var(--scrim-rgb) / 0) 26%);
+  }
+
+  .hero-sky .hero-actions {
+    position: relative;
+    z-index: 10;
+    margin-top: auto;
+    /* Clear the round WhatsApp button that floats in the bottom-right corner. */
+    padding-bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.75rem);
+  }
+
+  .hero-sky .hero-actions .button-primary {
+    box-shadow: 0 10px 24px -10px rgb(var(--scrim-rgb) / 0.6);
+  }
+
+  .hero-sky .hero-actions .button-secondary {
+    background-color: rgb(253 251 246 / 0.78);
+    border-color: rgb(253 251 246 / 0.9);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
   }
 }
 

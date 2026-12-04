@@ -67,7 +67,7 @@ export default async function LocaleLayout({
   const locale = rawLocale as Locale;
   const messages = (await import(`../../content/messages/${locale}.json`)).default;
 
-  // Colour palette: monochrome by default. For the original blue, add data-palette="toile-blue" to <html>.
+  // Colour palette: warm graphite and champagne by default. For the original blue, add data-palette="toile-blue" to <html>.
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
