@@ -19,13 +19,13 @@ export const products: Product[] = [
   {
     id: "p-001",
     slug: "como-morning",
-    title: { ru: "Утро в Комо", en: "Como Morning", it: "Mattina a Como" },
-    shortDescription: { ru: "Легкий авторский букет в бело-голубой гамме.", en: "A light signature bouquet in white and blue tones.", it: "Un bouquet d'autore leggero nei toni del bianco e dell'azzurro." },
-    fullDescription: { ru: "Свежая композиция для утренней доставки, камерного поздравления или изящного жеста.", en: "A fresh arrangement for morning delivery, intimate congratulations or an elegant gesture.", it: "Una composizione fresca per una consegna mattutina, un augurio intimo o un gesto elegante." },
+    title: { ru: "Нежная элегантность", en: "Soft Elegance", it: "Delicata eleganza" },
+    shortDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
+    fullDescription: { ru: "Идеальный способ выразить нежность, любовь и внимание.", en: "The perfect way to express tenderness, love and care.", it: "Il modo perfetto per esprimere tenerezza, amore e attenzione." },
     exactPrice: 120,
-    images: [productPhoto("como-morning")],
+    images: [productPhoto("soft-elegance")],
     categories: ["signature", "seasonal"],
-    flowerComposition: { ru: "Розы, эустома, сезонная зелень.", en: "Roses, lisianthus and seasonal greenery.", it: "Rose, lisianthus e verde di stagione." },
+    flowerComposition: { ru: "Розы.", en: "Roses.", it: "Rose." },
     sizeDescription: { ru: "Компактный букет, около 35 см.", en: "Compact bouquet, around 35 cm.", it: "Bouquet compatto, circa 35 cm." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -33,7 +33,7 @@ export const products: Product[] = [
     available: true,
     madeToOrder: false,
     minimumLeadTimeHours: 24,
-    seoTitle: { ru: "Утро в Комо - букет", en: "Como Morning bouquet", it: "Bouquet Mattina a Como" },
+    seoTitle: { ru: "Нежная элегантность - букет", en: "Soft Elegance bouquet", it: "Bouquet Delicata eleganza" },
     seoDescription: { ru: "Авторский букет с доставкой по Комо.", en: "Signature bouquet with delivery across Como.", it: "Bouquet d'autore con consegna a Como." }
   },
   {
