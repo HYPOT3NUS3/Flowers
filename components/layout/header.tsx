@@ -58,7 +58,7 @@ export function Header({ locale }: { locale: Locale }) {
             </nav>
 
             <Link href={`/${locale}`} className="brand-mark min-h-11 items-center justify-self-center px-1" aria-label={labels.home}>
-              <BrandLogo className="brand-logo-header" />
+              <BrandLogo className="brand-logo-header" priority />
             </Link>
 
             <div className="flex min-w-0 items-center justify-end gap-1 min-[1120px]:gap-2">
@@ -90,7 +90,7 @@ export function Header({ locale }: { locale: Locale }) {
         <div className="container-shell grid min-h-[62px] grid-cols-[1fr_auto_1fr] items-center">
           <span aria-hidden="true" />
           <Link href={`/${locale}`} className="brand-mark menu-brand justify-self-center" aria-label={labels.home} onClick={() => setOpen(false)}>
-            <BrandLogo className="brand-logo-header" />
+            <BrandLogo className="brand-logo-header" priority />
           </Link>
           <button className="flex min-h-12 min-w-12 items-center justify-center justify-self-end rounded-full border border-[var(--border)] bg-porcelain/95 transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)]" aria-label={labels.closeMenu} autoFocus onClick={() => setOpen(false)}>
             <X />

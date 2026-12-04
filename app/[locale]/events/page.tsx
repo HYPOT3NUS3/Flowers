@@ -2,6 +2,13 @@ import Link from "next/link";
 import { EventCard } from "@/components/events/event-card";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
 import { Locale } from "@/lib/localization/config";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import { photos } from "@/content/photos";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "events", "/events", { image: photos.services["events-workshops"].src });
+}
 
 export default async function EventsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

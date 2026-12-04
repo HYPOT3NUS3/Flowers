@@ -8,7 +8,8 @@ import { formatCurrency, text } from "@/lib/localization/strings";
 import { ProductImage } from "@/components/ui/product-image";
 import { useCart } from "@/components/cart/cart-store";
 
-export function ProductCard({ product, locale }: { product: Product; locale: Locale }) {
+/** `eager`: the first cards on screen load at once instead of waiting for scroll. */
+export function ProductCard({ product, locale, eager = false }: { product: Product; locale: Locale; eager?: boolean }) {
   const addItem = useCart((state) => state.addItem);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
@@ -19,7 +20,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
     <article className="group flex h-full min-w-0 flex-col">
       <Link href={`/${locale}/product/${product.slug}`} className="flex flex-1 flex-col">
         <div className="lift-card photo-frame relative aspect-[4/5] overflow-hidden rounded-[0.6rem] bg-powder">
-          <ProductImage src={product.images[0]} alt={title} sizes="(max-width: 359px) calc(100vw - 32px), (max-width: 767px) 46vw, (max-width: 1023px) 31vw, (max-width: 1560px) 23vw, 350px" className="h-full w-full object-cover" />
+          <ProductImage src={product.images[0]} alt={title} loading={eager ? "eager" : "lazy"} sizes="(max-width: 359px) calc(100vw - 32px), (max-width: 767px) 46vw, (max-width: 1023px) 31vw, (max-width: 1560px) 23vw, 350px" className="h-full w-full object-cover" />
         </div>
         <div className="mt-3 flex flex-1 flex-col">
           <div className="flex items-baseline justify-between gap-3">

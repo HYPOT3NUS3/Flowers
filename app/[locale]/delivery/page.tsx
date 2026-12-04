@@ -4,6 +4,12 @@ import { deliveryZones } from "@/content/delivery/zones";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "delivery", "/delivery");
+}
 
 export default async function DeliveryPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

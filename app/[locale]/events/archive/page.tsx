@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import { EventCard } from "@/components/events/event-card";
 import { archivedEvents } from "@/content/events/events";
 import { Locale } from "@/lib/localization/config";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "archive", "/events/archive");
+}
 
 export default async function EventsArchivePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

@@ -12,9 +12,15 @@ import { ServiceTiles } from "@/components/services/service-tiles";
 import { products } from "@/content/products/products";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
 import { photos } from "@/content/photos";
-import { homeCopy } from "@/content/site";
+import { homeCopy, siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
+import { pageMetadata, siteUrl } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "home", "");
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -24,8 +30,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const pick = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const shopLabel = pick("Смотреть коллекции", "View collections", "Scopri le collezioni");
 
+  // Who the studio is, for search engines. Opening hours are left out until the owner confirms them.
+  const florist = {
+    "@context": "https://schema.org",
+    "@type": "Florist",
+    name: siteSettings.brandName,
+    url: `${siteUrl}/${locale}`,
+    image: new URL(photos.hero.src, siteUrl).href,
+    logo: new URL(siteSettings.logo, siteUrl).href,
+    telephone: siteSettings.telephone,
+    areaServed: ["Como", "Lake Como"],
+    address: { "@type": "PostalAddress", addressRegion: "Lombardia", addressCountry: "IT" },
+    sameAs: [siteSettings.instagramUrl.split("?")[0]]
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(florist) }} />
       {/* 1. Hero. Phones: headline and text on the pale sky, then the whole photograph, then the
           buttons. From tablet up: copy beside the photograph, which bleeds to the screen edge. */}
       <section className="home-hero hero-sky relative isolate flex flex-col md:grid md:min-h-[calc(100svh-6.75rem)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">

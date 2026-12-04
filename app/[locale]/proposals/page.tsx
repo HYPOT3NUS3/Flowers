@@ -1,6 +1,12 @@
 import { ServicePage } from "@/components/services/service-page";
 import { photos } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "proposals", "/proposals", { image: photos.services["marriage-proposals"].src });
+}
 
 export default async function ProposalsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

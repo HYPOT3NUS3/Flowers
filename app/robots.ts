@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo/page-metadata";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return {
     rules: {
       userAgent: "*",
-      allow: "/"
+      allow: "/",
+      // The bag, the order request and the API are not pages for search results.
+      disallow: ["/api/", "/*/cart", "/*/checkout", "/*/order-success"]
     },
-    sitemap: `${base}/sitemap.xml`
+    sitemap: `${siteUrl}/sitemap.xml`
   };
 }

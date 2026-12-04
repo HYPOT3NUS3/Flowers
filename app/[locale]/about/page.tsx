@@ -5,6 +5,12 @@ import { homeCopy } from "@/content/site";
 import { photos } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "about", "/about", { image: photos.studio.src });
+}
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

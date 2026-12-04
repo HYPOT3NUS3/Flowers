@@ -11,7 +11,7 @@ import { FloatingWhatsApp } from "@/components/layout/floating-whatsapp";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { ScrollReveals } from "@/components/motion/scroll-reveals";
 import { isLocale, Locale, locales } from "@/lib/localization/config";
-import { siteSettings } from "@/content/site";
+import { siteUrl } from "@/lib/seo/page-metadata";
 
 // Browser bar colour on phones: the ivory of the header.
 export const viewport: Viewport = {
@@ -24,34 +24,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const description =
+    locale === "ru"
+      ? "Flowers Boutique: авторская флористика, доставка цветов, свадьбы и мероприятия на озере Комо."
+      : locale === "it"
+        ? "Flowers Boutique: floristica d'autore, consegna fiori, matrimoni ed eventi sul Lago di Como."
+        : "Flowers Boutique: artful floristry, flower delivery, weddings and events on Lake Como.";
+  // Each page sets its own title, canonical address and language links (lib/seo/page-metadata.ts).
   return {
-    title: "Flowers Boutique | Lake Como",
-    description: "Flowers Boutique: premium floral design, delivery, weddings and events on Lake Como.",
-    metadataBase: new URL(base),
-    icons: {
-      icon: siteSettings.logo,
-      shortcut: siteSettings.logo,
-      apple: siteSettings.logo
-    },
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        ru: "/ru",
-        en: "/en",
-        it: "/it"
-      }
-    },
-    openGraph: {
-      title: "Flowers Boutique | Lake Como",
-      description: "Flowers Boutique: artful floristry on Lake Como.",
-      images: [siteSettings.logo]
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Flowers Boutique | Lake Como",
-      description: "Flowers Boutique: artful floristry on Lake Como."
-    }
+    metadataBase: new URL(siteUrl),
+    title: { default: "Flowers Boutique | Lake Como", template: "%s | Flowers Boutique" },
+    description,
+    applicationName: "Flowers Boutique"
   };
 }
 

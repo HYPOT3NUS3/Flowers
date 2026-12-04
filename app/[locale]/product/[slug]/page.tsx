@@ -5,6 +5,7 @@ import { PurchasePanel } from "@/components/product/purchase-panel";
 import { getProduct, products } from "@/content/products/products";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
+import { buildMetadata, siteUrl } from "@/lib/seo/page-metadata";
 
 export function generateStaticParams() {
   return products.flatMap((product) => [
@@ -18,10 +19,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale, slug } = await params;
   const product = getProduct(slug);
   if (!product) return {};
-  return {
+  return buildMetadata({
+    locale,
+    path: `/product/${product.slug}`,
     title: text(product.seoTitle, locale),
-    description: text(product.seoDescription, locale)
-  };
+    description: text(product.seoDescription, locale),
+    image: product.images[0]
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
@@ -36,7 +40,9 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     "@type": "Product",
     name: title,
     description: text(product.shortDescription, locale),
-    image: product.images.filter((image) => !image.endsWith("/product-placeholder.svg")),
+    image: product.images.filter((image) => !image.endsWith("/product-placeholder.svg")).map((image) => new URL(image, siteUrl).href),
+    url: `${siteUrl}/${locale}/product/${product.slug}`,
+    brand: { "@type": "Brand", name: "Flowers Boutique" },
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",

@@ -6,6 +6,7 @@ import { events } from "@/content/events/events";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 type ContactSearch = { product?: string | string[]; event?: string | string[]; service?: string | string[] };
 
@@ -32,6 +33,11 @@ function enquirySubject(search: ContactSearch, locale: Locale) {
   const topic = service ? services[service] : undefined;
   if (topic) return locale === "ru" ? topic[0] : locale === "it" ? topic[2] : topic[1];
   return undefined;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "contact", "/contact");
 }
 
 export default async function ContactPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<ContactSearch> }) {

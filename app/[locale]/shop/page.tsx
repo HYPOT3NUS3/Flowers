@@ -1,6 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { ShopCatalogue } from "@/components/shop/shop-catalogue";
 import { Locale } from "@/lib/localization/config";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return pageMetadata(locale, "shop", "/shop");
+}
 
 export default async function ShopPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
