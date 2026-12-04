@@ -267,7 +267,7 @@ export function CheckoutForm({ locale, leadTimes }: { locale: Locale; leadTimes:
         </div>
         <div className="mt-5 border-t border-[var(--border)] pt-5">
           <div className="flex justify-between"><span>{copy.subtotal}</span><strong>{formatCurrency(subtotal)}</strong></div>
-          <div className="mt-2 flex justify-between"><span>{copy.delivery}</span><strong>{delivery?.deliveryFee ? formatCurrency(delivery.deliveryFee) : "-"}</strong></div>
+          <div className="mt-2 flex justify-between"><span>{copy.delivery}</span><strong>{delivery?.available ? formatCurrency(delivery.deliveryFee ?? 0) : "-"}</strong></div>
           <div className="mt-4 flex justify-between text-lg"><span>{copy.total}</span><strong>{formatCurrency(total)}</strong></div>
         </div>
         <button className="button-primary mt-6 w-full" disabled={status === "loading"}>{status === "loading" ? "..." : copy.send}</button>

@@ -21,7 +21,7 @@ export const deliveryZones: DeliveryZone[] = [
     towns: ["como"],
     townLabels: [{ ru: "Комо", en: "Como", it: "Como" }],
     postalCodes: ["22100"],
-    deliveryFee: 18,
+    deliveryFee: 0,
     hideOnDeliveryPage: true,
     minimumLeadTimeHours: 24,
     availableTimeSlots: [
