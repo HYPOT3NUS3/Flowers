@@ -79,13 +79,13 @@ export const products: Product[] = [
   {
     id: "p-004",
     slug: "blevio-air",
-    title: { ru: "Воздух Блевио", en: "Blevio Air", it: "Aria di Blevio" },
-    shortDescription: { ru: "Легкая пастельная композиция среднего масштаба.", en: "A light pastel arrangement of medium scale.", it: "Una composizione pastello leggera di media dimensione." },
-    fullDescription: { ru: "Композиция с прозрачным ритмом, созданная для частной виллы, отеля или ужина у озера.", en: "An arrangement with a transparent rhythm, created for a private villa, hotel or dinner by the lake.", it: "Una composizione dal ritmo trasparente, creata per villa privata, hotel o cena sul lago." },
+    title: { ru: "Розовый кашемир", en: "Pink Cashmere", it: "Cashmere rosa" },
+    shortDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
+    fullDescription: { ru: "Мягкие оттенки создают ощущение тепла, нежности и утонченной элегантности.", en: "Soft shades create a feeling of warmth, tenderness and refined elegance.", it: "Le tonalità delicate creano una sensazione di calore, tenerezza e raffinata eleganza." },
     exactPrice: 190,
-    images: [productPhoto("blevio-air")],
+    images: [productPhoto("pink-cashmere")],
     categories: ["seasonal", "table"],
-    flowerComposition: { ru: "Гортензия, розы, сезонная зелень.", en: "Hydrangea, roses and seasonal greenery.", it: "Ortensia, rose e verde di stagione." },
+    flowerComposition: { ru: "Гортензии, розы, гвоздики.", en: "Hydrangeas, roses and carnations.", it: "Ortensie, rose e garofani." },
     sizeDescription: { ru: "Средняя композиция, около 50 см.", en: "Medium arrangement, around 50 cm.", it: "Composizione media, circa 50 cm." },
     careInstructions: care,
     seasonalDisclaimer,
@@ -93,7 +93,7 @@ export const products: Product[] = [
     available: true,
     madeToOrder: true,
     minimumLeadTimeHours: 36,
-    seoTitle: { ru: "Воздух Блевио", en: "Blevio Air", it: "Aria di Blevio" },
+    seoTitle: { ru: "Розовый кашемир - композиция", en: "Pink Cashmere arrangement", it: "Composizione Cashmere rosa" },
     seoDescription: { ru: "Пастельная композиция Flowers Boutique.", en: "Pastel arrangement by Flowers Boutique.", it: "Composizione pastello Flowers Boutique." }
   },
   {
