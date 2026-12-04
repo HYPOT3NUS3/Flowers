@@ -492,6 +492,37 @@ svg {
   background: var(--porcelain);
 }
 
+/* Burger-menu logo: no box around it, ever (focus ring, tap flash or border).
+   Keyboard focus shows as a short line under the logo instead, so it stays visible. */
+.menu-brand {
+  position: relative;
+  border: 0;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-brand:focus,
+.menu-brand:focus-visible {
+  outline: none;
+}
+
+.menu-brand::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.menu-brand:focus-visible::after {
+  opacity: 1;
+}
+
 .mobile-menu-link {
   position: relative;
   display: grid;

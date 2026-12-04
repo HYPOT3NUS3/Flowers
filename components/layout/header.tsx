@@ -85,11 +85,13 @@ export function Header({ locale }: { locale: Locale }) {
         </div>
       </header>
       <dialog ref={menuRef} id="mobile-navigation" data-lenis-prevent aria-label={labels.openMenu} onCancel={(event) => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)} className="mobile-menu-paper fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain">
-        <div className="container-shell flex min-h-[62px] items-center justify-between">
-          <Link href={`/${locale}`} className="brand-mark" aria-label={labels.home} onClick={() => setOpen(false)}>
+        {/* Three columns (empty | logo | close) keep the logo centred on the panel at every width. */}
+        <div className="container-shell grid min-h-[62px] grid-cols-[1fr_auto_1fr] items-center">
+          <span aria-hidden="true" />
+          <Link href={`/${locale}`} className="brand-mark menu-brand justify-self-center" aria-label={labels.home} onClick={() => setOpen(false)}>
             <BrandLogo className="brand-logo-header" />
           </Link>
-          <button className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-[var(--border)] bg-porcelain/95 transition hover:bg-ink hover:text-porcelain" aria-label={labels.closeMenu} autoFocus onClick={() => setOpen(false)}>
+          <button className="flex min-h-12 min-w-12 items-center justify-center justify-self-end rounded-full border border-[var(--border)] bg-porcelain/95 transition hover:bg-ink hover:text-porcelain" aria-label={labels.closeMenu} autoFocus onClick={() => setOpen(false)}>
             <X />
           </button>
         </div>
