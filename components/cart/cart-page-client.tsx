@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency } from "@/lib/localization/strings";
+import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { ProductImage } from "@/components/ui/product-image";
 import { useCart, useCartTotals } from "./cart-store";
+import { QuantityStepper } from "./quantity-stepper";
 
 export function CartPageClient({ locale }: { locale: Locale }) {
   const { items, removeItem, updateQuantity } = useCart();
@@ -13,19 +15,17 @@ export function CartPageClient({ locale }: { locale: Locale }) {
     empty: locale === "ru" ? "Корзина пуста." : locale === "it" ? "Il carrello è vuoto." : "Your cart is empty.",
     collections: locale === "ru" ? "Смотреть коллекции" : locale === "it" ? "Scopri le collezioni" : "View collections",
     bag: locale === "ru" ? "Корзина" : locale === "it" ? "Carrello" : "Cart",
-    openDate: locale === "ru" ? "Дата открыта" : locale === "it" ? "Data da definire" : "Open date",
-    openSlot: locale === "ru" ? "Время открыто" : locale === "it" ? "Orario da definire" : "Open slot",
     remove: locale === "ru" ? "Удалить" : locale === "it" ? "Rimuovi" : "Remove",
     qty: locale === "ru" ? "Количество" : locale === "it" ? "Quantità" : "Quantity",
-    subtotal: locale === "ru" ? "Итог" : locale === "it" ? "Subtotale" : "Subtotal",
+    subtotal: locale === "ru" ? "Итого" : locale === "it" ? "Subtotale" : "Subtotal",
     checkout: locale === "ru" ? "Оформить заказ" : locale === "it" ? "Conferma ordine" : "Proceed to checkout",
     continue: locale === "ru" ? "Продолжить покупки" : locale === "it" ? "Continua lo shopping" : "Continue shopping",
     note:
       locale === "ru"
-        ? "Доставка рассчитывается на следующем шаге по индексу и городу. Состав может отличаться от фото в зависимости от сезонности и наличия цветов."
+        ? "Это сумма по каталогу. Наличие цветов, итоговую стоимость и доставку мы подтвердим в WhatsApp после вашей заявки."
         : locale === "it"
-          ? "La consegna viene calcolata nel passaggio successivo in base a CAP e località. La composizione può differire dalle foto in base alla stagione e alla disponibilità dei fiori."
-          : "Delivery is calculated in the next step by postal code and town. The composition may differ from the photos depending on the season and flower availability."
+          ? "È il totale da catalogo. Disponibilità dei fiori, prezzo finale e consegna li confermiamo su WhatsApp dopo la tua richiesta."
+          : "This is the catalogue total. We confirm flower availability, the final price and delivery on WhatsApp after your request."
   };
 
   if (!items.length) {
@@ -49,23 +49,25 @@ export function CartPageClient({ locale }: { locale: Locale }) {
               </div>
               <div>
                 <h2 className="product-name">{item.title}</h2>
-                <p className="mt-2 text-graphite">{formatCurrency(item.price)}</p>
-                <p className="mt-4 text-sm text-graphite">
-                  {item.deliveryDate || copy.openDate} / {item.deliveryTimeSlot || copy.openSlot}
-                </p>
+                <p className="mt-2 text-graphite">{formatCurrency(item.price, locale)}</p>
+                {item.deliveryDate || item.deliveryTimeSlot ? (
+                  <p className="mt-4 text-sm text-graphite">
+                    {[item.deliveryDate && formatDeliveryDate(item.deliveryDate, locale), item.deliveryTimeSlot].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
                 <button className="min-h-11 text-xs uppercase tracking-[0.08em] hover:underline" onClick={() => removeItem(item.id)}>{copy.remove}</button>
               </div>
-              <label className="col-start-2 grid h-fit gap-2 text-sm sm:col-start-auto">
-                {copy.qty}
-                <input className="field-shell min-h-11 w-24 px-3 py-2" type="number" min="1" value={item.quantity} onChange={(event) => updateQuantity(item.id, Number(event.target.value))} />
-              </label>
+              <div className="col-start-2 grid h-fit gap-2 text-sm sm:col-start-auto">
+                <span aria-hidden="true">{copy.qty}</span>
+                <QuantityStepper value={item.quantity} onChange={(next) => updateQuantity(item.id, next)} locale={locale} label={`${copy.qty}: ${item.title}`} />
+              </div>
             </article>
           ))}
         </div>
         <aside className="surface-panel h-fit rounded-[1.15rem] p-5">
           <div className="flex justify-between">
             <span>{copy.subtotal}</span>
-            <strong>{formatCurrency(subtotal)}</strong>
+            <strong>{formatCurrency(subtotal, locale)}</strong>
           </div>
           <p className="mt-4 text-sm leading-6 text-graphite">
             {copy.note}

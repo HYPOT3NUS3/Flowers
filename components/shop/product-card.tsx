@@ -24,7 +24,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
         <div className="mt-3 flex flex-1 flex-col">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="product-card-name min-w-0 break-words">{title}</h3>
-            <p className="shrink-0 text-sm tabular-nums text-ink">{formatCurrency(product.exactPrice)}</p>
+            <p className="shrink-0 text-sm tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</p>
           </div>
           <p className="mt-1 line-clamp-2 text-[0.82rem] leading-5 text-graphite [text-wrap:pretty] md:text-sm">{text(product.shortDescription, locale)}</p>
         </div>
@@ -33,7 +33,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
         className="button-secondary product-action mt-3 w-full !min-h-11 !py-2.5"
         onClick={() =>
           isBespoke
-            ? window.location.assign(`/${locale}/contact?service=bespoke`)
+            ? window.location.assign(`/${locale}/contact?product=${product.slug}`)
             : addItem({
                 id: product.id,
                 slug: product.slug,

@@ -557,7 +557,7 @@ svg {
 .whatsapp-float {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
   z-index: 45;
   display: inline-flex;
   min-height: 54px;
@@ -1062,7 +1062,7 @@ input[type="search"]::-webkit-search-decoration {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));
   right: calc(max(1rem, env(safe-area-inset-right)) + 44px + 0.75rem);
-  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
   z-index: 44;
   transform: translateY(calc(100% + 1.5rem));
   transition: transform 320ms var(--ease-out);
@@ -1178,7 +1178,7 @@ input[type="search"]::-webkit-search-decoration {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));
   right: calc(max(1rem, env(safe-area-inset-right)) + 44px + 0.75rem);
-  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
   z-index: 44;
   display: flex;
   align-items: center;
@@ -1285,6 +1285,11 @@ input[type="search"]::-webkit-search-decoration {
 
 html.drawer-open {
   overflow: hidden;
+}
+
+/* The cookie bar must never cover the cart's checkout button. */
+html.drawer-open .cookie-bar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

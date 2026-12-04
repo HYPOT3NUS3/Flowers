@@ -25,11 +25,6 @@ export const siteSettings = {
     en: "Mon-Sat 10:00-19:00",
     it: "Lun-Sab 10:00-19:00"
   } satisfies LocalizedText,
-  revolutInstructions: {
-    ru: "Данные Revolut/IBAN добавляются администратором. Не используйте этот демо-текст для реальных оплат.",
-    en: "Revolut/IBAN details are configured by the administrator. Do not use this demo copy for real payments.",
-    it: "I dettagli Revolut/IBAN sono configurati dall'amministratore. Non usare questo testo demo per pagamenti reali."
-  }
 };
 
 export const navItems = [

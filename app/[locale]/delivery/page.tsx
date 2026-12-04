@@ -25,7 +25,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
           <article key={zone.zoneName.en} className="surface-panel rounded-[1.25rem] p-6">
             <h2 className="section-title">{text(zone.zoneName, locale)}</h2>
             <p className="mt-4 text-sm leading-7 text-graphite">{zone.townLabels.map((town) => text(town, locale)).join(", ")}</p>
-            <p className="mt-4 text-sm">{copy.fee}: {formatCurrency(zone.deliveryFee)}</p>
+            <p className="mt-4 text-sm">{copy.fee}: {formatCurrency(zone.deliveryFee, locale)}</p>
             {zone.manualQuote ? <p className="mt-2 text-sm text-toile">{copy.manualQuote}</p> : null}
           </article>
         ))}

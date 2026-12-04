@@ -13,7 +13,7 @@ import { MobileOrderBar } from "@/components/home/mobile-order-bar";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import { MarqueeBand } from "@/components/home/marquee-band";
 import { products } from "@/content/products/products";
-import { upcomingEvents } from "@/content/events/events";
+import { archivedEvents, upcomingEvents } from "@/content/events/events";
 import { photos } from "@/content/photos";
 import { homeCopy, services, siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
@@ -138,9 +138,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         <section className="container-shell section-pad">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <h2 data-reveal="lines" className="section-title">{t("eventsTitle")}</h2>
-            <Link href={`/${locale}/events/archive`} className="text-link">
-              {pick("Как это было", "Past events", "Eventi passati")}
-            </Link>
+            {archivedEvents().length > 0 ? (
+              <Link href={`/${locale}/events/archive`} className="text-link">
+                {pick("Как это было", "Past events", "Eventi passati")}
+              </Link>
+            ) : null}
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {events.map((event) => <EventCard key={event.id} event={event} locale={locale} />)}

@@ -79,7 +79,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       </nav>
       <h1 className="page-title mt-3">{title}</h1>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-2xl tabular-nums">{formatCurrency(product.exactPrice)}</span>
+        <span className="text-2xl tabular-nums">{formatCurrency(product.exactPrice, locale)}</span>
         <span className="text-sm text-graphite">
           {product.madeToOrder ? t("Под заказ", "Made to order", "Su ordinazione") : t("Готово к заказу", "Ready to order", "Pronto da ordinare")}
         </span>
@@ -155,7 +155,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       </div>
 
       <div className="product-buy-bar md:hidden" data-visible={!buyVisible} aria-hidden={buyVisible}>
-        <span className="text-base font-medium tabular-nums text-ink">{formatCurrency(product.exactPrice)}</span>
+        <span className="text-base font-medium tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</span>
         <button className="button-primary flex-1 !min-h-11" tabIndex={buyVisible ? -1 : 0} onClick={buy}>{buyLabel}</button>
       </div>
     </div>

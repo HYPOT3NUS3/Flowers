@@ -39,7 +39,7 @@ export function ServicePage({
           <HeroTitle text={title} accent="" className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
           <div data-enter className="mt-6 max-w-md">
             <p className="text-base leading-7 text-graphite md:text-lg">{body}</p>
-            <Link href={`/${locale}/contact?service=${encodeURIComponent(label)}`} className="button-primary mt-6 w-full sm:w-auto">
+            <Link href={`/${locale}/contact${href ? `?service=${href.slice(1)}` : ""}`} className="button-primary mt-6 w-full sm:w-auto">
               {t("Отправить запрос", "Send enquiry", "Invia una richiesta")}
             </Link>
           </div>
@@ -58,7 +58,7 @@ export function ServicePage({
       <section className="container-shell section-pad">
         <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
           <h2 data-reveal="lines" className="section-title max-w-[12ch]">{t("Обсудить проект", "Discuss the project", "Parliamo del progetto")}</h2>
-          <EnquiryForm locale={locale} />
+          <EnquiryForm locale={locale} subject={title} />
         </div>
       </section>
     </>

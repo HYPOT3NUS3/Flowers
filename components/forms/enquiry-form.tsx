@@ -3,16 +3,27 @@
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { MessageCircle } from "lucide-react";
 import { enquirySchema } from "@/lib/validation/schemas";
+import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { Locale } from "@/lib/localization/config";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
+import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { z } from "zod";
 
 type EnquiryValues = z.infer<typeof enquirySchema>;
 
-export function EnquiryForm({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+const pick = (locale: Locale, ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
+
+/**
+ * Enquiry sent through WhatsApp. `subject` names what the visitor came from
+ * (a bouquet, a service, a workshop) so the studio knows what the message is about.
+ */
+export function EnquiryForm({ locale, compact = false, subject }: { locale: Locale; compact?: boolean; subject?: string }) {
   const errorId = useId();
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  // Today on Lake Como, read on the device only (no server/client mismatch at midnight).
+  const today = useEarliestDeliveryDate(0);
+  const [status, setStatus] = useState<"idle" | "success">("idle");
   const {
     register,
     handleSubmit,
@@ -22,79 +33,115 @@ export function EnquiryForm({ locale, compact = false }: { locale: Locale; compa
     defaultValues: { preferredLanguage: locale }
   });
 
-  async function onSubmit(values: EnquiryValues) {
-    setStatus("loading");
-    try {
-      const message = [
-        locale === "ru" ? "Здравствуйте! Хочу обсудить индивидуальный заказ Flowers Boutique." : locale === "it" ? "Buongiorno! Vorrei parlare di un ordine su misura Flowers Boutique." : "Hello! I would like to discuss a bespoke Flowers Boutique order.",
-        "",
-        `${locale === "ru" ? "Имя" : locale === "it" ? "Nome" : "Name"}: ${values.name}`,
-        `Email: ${values.email}`,
-        `${locale === "ru" ? "Телефон" : locale === "it" ? "Telefono" : "Phone"}: ${values.phone}`,
-        values.occasion ? `${locale === "ru" ? "Повод" : locale === "it" ? "Occasione" : "Occasion"}: ${values.occasion}` : "",
-        values.date ? `${locale === "ru" ? "Дата" : locale === "it" ? "Data" : "Date"}: ${values.date}` : "",
-        values.budget ? `${locale === "ru" ? "Бюджет" : locale === "it" ? "Budget" : "Budget"}: ${values.budget}` : "",
-        `${locale === "ru" ? "Язык связи" : locale === "it" ? "Lingua di contatto" : "Preferred language"}: ${values.preferredLanguage}`,
-        values.message ? `${locale === "ru" ? "Сообщение" : locale === "it" ? "Messaggio" : "Message"}: ${values.message}` : ""
-      ].filter(Boolean).join("\n");
-      setStatus("success");
-      window.location.assign(whatsappUrl(message));
-    } catch {
-      setStatus("error");
-    }
+  const greeting = subject
+    ? pick(locale, `Здравствуйте! Пишу по поводу: ${subject}.`, `Hello! I'm writing about: ${subject}.`, `Buongiorno! Vi scrivo per: ${subject}.`)
+    : pick(locale, "Здравствуйте! Хочу обсудить заказ в Flowers Boutique.", "Hello! I would like to discuss an order with Flowers Boutique.", "Buongiorno! Vorrei parlare di un ordine con Flowers Boutique.");
+
+  function onSubmit(values: EnquiryValues) {
+    const message = [
+      greeting,
+      "",
+      `${pick(locale, "Имя", "Name", "Nome")}: ${values.name}`,
+      `${pick(locale, "Телефон", "Phone", "Telefono")}: ${values.phone}`,
+      values.email ? `Email: ${values.email}` : null,
+      values.occasion ? `${pick(locale, "Повод", "Occasion", "Occasione")}: ${values.occasion}` : null,
+      values.date ? `${pick(locale, "Дата", "Date", "Data")}: ${formatDeliveryDate(values.date, locale)}` : null,
+      values.budget ? `${pick(locale, "Бюджет", "Budget", "Budget")}: ${values.budget}` : null,
+      `${pick(locale, "Язык связи", "Preferred language", "Lingua di contatto")}: ${values.preferredLanguage.toUpperCase()}`,
+      "",
+      values.message
+    ].filter((line): line is string => line !== null).join("\n").trim();
+    setStatus("success");
+    window.location.assign(whatsappUrl(message));
   }
 
+  const required = { name: true, phone: true, message: true } as Record<string, boolean>;
+  const optional = pick(locale, "необязательно", "optional", "facoltativo");
   const labels = {
-    name: locale === "ru" ? "Имя" : locale === "it" ? "Nome" : "Name",
+    name: pick(locale, "Имя", "Name", "Nome"),
+    phone: pick(locale, "Телефон или WhatsApp", "Telephone or WhatsApp", "Telefono o WhatsApp"),
     email: "Email",
-    phone: locale === "ru" ? "Телефон или WhatsApp" : locale === "it" ? "Telefono o WhatsApp" : "Telephone or WhatsApp",
-    occasion: locale === "ru" ? "Повод" : locale === "it" ? "Occasione" : "Occasion",
-    date: locale === "ru" ? "Желаемая дата" : locale === "it" ? "Data desiderata" : "Desired date",
-    budget: locale === "ru" ? "Бюджет" : locale === "it" ? "Budget indicativo" : "Approximate budget",
-    message: locale === "ru" ? "Сообщение" : locale === "it" ? "Messaggio" : "Message"
+    occasion: pick(locale, "Повод", "Occasion", "Occasione"),
+    date: pick(locale, "Желаемая дата", "Preferred date", "Data desiderata"),
+    budget: pick(locale, "Примерный бюджет", "Approximate budget", "Budget indicativo"),
+    message: pick(locale, "Что вы хотели бы?", "What would you like?", "Cosa desideri?")
   };
   const errorLabels: Partial<Record<keyof EnquiryValues, string>> = {
-    name: locale === "ru" ? "Введите имя." : locale === "it" ? "Inserisci il nome." : "Please enter your name.",
-    email: locale === "ru" ? "Введите корректный email." : locale === "it" ? "Inserisci un'email valida." : "Please enter a valid email address.",
-    phone: locale === "ru" ? "Введите телефон или WhatsApp." : locale === "it" ? "Inserisci telefono o WhatsApp." : "Please enter a telephone or WhatsApp number.",
-    occasion: locale === "ru" ? "Опишите повод." : locale === "it" ? "Descrivi l'occasione." : "Please describe the occasion.",
-    date: locale === "ru" ? "Выберите желаемую дату." : locale === "it" ? "Scegli una data desiderata." : "Please choose a desired date.",
-    budget: locale === "ru" ? "Укажите примерный бюджет." : locale === "it" ? "Indica un budget orientativo." : "Please choose an approximate budget.",
-    message: locale === "ru" ? "Добавьте несколько деталей." : locale === "it" ? "Aggiungi qualche dettaglio." : "Please add a few details."
+    name: pick(locale, "Введите имя.", "Please enter your name.", "Inserisci il nome."),
+    email: pick(locale, "Проверьте email.", "Please check the email address.", "Controlla l'indirizzo email."),
+    phone: pick(locale, "Введите телефон или WhatsApp.", "Please enter a telephone or WhatsApp number.", "Inserisci telefono o WhatsApp."),
+    date: pick(locale, "Выберите дату начиная с сегодняшней.", "Please choose a date from today.", "Scegli una data a partire da oggi."),
+    message: pick(locale, "Напишите пару слов.", "Please add a few words.", "Scrivi qualche parola.")
   };
-  const errorFor = (field: keyof EnquiryValues) => errors[field] ? errorLabels[field] : null;
+  const errorFor = (field: keyof EnquiryValues) => (errors[field] ? errorLabels[field] : null);
+  const labelFor = (field: keyof typeof labels) => (
+    <>
+      {labels[field]}
+      {required[field] ? null : <span className="font-normal text-graphite"> ({optional})</span>}
+    </>
+  );
 
   const fieldClass = "min-w-0 w-full field-shell min-h-12 px-3 py-2.5 text-sm";
+  const inputs: { field: "name" | "phone" | "email" | "occasion" | "date" | "budget"; type: string; autoComplete?: string }[] = [
+    { field: "name", type: "text", autoComplete: "name" },
+    { field: "phone", type: "tel", autoComplete: "tel" },
+    { field: "email", type: "email", autoComplete: "email" },
+    { field: "occasion", type: "text" },
+    { field: "date", type: "date" },
+    { field: "budget", type: "text" }
+  ];
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={`grid gap-x-4 gap-y-3 ${compact ? "" : "md:grid-cols-2"}`}>
-      {(["name", "email", "phone", "occasion", "date", "budget"] as const).map((field) => (
-        <label key={field} className="grid min-w-0 gap-1.5 text-sm font-medium">
-          {labels[field]}
-          <input className={fieldClass} type={field === "date" ? "date" : "text"} inputMode={field === "email" ? "email" : field === "phone" ? "tel" : undefined} autoComplete={field === "name" ? "name" : field === "email" ? "email" : field === "phone" ? "tel" : undefined} aria-invalid={Boolean(errors[field])} aria-describedby={errorFor(field) ? `${errorId}-${field}` : undefined} {...register(field)} />
-          {errorFor(field) ? <span id={`${errorId}-${field}`} className="text-xs text-red-700">{errorFor(field)}</span> : null}
-        </label>
-      ))}
-      <label className={`grid min-w-0 gap-1.5 text-sm font-medium ${compact ? "" : "md:col-span-2"}`}>
-        {labels.message}
-        <textarea className={`${fieldClass} min-h-28`} aria-invalid={Boolean(errors.message)} aria-describedby={errorFor("message") ? `${errorId}-message` : undefined} {...register("message")} />
-        {errorFor("message") ? <span id={`${errorId}-message`} className="text-xs text-red-700">{errorFor("message")}</span> : null}
-      </label>
-      <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-        {locale === "ru" ? "Язык связи" : locale === "it" ? "Lingua di contatto" : "Preferred contact language"}
-        <select className={fieldClass} {...register("preferredLanguage")}>
-          <option value="ru">RU</option>
-          <option value="en">EN</option>
-          <option value="it">IT</option>
-        </select>
-      </label>
-      <div className={compact ? "" : "md:col-span-2"}>
-        <button className="button-primary w-full md:w-auto" disabled={status === "loading"}>
-          {status === "loading" ? "..." : locale === "ru" ? "Отправить в WhatsApp" : locale === "it" ? "Invia su WhatsApp" : "Send to WhatsApp"}
-        </button>
-        {status === "success" ? <p role="status" className="mt-3 text-sm text-graphite">{locale === "ru" ? "Открываем WhatsApp с вашим запросом." : locale === "it" ? "Apriamo WhatsApp con la tua richiesta." : "Opening WhatsApp with your request."}</p> : null}
-        {status === "error" ? <p role="alert" className="mt-3 text-sm text-red-700">{locale === "ru" ? "Не удалось подготовить запрос. Попробуйте еще раз." : locale === "it" ? "Impossibile preparare la richiesta. Riprova." : "The request could not be prepared. Please try again."}</p> : null}
+    <div className="grid gap-5">
+      {subject ? (
+        <p className="rounded-xl border border-[var(--border)] bg-porcelain px-4 py-3 text-sm">
+          <span className="label block text-toile">{pick(locale, "Ваш запрос", "Your request", "La tua richiesta")}</span>
+          <span className="mt-1 block">{subject}</span>
+        </p>
+      ) : null}
+      <div className="grid gap-2">
+        <a href={whatsappUrl(greeting)} className="button-secondary inline-flex w-full items-center justify-center gap-2 md:w-auto md:justify-self-start">
+          <MessageCircle size={17} aria-hidden="true" />
+          {pick(locale, "Написать сразу в WhatsApp", "Message us on WhatsApp", "Scrivici subito su WhatsApp")}
+        </a>
+        <p className="text-xs text-graphite">{pick(locale, "или оставьте пару деталей — мы ответим в WhatsApp:", "or leave a few details and we will reply on WhatsApp:", "oppure lascia qualche dettaglio e ti rispondiamo su WhatsApp:")}</p>
       </div>
-    </form>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className={`grid gap-x-4 gap-y-3 ${compact ? "" : "md:grid-cols-2"}`}>
+        {inputs.map(({ field, type, autoComplete }) => (
+          <label key={field} className="grid min-w-0 gap-1.5 text-sm font-medium">
+            <span>{labelFor(field)}</span>
+            <input
+              className={fieldClass}
+              type={type}
+              min={type === "date" ? today : undefined}
+              autoComplete={autoComplete}
+              aria-invalid={Boolean(errors[field])}
+              aria-describedby={errorFor(field) ? `${errorId}-${field}` : undefined}
+              {...register(field)}
+            />
+            {errorFor(field) ? <span id={`${errorId}-${field}`} className="text-xs text-red-700">{errorFor(field)}</span> : null}
+          </label>
+        ))}
+        <label className={`grid min-w-0 gap-1.5 text-sm font-medium ${compact ? "" : "md:col-span-2"}`}>
+          <span>{labelFor("message")}</span>
+          <textarea className={`${fieldClass} min-h-28`} aria-invalid={Boolean(errors.message)} aria-describedby={errorFor("message") ? `${errorId}-message` : undefined} {...register("message")} />
+          {errorFor("message") ? <span id={`${errorId}-message`} className="text-xs text-red-700">{errorFor("message")}</span> : null}
+        </label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+          {pick(locale, "Язык связи", "Preferred contact language", "Lingua di contatto")}
+          <select className={fieldClass} {...register("preferredLanguage")}>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+            <option value="it">Italiano</option>
+          </select>
+        </label>
+        <div className={compact ? "" : "md:col-span-2"}>
+          <button className="button-primary w-full md:w-auto">{pick(locale, "Отправить в WhatsApp", "Send on WhatsApp", "Invia su WhatsApp")}</button>
+          {status === "success" ? (
+            <p role="status" className="mt-3 text-sm text-graphite">{pick(locale, "Открываем WhatsApp с вашим запросом. Нажмите там «Отправить».", "Opening WhatsApp with your request. Press Send there.", "Apriamo WhatsApp con la tua richiesta. Premi Invia.")}</p>
+          ) : null}
+        </div>
+      </form>
+    </div>
   );
 }

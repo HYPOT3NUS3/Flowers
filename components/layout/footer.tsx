@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { navItems, siteSettings } from "@/content/site";
-import { Locale, locales } from "@/lib/localization/config";
+import { Locale } from "@/lib/localization/config";
+import { FooterLanguages } from "@/components/layout/footer-languages";
 import { text } from "@/lib/localization/strings";
 import { BrandLogo } from "@/components/layout/brand-logo";
 
@@ -43,21 +44,8 @@ export function Footer({ locale }: { locale: Locale }) {
             <Link href={`/${locale}/terms`}>{locale === "ru" ? "Условия" : locale === "it" ? "Termini" : "Terms"}</Link>
             <Link href={`/${locale}/privacy`}>{locale === "ru" ? "Конфиденциальность" : locale === "it" ? "Privacy" : "Privacy"}</Link>
             <Link href={`/${locale}/cookies`}>{locale === "ru" ? "Cookie" : locale === "it" ? "Cookie" : "Cookies"}</Link>
-            <div className="flex gap-3 pt-3">
-              {locales.map((item) => (
-                <Link key={item} href={`/${item}`} hrefLang={item} aria-current={item === locale ? "true" : undefined} className={item === locale ? "text-ink" : "text-graphite"}>
-                  {item.toUpperCase()}
-                </Link>
-              ))}
-            </div>
+            <FooterLanguages locale={locale} />
           </nav>
-          <form className="mt-5 max-w-sm">
-            <label className="label" htmlFor="newsletter">{locale === "ru" ? "Рассылка" : locale === "it" ? "Newsletter" : "Newsletter"}</label>
-            <div className="field-shell mt-3 flex">
-              <input id="newsletter" type="email" placeholder="email@example.com" className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm" />
-              <button className="min-h-11 min-w-11 border-l border-[var(--border)] px-4 text-xs uppercase tracking-[0.12em]">OK</button>
-            </div>
-          </form>
         </div>
       </div>
     </footer>

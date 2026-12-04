@@ -17,9 +17,12 @@ export type StudioEvent = {
   bookingEnabled: boolean;
   archived: boolean;
   paymentUrl?: string;
+  /** Example records written while building the site. Never shown to visitors. */
+  isDemo?: boolean;
 };
 
-// Demo content: replace with Sanity event records when CMS credentials are available.
+// These records are examples written while building the site (isDemo), so the site hides them.
+// Add real events here (without isDemo), or through Sanity once it is connected.
 export const events: StudioEvent[] = [
   {
     id: "e-001",
@@ -36,7 +39,8 @@ export const events: StudioEvent[] = [
     seatsAvailable: 6,
     images: [],
     bookingEnabled: true,
-    archived: false
+    archived: false,
+    isDemo: true
   },
   {
     id: "e-002",
@@ -53,7 +57,8 @@ export const events: StudioEvent[] = [
     seatsAvailable: 4,
     images: [],
     bookingEnabled: true,
-    archived: false
+    archived: false,
+    isDemo: true
   },
   {
     id: "e-003",
@@ -70,7 +75,8 @@ export const events: StudioEvent[] = [
     seatsAvailable: 9,
     images: [],
     bookingEnabled: true,
-    archived: false
+    archived: false,
+    isDemo: true
   },
   {
     id: "e-004",
@@ -87,7 +93,8 @@ export const events: StudioEvent[] = [
     seatsAvailable: 0,
     images: [],
     bookingEnabled: false,
-    archived: true
+    archived: true,
+    isDemo: true
   },
   {
     id: "e-005",
@@ -104,7 +111,8 @@ export const events: StudioEvent[] = [
     seatsAvailable: 0,
     images: [],
     bookingEnabled: false,
-    archived: true
+    archived: true,
+    isDemo: true
   },
   {
     id: "e-006",
@@ -121,19 +129,26 @@ export const events: StudioEvent[] = [
     seatsAvailable: 0,
     images: [],
     bookingEnabled: false,
-    archived: true
+    archived: true,
+    isDemo: true
   }
 ];
 
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+
 export function upcomingEvents() {
-  const now = new Date();
   return events
-    .filter((event) => !event.archived && new Date(event.date) >= now)
+    .filter((event) => !event.isDemo && !event.archived && event.date >= today())
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function archivedEvents() {
   return events
-    .filter((event) => event.archived || new Date(event.date) < new Date())
+    .filter((event) => !event.isDemo && (event.archived || event.date < today()))
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** A place can be booked only for a real event that has not happened yet. */
+export function isBookable(event: StudioEvent) {
+  return event.bookingEnabled && !event.isDemo && !event.archived && event.date >= today();
 }

@@ -14,6 +14,11 @@ export type CartItem = {
   deliveryTimeSlot?: string;
 };
 
+/** Most of one arrangement a single order can hold (the same limit the server applies). */
+export const MAX_QUANTITY = 20;
+
+const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(Number.isFinite(quantity) ? quantity : 1)));
+
 type CartState = {
   items: CartItem[];
   drawerOpen: boolean;
@@ -38,20 +43,20 @@ export const useCart = create<CartState>()(
               drawerOpen: true,
               items: state.items.map((cartItem) =>
                 cartItem.id === item.id
-                  ? { ...cartItem, quantity: cartItem.quantity + (item.quantity ?? 1) }
+                  ? { ...cartItem, quantity: clampQuantity(cartItem.quantity + (item.quantity ?? 1)) }
                   : cartItem
               )
             };
           }
           return {
             drawerOpen: true,
-            items: [...state.items, { ...item, quantity: item.quantity ?? 1 }]
+            items: [...state.items, { ...item, quantity: clampQuantity(item.quantity ?? 1) }]
           };
         }),
       removeItem: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
       updateQuantity: (id, quantity) =>
         set((state) => ({
-          items: state.items.map((item) => (item.id === id ? { ...item, quantity: Math.max(1, quantity) } : item))
+          items: state.items.map((item) => (item.id === id ? { ...item, quantity: clampQuantity(quantity) } : item))
         })),
       clearCart: () => set({ items: [] }),
       openDrawer: () => set({ drawerOpen: true }),
@@ -59,6 +64,9 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "flowers-boutique-cart",
+      // Version 2: the catalogue was replaced and product ids were reused, so older saved bags are dropped.
+      version: 2,
+      migrate: () => ({ items: [] }),
       // Only the items are remembered. The drawer must never reopen by itself on the next page.
       partialize: (state) => ({ items: state.items })
     }

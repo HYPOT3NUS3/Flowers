@@ -1,12 +1,42 @@
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { siteSettings } from "@/content/site";
+import { products } from "@/content/products/products";
+import { events } from "@/content/events/events";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
-export default async function ContactPage({ params }: { params: Promise<{ locale: Locale }> }) {
+type ContactSearch = { product?: string | string[]; event?: string | string[]; service?: string | string[] };
+
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+/** Turns ?product= / ?event= / ?service= into a readable line for the form and the WhatsApp message. */
+function enquirySubject(search: ContactSearch, locale: Locale) {
+  const productSlug = first(search.product);
+  const product = productSlug ? products.find((item) => item.slug === productSlug) : undefined;
+  const quote = (name: string) => (locale === "en" ? `“${name}”` : `«${name}»`);
+  if (product) return `${locale === "ru" ? "композиция" : locale === "it" ? "composizione" : "arrangement"} ${quote(text(product.title, locale))}`;
+  const eventSlug = first(search.event);
+  const event = eventSlug ? events.find((item) => item.slug === eventSlug) : undefined;
+  if (event) return `${locale === "ru" ? "мероприятие" : locale === "it" ? "evento" : "event"} ${quote(text(event.title, locale))}`;
+  // Only known topics: free text from a link is never shown or put into the message.
+  const service = first(search.service);
+  const services: Record<string, [string, string, string]> = {
+    bespoke: ["букет под мой бюджет", "a bouquet to my budget", "un bouquet secondo il mio budget"],
+    weddings: ["свадебная флористика", "wedding flowers", "fiori per il matrimonio"],
+    proposals: ["оформление предложения руки и сердца", "flowers for a marriage proposal", "fiori per una proposta di matrimonio"],
+    services: ["цветочное оформление", "floral design", "allestimento floreale"],
+    workshop: ["частный мастер-класс", "a private workshop", "un workshop privato"]
+  };
+  const topic = service ? services[service] : undefined;
+  if (topic) return locale === "ru" ? topic[0] : locale === "it" ? topic[2] : topic[1];
+  return undefined;
+}
+
+export default async function ContactPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<ContactSearch> }) {
   const { locale } = await params;
+  const subject = enquirySubject(await searchParams, locale);
   const copy = {
     label: locale === "ru" ? "Связь" : locale === "it" ? "Contatti" : "Contact",
     title: locale === "ru" ? "Связаться со студией" : locale === "it" ? "Contatta lo studio" : "Contact the studio",
@@ -74,7 +104,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
       </div>
       <div className="min-w-0 border-t border-[var(--border)] pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-        <EnquiryForm locale={locale} />
+        <EnquiryForm locale={locale} subject={subject} />
       </div>
     </section>
   );

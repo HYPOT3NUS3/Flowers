@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Locale } from "@/lib/localization/config";
 
 const consentKey = "flowers-cookie-consent";
@@ -34,19 +35,43 @@ export function CookieConsent({ locale }: { locale: Locale }) {
     serverConsentSnapshot
   );
 
-  if (!visible || dismissed) return null;
+  const show = visible && !dismissed;
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Floating buttons (WhatsApp, order bars) sit above the bar instead of under it.
+  useEffect(() => {
+    const root = document.documentElement;
+    const bar = barRef.current;
+    if (!show || !bar) {
+      root.style.removeProperty("--cookie-offset");
+      return;
+    }
+    const update = () => root.style.setProperty("--cookie-offset", `${bar.offsetHeight + 8}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-offset");
+    };
+  }, [show]);
+
+  if (!show) return null;
 
   const copy =
     locale === "ru"
-      ? "Мы используем необходимые cookie. Аналитика и сторонние сервисы подключаются только после согласия."
+      ? { text: "Мы используем только необходимые cookie.", more: "Подробнее", label: "Cookie" }
       : locale === "it"
-        ? "Usiamo cookie necessari. Analytics e servizi di terze parti si attivano solo dopo il consenso."
-        : "We use necessary cookies. Analytics and third-party services load only after consent.";
+        ? { text: "Usiamo solo cookie necessari.", more: "Dettagli", label: "Cookie" }
+        : { text: "We only use necessary cookies.", more: "Details", label: "Cookies" };
 
   return (
-    <div role="region" aria-label="Cookies" className="cookie-bar fixed inset-x-0 bottom-0 z-50 border-t border-[var(--border)] bg-porcelain px-4 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-2.5 md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[min(92vw,620px)] md:-translate-x-1/2 md:rounded-xl md:border md:p-4">
+    <div ref={barRef} role="region" aria-label={copy.label} className="cookie-bar fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-50 rounded-xl border border-[var(--border)] bg-porcelain py-1.5 pl-4 pr-1.5 shadow-[0_8px_24px_-12px_rgb(var(--ink-rgb)/0.35)] md:left-1/2 md:right-auto md:w-[min(92vw,520px)] md:-translate-x-1/2">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs leading-[1.45] md:text-sm md:leading-6 text-graphite">{copy}</p>
+        <p className="text-xs leading-5 text-graphite md:text-sm">
+          {copy.text}{" "}
+          <Link href={`/${locale}/cookies`} className="inline-flex min-h-6 items-center underline underline-offset-2">{copy.more}</Link>
+        </p>
         <button
           className="button-primary shrink-0 !min-h-11 !px-5"
           onClick={() => {
