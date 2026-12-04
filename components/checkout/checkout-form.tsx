@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,15 +10,21 @@ import { Locale } from "@/lib/localization/config";
 import { formatCurrency } from "@/lib/localization/strings";
 import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
+import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
+import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 
 type CheckoutInput = z.input<typeof checkoutSchema>;
 type CheckoutOutput = z.output<typeof checkoutSchema>;
 
-export function CheckoutForm({ locale }: { locale: Locale }) {
+const DATE_TOO_EARLY = "date_too_early";
+
+/** `leadTimes`: preparation hours per product slug, from the catalogue (server side). */
+export function CheckoutForm({ locale, leadTimes }: { locale: Locale; leadTimes: Record<string, number> }) {
+  const tCheckout = useTranslations("checkout");
   const items = useCart((state) => state.items);
   const clearCart = useCart((state) => state.clearCart);
   const { subtotal } = useCartTotals();
-  const [delivery, setDelivery] = useState<{ available: boolean; deliveryFee?: number; zoneName?: string; message?: string } | null>(null);
+  const [delivery, setDelivery] = useState<{ available: boolean; deliveryFee?: number; zoneName?: string; minimumLeadTimeHours?: number; message?: string } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [manualErrors, setManualErrors] = useState<Partial<Record<keyof CheckoutInput, string>>>({});
   const {
@@ -33,6 +40,9 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
     }
   });
   const total = useMemo(() => subtotal + (delivery?.deliveryFee || 0), [delivery, subtotal]);
+  // Earliest delivery day: the LONGER of the slowest product's preparation time and the zone's notice time.
+  const leadHours = Math.max(0, delivery?.minimumLeadTimeHours ?? 0, ...items.map((item) => leadTimes[item.slug] ?? 0));
+  const minDate = useEarliestDeliveryDate(leadHours);
   const validationCopy: Partial<Record<keyof CheckoutInput, string>> = {
     customerName: locale === "ru" ? "Введите имя покупателя." : locale === "it" ? "Inserisci il nome del cliente." : "Enter the customer name.",
     customerEmail: locale === "ru" ? "Введите корректный email покупателя." : locale === "it" ? "Inserisci un'email cliente valida." : "Enter a valid customer email.",
@@ -48,7 +58,12 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
     privacy: locale === "ru" ? "Подтвердите ознакомление с политикой конфиденциальности." : locale === "it" ? "Conferma di aver letto l'informativa privacy." : "Please acknowledge the privacy notice.",
     seasonalDisclaimer: locale === "ru" ? "Подтвердите сезонный дисклеймер." : locale === "it" ? "Conferma la nota stagionale." : "Please acknowledge the seasonal disclaimer."
   };
-  const errorFor = (name: keyof CheckoutInput) => manualErrors[name] ? validationCopy[name] || manualErrors[name] : undefined;
+  const errorFor = (name: keyof CheckoutInput) => {
+    if (name === "deliveryDate" && manualErrors.deliveryDate === DATE_TOO_EARLY && minDate) {
+      return tCheckout("dateTooEarly", { date: formatDeliveryDate(minDate, locale) });
+    }
+    return manualErrors[name] ? validationCopy[name] || manualErrors[name] : undefined;
+  };
 
   async function checkDelivery() {
     const { town, postalCode } = getValues();
@@ -106,6 +121,15 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
         ) as Partial<Record<keyof CheckoutInput, string>>
       );
       // Take the customer to the first field that needs attention (on phones the button is far below it).
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>('form [aria-invalid="true"]');
+        first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        first?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    if (minDate && parsed.data.deliveryDate < minDate) {
+      setManualErrors({ deliveryDate: DATE_TOO_EARLY });
       requestAnimationFrame(() => {
         const first = document.querySelector<HTMLElement>('form [aria-invalid="true"]');
         first?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -188,7 +212,15 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
           <Input label={copy.apartment} error={errorFor("apartment")} className={field} props={register("apartment")} />
           <Input label={copy.town} error={errorFor("town")} className={field} props={register("town")} />
           <Input label={copy.postalCode} error={errorFor("postalCode")} className={field} props={register("postalCode")} />
-          <Input label={copy.date} type="date" error={errorFor("deliveryDate")} className={field} props={register("deliveryDate")} />
+          <Input
+            label={copy.date}
+            type="date"
+            min={minDate}
+            hint={minDate ? tCheckout("earliestDate", { date: formatDeliveryDate(minDate, locale) }) : undefined}
+            error={errorFor("deliveryDate")}
+            className={field}
+            props={register("deliveryDate")}
+          />
           <label className="grid gap-2 text-sm">
             {copy.time}
             <select className={field} {...register("deliveryTimeSlot")}>
@@ -250,11 +282,12 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   );
 }
 
-function Input({ label, props, error, className, type = "text" }: { label: string; props: UseFormRegisterReturn; error?: string; className: string; type?: string }) {
+function Input({ label, props, error, hint, min, className, type = "text" }: { label: string; props: UseFormRegisterReturn; error?: string; hint?: string; min?: string; className: string; type?: string }) {
   return (
     <label className="grid gap-2 text-sm">
       {label}
-      <input type={type} className={className} aria-invalid={error ? true : undefined} {...props} />
+      <input type={type} min={min} className={className} aria-invalid={error ? true : undefined} {...props} />
+      {hint && !error ? <span className="text-xs text-graphite">{hint}</span> : null}
       {error ? <span className="text-xs text-red-700">{error}</span> : null}
     </label>
   );

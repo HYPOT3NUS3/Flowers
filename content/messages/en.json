@@ -50,7 +50,8 @@
     "care": "Care",
     "delivery": "Delivery",
     "related": "Related arrangements",
-    "seasonal": "Seasonal disclaimer"
+    "seasonal": "Seasonal disclaimer",
+    "dateTooEarly": "The earliest possible delivery date is {date}."
   },
   "checkout": {
     "title": "Checkout",
@@ -62,7 +63,9 @@
     "consent": "Consent",
     "submit": "Continue to payment",
     "demoStripe": "Stripe is not configured. This is safe demo mode.",
-    "deliveryQuote": "Request a delivery quote"
+    "deliveryQuote": "Request a delivery quote",
+    "earliestDate": "Earliest possible delivery: {date}.",
+    "dateTooEarly": "The earliest possible delivery date is {date}."
   },
   "pages": {
     "services": "Studio services",
@@ -77,5 +80,23 @@
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
     "terms": "Terms"
+  },
+  "checkoutApi": {
+    "invalidRequest": "The order could not be read. Please refresh the page and try again.",
+    "unknownProduct": "One of the items is no longer available. Please review your bag.",
+    "notPurchasable": "This arrangement is made on request and cannot be paid by card online. Please send us an enquiry.",
+    "unknownZone": "We could not find this address in our delivery zones. Please request a delivery quote.",
+    "manualQuote": "Delivery to this area is priced individually, so card payment online is not available. Send your order and we will confirm the delivery price and send you a payment link.",
+    "dateTooEarly": "The earliest possible delivery date for this order is {date}.",
+    "deliveryLine": "Delivery: {zone}"
+  },
+  "header": {
+    "languageList": "Language selection",
+    "languageButton": "Change language (current: {language})",
+    "languageNames": {
+      "ru": "Русский",
+      "en": "English",
+      "it": "Italiano"
+    }
   }
 }

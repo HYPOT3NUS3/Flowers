@@ -50,7 +50,8 @@
     "care": "Cura",
     "delivery": "Consegna",
     "related": "Composizioni correlate",
-    "seasonal": "Nota stagionale"
+    "seasonal": "Nota stagionale",
+    "dateTooEarly": "La prima data di consegna possibile è il {date}."
   },
   "checkout": {
     "title": "Checkout",
@@ -62,7 +63,9 @@
     "consent": "Consensi",
     "submit": "Continua al pagamento",
     "demoStripe": "Stripe non è configurato. Questa è una modalità demo sicura.",
-    "deliveryQuote": "Richiedi un preventivo di consegna"
+    "deliveryQuote": "Richiedi un preventivo di consegna",
+    "earliestDate": "Prima consegna possibile: {date}.",
+    "dateTooEarly": "La prima data di consegna possibile è il {date}."
   },
   "pages": {
     "services": "Servizi dello studio",
@@ -77,5 +80,23 @@
     "privacy": "Informativa privacy",
     "cookies": "Informativa cookie",
     "terms": "Termini"
+  },
+  "checkoutApi": {
+    "invalidRequest": "Impossibile leggere l'ordine. Aggiorna la pagina e riprova.",
+    "unknownProduct": "Uno degli articoli non è più disponibile. Controlla il carrello.",
+    "notPurchasable": "Questa composizione è realizzata su richiesta e non si può pagare con carta online. Inviaci una richiesta.",
+    "unknownZone": "Non abbiamo trovato questo indirizzo nelle zone di consegna. Richiedi un preventivo di consegna.",
+    "manualQuote": "La consegna in questa zona ha un prezzo su misura, quindi il pagamento con carta online non è disponibile. Invia l'ordine: confermeremo il costo di consegna e ti invieremo un link di pagamento.",
+    "dateTooEarly": "La prima data di consegna possibile per questo ordine è il {date}.",
+    "deliveryLine": "Consegna: {zone}"
+  },
+  "header": {
+    "languageList": "Selezione lingua",
+    "languageButton": "Cambia lingua (attuale: {language})",
+    "languageNames": {
+      "ru": "Русский",
+      "en": "English",
+      "it": "Italiano"
+    }
   }
 }

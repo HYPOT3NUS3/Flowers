@@ -82,3 +82,10 @@ export function getBudgetBand(price: number): BudgetBand {
   if (price < 500) return "300-500";
   return "500-plus";
 }
+
+/** Arrangements from this price up are made on request: no cart, no card payment. */
+export const BESPOKE_PRICE_FROM = 500;
+
+export function isBespokeProduct(product: Pick<Product, "exactPrice">) {
+  return product.exactPrice >= BESPOKE_PRICE_FROM;
+}

@@ -49,7 +49,7 @@ export const deliveryZones: DeliveryZone[] = [
   },
   {
     zoneName: { ru: "Виллы и дальние направления у озера", en: "Lake villas and distant destinations", it: "Ville e destinazioni più lontane sul lago" },
-    towns: ["bellagio", "menaggio", "tremozzo", "varenna"],
+    towns: ["bellagio", "menaggio", "tremezzo", "varenna"],
     townLabels: [
       { ru: "Белладжо", en: "Bellagio", it: "Bellagio" },
       { ru: "Менаджо", en: "Menaggio", it: "Menaggio" },

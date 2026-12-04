@@ -2,16 +2,21 @@ import { deliveryZones } from "@/content/delivery/zones";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
-export function calculateDelivery(input: { town?: string; postalCode?: string; locale?: Locale }) {
+/** The active delivery zone for a town or postal code, or undefined when it is outside every zone. */
+export function findDeliveryZone(input: { town?: string; postalCode?: string }) {
   const town = input.town?.trim().toLowerCase();
   const postalCode = input.postalCode?.trim();
-  const locale = input.locale || "en";
 
-  const zone = deliveryZones.find((item) => {
+  return deliveryZones.find((item) => {
     const townMatch = town ? item.towns.includes(town) : false;
     const postalMatch = postalCode ? item.postalCodes.includes(postalCode) : false;
     return item.active && (townMatch || postalMatch);
   });
+}
+
+export function calculateDelivery(input: { town?: string; postalCode?: string; locale?: Locale }) {
+  const locale = input.locale || "en";
+  const zone = findDeliveryZone(input);
 
   if (!zone) {
     return {

@@ -2,24 +2,30 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { MessageCircle, Truck, Clock } from "lucide-react";
-import { Product } from "@/content/products/types";
+import { isBespokeProduct, Product } from "@/content/products/types";
 import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency, text } from "@/lib/localization/strings";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { useCart } from "@/components/cart/cart-store";
+import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
+import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
   const [quantityText, setQuantityText] = useState("1");
   const quantity = Math.max(1, Math.floor(Number(quantityText)) || 1);
   const [deliveryDate, setDeliveryDate] = useState("");
+  const minDate = useEarliestDeliveryDate(product.minimumLeadTimeHours);
+  const [dateError, setDateError] = useState(false);
+  const tProduct = useTranslations("product");
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("10:00-12:00");
   const [buyVisible, setBuyVisible] = useState(true);
   const buyRef = useRef<HTMLButtonElement>(null);
   const title = text(product.title, locale);
-  const isBespoke = product.exactPrice >= 500;
+  const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const buyLabel = isBespoke ? t("Запросить индивидуально", "Request bespoke", "Richiedi su misura") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
 
@@ -35,6 +41,11 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   function buy() {
     if (isBespoke) {
       window.location.assign(`/${locale}/contact?product=${product.slug}`);
+      return;
+    }
+    // Typed dates can skip the picker's limit, so check again before adding.
+    if (deliveryDate && minDate && deliveryDate < minDate) {
+      setDateError(true);
       return;
     }
     addItem({
@@ -75,7 +86,23 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       <div className="mt-8 grid grid-cols-2 gap-3">
         <label className="col-span-2 grid gap-1.5 text-sm">
           {t("Дата доставки", "Delivery date", "Data di consegna")}
-          <input className="field-shell min-h-11 w-full min-w-0 px-3 text-base" type="date" value={deliveryDate} onChange={(event) => setDeliveryDate(event.target.value)} />
+          <input
+            className="field-shell min-h-11 w-full min-w-0 px-3 text-base"
+            type="date"
+            min={minDate}
+            value={deliveryDate}
+            aria-invalid={dateError || undefined}
+            aria-describedby={dateError ? "product-date-error" : undefined}
+            onChange={(event) => {
+              setDeliveryDate(event.target.value);
+              setDateError(false);
+            }}
+          />
+          {dateError && minDate ? (
+            <span id="product-date-error" role="alert" className="text-xs text-red-700">
+              {tProduct("dateTooEarly", { date: formatDeliveryDate(minDate, locale) })}
+            </span>
+          ) : null}
         </label>
         <label className="grid min-w-0 gap-1.5 text-sm">
           {t("Временной интервал", "Time slot", "Fascia oraria")}
