@@ -66,7 +66,6 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
 
   const details: [string, string][] = [
     [t("Состав", "Composition", "Composizione"), text(product.flowerComposition, locale)],
-    [t("Размер", "Scale", "Dimensione"), text(product.sizeDescription, locale)],
     [t("Уход", "Care", "Cura"), text(product.careInstructions, locale)],
     [t("Сезонность", "Seasonal note", "Stagionalità"), text(product.seasonalDisclaimer, locale)]
   ];
