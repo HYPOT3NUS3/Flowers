@@ -48,7 +48,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
       <aside className="cart-panel absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-porcelain shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
           <p className="font-serif text-2xl font-medium">{copy.bag}</p>
-          <button className="flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-ink hover:text-porcelain" onClick={closeDrawer} aria-label={copy.close}>
+          <button className="flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)]" onClick={closeDrawer} aria-label={copy.close}>
             <X />
           </button>
         </div>

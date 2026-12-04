@@ -11,6 +11,16 @@
   --powder: #e1e8f0;
   --toile: #2f4f86;
   --toile-deep: #1f3560;
+  /* BUTTON COLOUR EXPERIMENT (2026-12-04). Every dark and light button reads these lines.
+     Back to the original dark blue: --button-dark: var(--toile-deep); --button-dark-hover: var(--toile);
+     Back to the original pale blue menu buttons: delete the block "Instagram and Contacts in the
+     burger menu" further down. Any other colour: change the hex values here. */
+  --button-dark: #000000;
+  --button-dark-hover: #2a2a2a;
+  --button-dark-text: var(--porcelain);
+  --button-light: #545b66;
+  --button-light-hover: #474d57;
+  --button-light-text: var(--porcelain);
   --aqua: #c7e5ec;
   --aqua-deep: #7fa8bb;
   --botanical: #b6c0bc;
@@ -234,9 +244,9 @@ svg {
 
 /* Primary: the one action per screen. Solid ink so it never competes with the secondary. */
 .button-primary {
-  background-color: var(--toile-deep);
-  color: var(--porcelain);
-  border-color: var(--toile-deep);
+  background-color: var(--button-dark);
+  color: var(--button-dark-text);
+  border-color: var(--button-dark);
 }
 
 /* Secondary: quiet outline on the page ground. */
@@ -248,8 +258,8 @@ svg {
 
 @media (hover: hover) and (pointer: fine) {
   .button-primary:hover {
-    background-color: var(--toile);
-    border-color: var(--toile);
+    background-color: var(--button-dark-hover);
+    border-color: var(--button-dark-hover);
   }
 
   .button-secondary:hover {
@@ -268,6 +278,13 @@ svg {
   cursor: not-allowed;
   opacity: 0.62;
   transform: none;
+}
+
+/* A greyed solid instead of a see-through black, so a disabled button never reads as active. */
+.button-primary:disabled {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--button-dark) 42%, var(--porcelain));
+  border-color: transparent;
 }
 
 .button-on-dark {
@@ -351,8 +368,8 @@ svg {
 }
 
 .lang-glass-option[aria-current="page"] {
-  background: var(--ink);
-  color: var(--porcelain);
+  background: var(--button-dark);
+  color: var(--button-dark-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -573,6 +590,27 @@ svg {
   color: rgba(22, 22, 22, 0.52);
 }
 
+/* Instagram and Contacts in the burger menu: the light button colour. */
+.mobile-menu-link.mobile-menu-link-social {
+  border-color: var(--button-light);
+  background: var(--button-light);
+  color: var(--button-light-text);
+}
+
+.mobile-menu-link.mobile-menu-link-social:hover,
+.mobile-menu-link.mobile-menu-link-social:active {
+  border-color: var(--button-light-hover);
+  background: var(--button-light-hover);
+}
+
+.mobile-menu-link-social .mobile-menu-arrow {
+  color: color-mix(in srgb, var(--button-light-text) 78%, transparent);
+}
+
+.mobile-menu-link-social:focus-visible {
+  outline-color: var(--ink);
+}
+
 .mobile-locale-pill {
   min-height: 48px;
   border: 1px solid rgba(22, 22, 22, 0.14);
@@ -591,9 +629,9 @@ svg {
 
 .mobile-locale-pill:hover,
 .mobile-locale-pill-active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--porcelain);
+  border-color: var(--button-dark);
+  background: var(--button-dark);
+  color: var(--button-dark-text);
   transform: translateY(-1px);
 }
 
@@ -1029,9 +1067,9 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--toile-deep);
-  border-color: var(--toile-deep);
-  color: var(--porcelain);
+  background: var(--button-dark);
+  border-color: var(--button-dark);
+  color: var(--button-dark-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1134,7 +1172,7 @@ input[type="search"]::-webkit-search-decoration {
   .home-hero .button-primary {
     background-color: var(--porcelain);
     border-color: var(--porcelain);
-    color: var(--toile-deep);
+    color: var(--button-dark);
     text-shadow: none;
   }
 

@@ -44,7 +44,7 @@ export function Header({ locale }: { locale: Locale }) {
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-porcelain min-[1120px]:static">
         <div className="container-shell">
           <div className="grid min-h-[54px] grid-cols-[1fr_auto_1fr] items-center gap-1 md:min-h-[64px] md:gap-3 min-[1120px]:min-h-[76px] min-[1120px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[1120px]:gap-3 xl:gap-5">
-            <button className="flex min-h-11 min-w-11 items-center justify-center justify-self-start rounded-full transition hover:bg-ink hover:text-porcelain min-[1120px]:hidden" aria-label={labels.openMenu} aria-expanded={open} aria-haspopup="dialog" aria-controls="mobile-navigation" onClick={() => setOpen(true)}>
+            <button className="flex min-h-11 min-w-11 items-center justify-center justify-self-start rounded-full transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)] min-[1120px]:hidden" aria-label={labels.openMenu} aria-expanded={open} aria-haspopup="dialog" aria-controls="mobile-navigation" onClick={() => setOpen(true)}>
               <Menu size={22} />
             </button>
 
@@ -68,11 +68,11 @@ export function Header({ locale }: { locale: Locale }) {
                   </Link>
                 ))}
               </nav>
-              <Link href={`/${locale}/shop?search=1`} className="hidden min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-ink hover:text-porcelain md:flex" aria-label={labels.search}>
+              <Link href={`/${locale}/shop?search=1`} className="hidden min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)] md:flex" aria-label={labels.search}>
                 <Search size={18} />
               </Link>
               <LocaleSwitcher locale={locale} />
-              <button className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-ink hover:text-porcelain" aria-label={labels.shoppingBag} onClick={openCart}>
+              <button className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)]" aria-label={labels.shoppingBag} onClick={openCart}>
                 <ShoppingBag size={20} />
                 {count > 0 ? (
                   <span key={count} className="cart-badge absolute right-0 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[0.6875rem] tabular-nums text-porcelain">
@@ -91,7 +91,7 @@ export function Header({ locale }: { locale: Locale }) {
           <Link href={`/${locale}`} className="brand-mark menu-brand justify-self-center" aria-label={labels.home} onClick={() => setOpen(false)}>
             <BrandLogo className="brand-logo-header" />
           </Link>
-          <button className="flex min-h-12 min-w-12 items-center justify-center justify-self-end rounded-full border border-[var(--border)] bg-porcelain/95 transition hover:bg-ink hover:text-porcelain" aria-label={labels.closeMenu} autoFocus onClick={() => setOpen(false)}>
+          <button className="flex min-h-12 min-w-12 items-center justify-center justify-self-end rounded-full border border-[var(--border)] bg-porcelain/95 transition hover:bg-[var(--button-dark)] hover:text-[var(--button-dark-text)]" aria-label={labels.closeMenu} autoFocus onClick={() => setOpen(false)}>
             <X />
           </button>
         </div>
