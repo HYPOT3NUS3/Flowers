@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { ProductCard } from "./product-card";
 import { products } from "@/content/products/products";
-import { BudgetBand, getBudgetBand } from "@/content/products/types";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
@@ -21,7 +20,6 @@ const categories = [
 
 export function ShopCatalogue({ locale }: { locale: Locale }) {
   const searchParams = useSearchParams();
-  const budget = searchParams.get("budget") as BudgetBand | null;
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const wantsSearch = searchParams.get("search") === "1";
@@ -38,7 +36,6 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return products
-      .filter((product) => (budget ? getBudgetBand(product.exactPrice) === budget : true))
       .filter((product) => (category === "all" ? true : product.categories.includes(category)))
       .filter((product) => {
         if (!normalized) return true;
@@ -56,7 +53,7 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
         if (sort === "price-desc") return b.exactPrice - a.exactPrice;
         return Number(b.featured) - Number(a.featured);
       });
-  }, [budget, category, locale, query, sort]);
+  }, [category, locale, query, sort]);
 
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
 
@@ -104,7 +101,7 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
         ) : (
           <div className="mt-12 border-y border-[var(--border)] py-14 text-center">
             <p className="section-title">{t("Ничего не найдено.", "No results.", "Nessun risultato.")}</p>
-            <p className="mt-3 text-graphite">{t("Попробуйте другой бюджет или запрос.", "Try another budget or search term.", "Prova un altro budget o una nuova ricerca.")}</p>
+            <p className="mt-3 text-graphite">{t("Попробуйте другую категорию или запрос.", "Try another category or search term.", "Prova un'altra categoria o una nuova ricerca.")}</p>
           </div>
         )}
       </div>

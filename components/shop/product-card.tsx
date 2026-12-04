@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import { Product } from "@/content/products/types";
+import { Product, isBespokeProduct } from "@/content/products/types";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency, text } from "@/lib/localization/strings";
 import { ProductImage } from "@/components/ui/product-image";
@@ -11,7 +11,7 @@ import { useCart } from "@/components/cart/cart-store";
 export function ProductCard({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
   const title = text(product.title, locale);
-  const isBespoke = product.exactPrice >= 500;
+  const isBespoke = isBespokeProduct(product);
   const addLabel = locale === "ru" ? "В корзину" : locale === "it" ? "Aggiungi al carrello" : "Add to cart";
   const bespokeLabel = locale === "ru" ? "Запросить" : locale === "it" ? "Richiedi" : "Request";
 
@@ -29,23 +29,28 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
           <p className="mt-1 line-clamp-2 text-[0.82rem] leading-5 text-graphite [text-wrap:pretty] md:text-sm">{text(product.shortDescription, locale)}</p>
         </div>
       </Link>
-      <button
-        className="button-secondary product-action mt-3 w-full !min-h-11 !py-2.5"
-        onClick={() =>
-          isBespoke
-            ? window.location.assign(`/${locale}/contact?product=${product.slug}`)
-            : addItem({
-                id: product.id,
-                slug: product.slug,
-                title,
-                price: product.exactPrice,
-                image: product.images[0]
-              })
-        }
-      >
-        <ShoppingBag size={16} className="hidden shrink-0 min-[1180px]:block" aria-hidden="true" />
-        {isBespoke ? bespokeLabel : addLabel}
-      </button>
+      {isBespoke ? (
+        <Link href={`/${locale}/contact?product=${product.slug}`} className="button-secondary product-action mt-3 w-full !min-h-11 !py-2.5">
+          {bespokeLabel}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="button-primary product-action mt-3 w-full !min-h-11 !py-2.5"
+          onClick={() =>
+            addItem({
+              id: product.id,
+              slug: product.slug,
+              title,
+              price: product.exactPrice,
+              image: product.images[0]
+            })
+          }
+        >
+          <ShoppingBag size={16} className="hidden shrink-0 min-[1180px]:block" aria-hidden="true" />
+          {addLabel}
+        </button>
+      )}
     </article>
   );
 }

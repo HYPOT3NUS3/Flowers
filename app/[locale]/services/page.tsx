@@ -9,9 +9,9 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       locale={locale}
       photo={photos.services["premium-collections"]}
       href="/services"
-      label={locale === "ru" ? "Услуги" : locale === "it" ? "Servizi" : "Services"}
       title={locale === "ru" ? "Услуги студии" : locale === "it" ? "Servizi dello studio" : "Studio services"}
       body={locale === "ru" ? "Коллекции, свадьбы, предложения, мероприятия и мастер-классы объединены общей эстетикой Flowers Boutique." : locale === "it" ? "Collezioni, matrimoni, proposte, eventi e workshop condividono l'estetica Flowers Boutique." : "Collections, weddings, proposals, events and workshops share the Flowers Boutique aesthetic."}
+      cta={locale === "ru" ? "Обсудить ваш повод" : locale === "it" ? "Raccontaci la tua occasione" : "Tell us your occasion"}
     />
   );
 }

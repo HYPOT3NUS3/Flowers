@@ -10,8 +10,6 @@ export type DeliveryZone = {
   availableTimeSlots: LocalizedText[];
   active: boolean;
   manualQuote?: boolean;
-  /** Still priced at checkout, but not listed on the Delivery page. */
-  hideOnDeliveryPage?: boolean;
 };
 
 // Editable demonstration values. Replace fees and coverage with verified commercial data before launch.
@@ -22,7 +20,6 @@ export const deliveryZones: DeliveryZone[] = [
     townLabels: [{ ru: "Комо", en: "Como", it: "Como" }],
     postalCodes: ["22100"],
     deliveryFee: 0,
-    hideOnDeliveryPage: true,
     minimumLeadTimeHours: 24,
     availableTimeSlots: [
       { ru: "10:00-12:00", en: "10:00-12:00", it: "10:00-12:00" },

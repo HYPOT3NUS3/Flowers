@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { MessageCircle, Ruler, Truck, Clock } from "lucide-react";
+import { MessageCircle, Ruler, Truck } from "lucide-react";
 import { isBespokeProduct, Product } from "@/content/products/types";
 import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
@@ -65,6 +65,14 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   }
 
   const details: [string, string][] = [
+    [
+      t("Как проходит заказ", "How ordering works", "Come funziona l'ordine"),
+      t(
+        "Добавьте композицию в корзину и отправьте заявку. Мы ответим в WhatsApp, подтвердим наличие цветов, размер, дату и стоимость доставки. После подтверждения готовим и доставляем.",
+        "Add the arrangement to the bag and send the request. We reply on WhatsApp to confirm the flowers available, the size, the date and the delivery fee. Once confirmed, we prepare and deliver.",
+        "Aggiungi la composizione al carrello e invia la richiesta. Ti rispondiamo su WhatsApp per confermare i fiori disponibili, la dimensione, la data e il costo della consegna. Dopo la conferma prepariamo e consegniamo."
+      )
+    ],
     [t("Состав", "Composition", "Composizione"), text(product.flowerComposition, locale)],
     [t("Уход", "Care", "Cura"), text(product.careInstructions, locale)],
     [t("Сезонность", "Seasonal note", "Stagionalità"), text(product.seasonalDisclaimer, locale)]
@@ -126,10 +134,6 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
 
       <ul className="mt-6 grid gap-3 border-y border-[var(--border)] py-5 text-sm text-graphite">
         <li className="flex items-center gap-3"><Truck size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />{text(siteSettings.announcement, locale)}</li>
-        <li className="flex items-center gap-3">
-          <Clock size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
-          {t("Минимальное время подготовки:", "Minimum lead time:", "Tempo minimo di preparazione:")} {product.minimumLeadTimeHours} {t("ч", "h", "ore")}
-        </li>
         <li className="flex items-center gap-3">
           <Ruler size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
           {t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")}

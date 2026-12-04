@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Menu, Phone, Search, ShoppingBag, X } from "lucide-react";
+import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { navItems, siteSettings } from "@/content/site";
 import { Locale, localeNames, locales } from "@/lib/localization/config";
@@ -10,6 +10,7 @@ import { text } from "@/lib/localization/strings";
 import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { LocaleSwitcher, switchLocale } from "@/components/layout/locale-switcher";
 
 export function Header({ locale }: { locale: Locale }) {
@@ -116,6 +117,11 @@ export function Header({ locale }: { locale: Locale }) {
               <ChevronRight className="mobile-menu-arrow" size={19} />
             </Link>
           ))}
+          <a href={whatsappUrl(locale === "ru" ? "Здравствуйте! Хочу заказать цветы." : locale === "it" ? "Buongiorno! Vorrei ordinare dei fiori." : "Hello! I would like to order flowers.")} target="_blank" rel="noreferrer" className="mobile-menu-link mobile-menu-link-social" onClick={() => setOpen(false)}>
+            <span className="mobile-menu-icon"><MessageCircle size={20} /></span>
+            <span className="mobile-menu-text">WhatsApp</span>
+            <ChevronRight className="mobile-menu-arrow" size={19} />
+          </a>
           <a href={siteSettings.instagramUrl} target="_blank" rel="noreferrer" className="mobile-menu-link mobile-menu-link-social">
             <span className="mobile-menu-icon"><InstagramIcon size={20} /></span>
             <span className="mobile-menu-text">Instagram</span>

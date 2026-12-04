@@ -22,7 +22,6 @@
   "home": {
     "signature": "THE SIGNATURE COLLECTION",
     "signatureText": "A collection of signature bouquets and floral arrangements.",
-    "budgetTitle": "Choose the arrangement size",
     "philosophyLabel": "Studio philosophy",
     "missionLabel": "Mission",
     "servicesLabel": "Services",
@@ -31,7 +30,6 @@
     "weddingTitle": "Lake Como weddings",
     "weddingText": "Intimate ceremonies, villas, dinners by the water and grand celebrations, with flowers planned down to the last stem.",
     "weddingCta": "Plan your wedding",
-    "instagram": "Studio Instagram",
     "deliveryTitle": "Delivery across Como",
     "deliveryText": "We deliver across Como, to lakeside towns, villas and hotels. The fee depends on the address and we confirm it with your order."
   },

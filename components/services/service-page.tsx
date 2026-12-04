@@ -8,24 +8,46 @@ import type { Photo } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
+/** One step of "How we work": a short title and one sentence. */
+export type ServiceStep = { title: string; text: string };
+
 export function ServicePage({
   locale,
   title,
-  label,
   body,
   photo,
-  href
+  href,
+  cta,
+  steps
 }: {
   locale: Locale;
   title: string;
-  label: string;
   body: string;
   /** Hero photograph from content/photos.ts. */
   photo: Photo;
   /** This page's path (e.g. "/weddings"), so its own tile is marked current. */
   href?: string;
+  /** The page's own call to action, e.g. "Discuss your wedding". */
+  cta?: string;
+  /** "How we work" steps. Defaults to the general order flow. */
+  steps?: ServiceStep[];
 }) {
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
+  const formId = "service-enquiry";
+  const flow: ServiceStep[] = steps ?? [
+    {
+      title: t("Расскажите, что задумали", "Tell us what you have in mind", "Raccontaci la tua idea"),
+      text: t("Повод, дата, место и примерный бюджет: в WhatsApp или через форму ниже.", "The occasion, date, place and a rough budget: on WhatsApp or through the form below.", "Occasione, data, luogo e budget indicativo: su WhatsApp o con il modulo qui sotto.")
+    },
+    {
+      title: t("Подбираем цветы", "We choose the flowers", "Scegliamo i fiori"),
+      text: t("Предлагаем стиль и цветы, которые есть в этот сезон, под ваш бюджет.", "We suggest a style and the flowers in season, to your budget.", "Proponiamo uno stile e i fiori di stagione, secondo il tuo budget.")
+    },
+    {
+      title: t("Подтверждаем и готовим", "We confirm and prepare", "Confermiamo e prepariamo"),
+      text: t("Когда детали согласованы, мы готовим всё к вашей дате.", "Once the details are agreed, we prepare everything for your date.", "Quando i dettagli sono concordati, prepariamo tutto per la tua data.")
+    }
+  ];
 
   return (
     <>
@@ -39,26 +61,41 @@ export function ServicePage({
           <HeroTitle text={title} accent="" className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
           <div data-enter className="mt-6 max-w-md">
             <p className="text-base leading-7 text-graphite md:text-lg">{body}</p>
-            <Link href={`/${locale}/contact${href ? `?service=${href.slice(1)}` : ""}`} className="button-primary mt-6 w-full sm:w-auto">
-              {t("Отправить запрос", "Send enquiry", "Invia una richiesta")}
+            <Link href={`#${formId}`} className="button-primary mt-6 w-full sm:w-auto">
+              {cta ?? t("Отправить запрос", "Send a request", "Invia una richiesta")}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-[var(--border)] bg-porcelain">
+      <section className="border-t border-[var(--border)] bg-porcelain">
+        <div className="container-shell section-pad">
+          <h2 data-reveal="lines" className="section-title">{t("Как мы работаем", "How we work", "Come lavoriamo")}</h2>
+          <ol className="service-steps mt-8 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
+            {flow.map((step, index) => (
+              <li key={step.title} className="border-t border-[var(--border)] pt-5">
+                <span aria-hidden="true" className="service-step-number">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 text-lg font-medium text-ink">{step.title}</h3>
+                <p className="mt-2 max-w-[38ch] leading-7 text-graphite [text-wrap:pretty]">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id={formId} className="container-shell section-pad scroll-mt-28">
+        <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+          <h2 data-reveal="lines" className="section-title max-w-[12ch]">{t("Обсудить проект", "Discuss the project", "Parliamo del progetto")}</h2>
+          <EnquiryForm locale={locale} subject={title} />
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">
           <h2 data-reveal="lines" className="section-title">{t("Что ещё делает студия", "More from the studio", "Gli altri servizi dello studio")}</h2>
           <div className="mt-8 md:mt-12">
             <ServiceTiles locale={locale} current={href} />
           </div>
-        </div>
-      </section>
-
-      <section className="container-shell section-pad">
-        <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-          <h2 data-reveal="lines" className="section-title max-w-[12ch]">{t("Обсудить проект", "Discuss the project", "Parliamo del progetto")}</h2>
-          <EnquiryForm locale={locale} subject={title} />
         </div>
       </section>
     </>

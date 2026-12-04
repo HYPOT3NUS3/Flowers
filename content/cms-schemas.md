@@ -10,7 +10,6 @@ Use these models when connecting Sanity. The local data files mirror these field
 - shortDescriptionRu, shortDescriptionEn, shortDescriptionIt
 - fullDescriptionRu, fullDescriptionEn, fullDescriptionIt
 - exactPrice
-- budgetBand: calculate from exactPrice in the frontend/data layer
 - images
 - categories
 - flowerCompositionRu, flowerCompositionEn, flowerCompositionIt

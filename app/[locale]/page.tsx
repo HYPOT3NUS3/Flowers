@@ -2,20 +2,17 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { BudgetFilter } from "@/components/shop/budget-filter";
 import { ProductCard } from "@/components/shop/product-card";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { EventCard } from "@/components/events/event-card";
-import { InstagramGrid } from "@/components/home/instagram-grid";
 import { ParallaxPhoto } from "@/components/motion/parallax-photo";
 import { HeroTitle } from "@/components/motion/hero-title";
 import { MobileOrderBar } from "@/components/home/mobile-order-bar";
 import { ServiceTiles } from "@/components/services/service-tiles";
-import { MarqueeBand } from "@/components/home/marquee-band";
 import { products } from "@/content/products/products";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
 import { photos } from "@/content/photos";
-import { homeCopy, services, siteSettings } from "@/content/site";
+import { homeCopy } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
@@ -59,21 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
-      <MarqueeBand
-        words={[...services.map((service) => text(service.title, locale)), pick("Озеро Комо", "Lake Como", "Lago di Como")]}
-        pauseLabel={pick("Остановить бегущую строку", "Pause the moving text", "Metti in pausa il testo")}
-        playLabel={pick("Запустить бегущую строку", "Play the moving text", "Riproduci il testo")}
-      />
-
-      {/* 2. Services as photographs: one tile per thing the studio does. */}
-      <section className="container-shell section-pad">
-        <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("servicesLabel")}</h2>
-        <div className="mt-8 md:mt-12">
-          <ServiceTiles locale={locale} />
-        </div>
-      </section>
-
-      {/* 3. Signature collection. */}
+      {/* 2. Signature collection: the bouquets come first. */}
       <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -91,9 +74,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
-      <BudgetFilter locale={locale} title={t("budgetTitle")} />
+      {/* 3. What the studio does: one photograph tile per service. */}
+      <section className="container-shell section-pad">
+        <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("servicesLabel")}</h2>
+        <div className="mt-8 md:mt-12">
+          <ServiceTiles locale={locale} />
+        </div>
+      </section>
 
-      {/* 4. Studio: a large photograph beside the philosophy, set like a magazine page. */}
+      {/* 4. Weddings: the page's one scroll moment (the photo drifts inside its half). */}
+      <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
+        <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
+          <ParallaxPhoto className="absolute inset-0 will-change-transform">
+            <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 160vw, 70vw" className="object-cover max-md:!w-[146%] max-md:!max-w-none" style={{ objectPosition: photos.homeBand.focus.band }} />
+          </ParallaxPhoto>
+        </div>
+        <div className="flex flex-col justify-center px-4 py-14 md:px-16 md:py-20 lg:px-24">
+          <h2 data-reveal="lines" className="section-title max-w-[12ch] !text-porcelain">{t("weddingTitle")}</h2>
+          <p className="mt-6 max-w-md text-lg leading-8 text-[rgba(253,251,246,0.82)]">{t("weddingText")}</p>
+          <Link href={`/${locale}/weddings`} className="button-secondary button-on-dark mt-8 self-start">
+            {t("weddingCta")}
+          </Link>
+        </div>
+      </section>
+
+      {/* 5. Studio: a large photograph beside the philosophy, set like a magazine page. */}
       <section className="section-pad">
         <div className="container-shell grid items-center gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:gap-16">
           <div data-reveal="image" className="photo-frame relative aspect-[4/5] overflow-hidden rounded-[0.6rem]">
@@ -107,22 +112,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
               <p className="mt-2 text-lg leading-8 text-graphite">{text(homeCopy.mission, locale)}</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 5. Weddings: the page's one scroll moment (the photo drifts inside its half). */}
-      <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
-        <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
-          <ParallaxPhoto className="absolute inset-0 will-change-transform">
-            <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 160vw, 70vw" className="object-cover max-md:!w-[146%] max-md:!max-w-none" style={{ objectPosition: photos.homeBand.focus.band }} />
-          </ParallaxPhoto>
-        </div>
-        <div className="flex flex-col justify-center px-4 py-14 md:px-16 md:py-20 lg:px-24">
-          <h2 data-reveal="lines" className="section-title max-w-[12ch] !text-porcelain">{t("weddingTitle")}</h2>
-          <p className="mt-6 max-w-md text-lg leading-8 text-[rgba(253,251,246,0.82)]">{t("weddingText")}</p>
-          <Link href={`/${locale}/weddings`} className="button-secondary button-on-dark mt-8 self-start">
-            {t("weddingCta")}
-          </Link>
         </div>
       </section>
 
@@ -149,14 +138,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           </div>
         </section>
       )}
-
-      <section className="container-shell section-pad">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 data-reveal="lines" className="section-title">{t("instagram")}</h2>
-          <a href={siteSettings.instagramUrl} className="text-link">{siteSettings.instagram}</a>
-        </div>
-        <InstagramGrid />
-      </section>
 
       <section className="border-t border-[var(--border)] bg-porcelain py-14 md:py-20">
         <div className="container-shell grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16">
