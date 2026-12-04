@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { photos } from "@/content/photos";
 import { Locale, locales } from "@/lib/localization/config";
 
-/** The site's public address. Set NEXT_PUBLIC_SITE_URL before launch. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+/**
+ * The site's public address. NEXT_PUBLIC_SITE_URL wins; on Netlify, URL (the site's main address,
+ * set by Netlify at build time) is the fallback, so links never point to localhost in production.
+ */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/+$/, "");
 
 type Copy = { title: [string, string, string]; description: [string, string, string] };
 
