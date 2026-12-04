@@ -24,7 +24,7 @@ function LocaleOptions({ locale, onPick }: { locale: Locale; onPick?: () => void
       href={switchLocale(pathname, item)}
       hrefLang={item}
       lang={item}
-      aria-label={t(`languageNames.${item}`)}
+      aria-label={`${localeNames[item]}, ${t(`languageNames.${item}`)}`}
       aria-current={item === locale ? "page" : undefined}
       className="lang-glass-option"
       onClick={onPick}

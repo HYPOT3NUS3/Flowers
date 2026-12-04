@@ -88,7 +88,8 @@
     "unknownZone": "Non abbiamo trovato questo indirizzo nelle zone di consegna. Richiedi un preventivo di consegna.",
     "manualQuote": "La consegna in questa zona ha un prezzo su misura, quindi il pagamento con carta online non è disponibile. Invia l'ordine: confermeremo il costo di consegna e ti invieremo un link di pagamento.",
     "dateTooEarly": "La prima data di consegna possibile per questo ordine è il {date}.",
-    "deliveryLine": "Consegna: {zone}"
+    "deliveryLine": "Consegna: {zone}",
+    "demo": "Il pagamento con carta non è ancora attivo (modalità demo). L'ordine è stato calcolato, ma nessun pagamento è stato effettuato."
   },
   "header": {
     "languageList": "Selezione lingua",

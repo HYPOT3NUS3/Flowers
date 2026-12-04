@@ -46,6 +46,10 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
     // Typed dates can skip the picker's limit, so check again before adding.
     if (deliveryDate && minDate && deliveryDate < minDate) {
       setDateError(true);
+      // The tap may come from the bottom buy bar, far from the field: bring the field and its message into view.
+      const field = document.getElementById("product-delivery-date");
+      field?.scrollIntoView({ block: "center", behavior: "smooth" });
+      field?.focus({ preventScroll: true });
       return;
     }
     addItem({
@@ -87,6 +91,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         <label className="col-span-2 grid gap-1.5 text-sm">
           {t("Дата доставки", "Delivery date", "Data di consegna")}
           <input
+            id="product-delivery-date"
             className="field-shell min-h-11 w-full min-w-0 px-3 text-base"
             type="date"
             min={minDate}

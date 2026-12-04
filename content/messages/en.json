@@ -88,7 +88,8 @@
     "unknownZone": "We could not find this address in our delivery zones. Please request a delivery quote.",
     "manualQuote": "Delivery to this area is priced individually, so card payment online is not available. Send your order and we will confirm the delivery price and send you a payment link.",
     "dateTooEarly": "The earliest possible delivery date for this order is {date}.",
-    "deliveryLine": "Delivery: {zone}"
+    "deliveryLine": "Delivery: {zone}",
+    "demo": "Card payment is not connected yet (demo mode). The order was priced, but no payment was taken."
   },
   "header": {
     "languageList": "Language selection",

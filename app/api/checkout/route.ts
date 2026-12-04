@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   if (!stripe) {
     return NextResponse.json({
       demo: true,
-      message: "Stripe is not configured. Demo checkout created; no payment was processed.",
+      message: t("demo"),
       order: summary
     });
   }

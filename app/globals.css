@@ -405,8 +405,10 @@ svg {
   transform: scale(0.97);
 }
 
-.lang-glass-chevron {
-  transition: transform 200ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) {
+  .lang-glass-chevron {
+    transition: transform 200ms var(--ease-out);
+  }
 }
 
 .lang-glass-trigger[aria-expanded="true"] .lang-glass-chevron {

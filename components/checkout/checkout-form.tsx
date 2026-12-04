@@ -210,8 +210,9 @@ export function CheckoutForm({ locale, leadTimes }: { locale: Locale; leadTimes:
           <h2 className={`${sectionTitle} md:col-span-2`}>{copy.delivery}</h2>
           <Input label={copy.street} error={errorFor("street")} className={field} props={register("street")} />
           <Input label={copy.apartment} error={errorFor("apartment")} className={field} props={register("apartment")} />
-          <Input label={copy.town} error={errorFor("town")} className={field} props={register("town")} />
-          <Input label={copy.postalCode} error={errorFor("postalCode")} className={field} props={register("postalCode")} />
+          {/* A changed address makes the last delivery quote (fee and notice time) stale. */}
+          <Input label={copy.town} error={errorFor("town")} className={field} props={register("town", { onChange: () => setDelivery(null) })} />
+          <Input label={copy.postalCode} error={errorFor("postalCode")} className={field} props={register("postalCode", { onChange: () => setDelivery(null) })} />
           <Input
             label={copy.date}
             type="date"
@@ -283,12 +284,14 @@ export function CheckoutForm({ locale, leadTimes }: { locale: Locale; leadTimes:
 }
 
 function Input({ label, props, error, hint, min, className, type = "text" }: { label: string; props: UseFormRegisterReturn; error?: string; hint?: string; min?: string; className: string; type?: string }) {
+  const noteId = `${props.name}-note`;
+  const note = error || hint;
   return (
     <label className="grid gap-2 text-sm">
       {label}
-      <input type={type} min={min} className={className} aria-invalid={error ? true : undefined} {...props} />
-      {hint && !error ? <span className="text-xs text-graphite">{hint}</span> : null}
-      {error ? <span className="text-xs text-red-700">{error}</span> : null}
+      <input type={type} min={min} className={className} aria-invalid={error ? true : undefined} aria-describedby={note ? noteId : undefined} {...props} />
+      {hint && !error ? <span id={noteId} className="text-xs text-graphite">{hint}</span> : null}
+      {error ? <span id={noteId} className="text-xs text-red-700">{error}</span> : null}
     </label>
   );
 }
