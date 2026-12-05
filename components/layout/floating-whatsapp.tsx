@@ -11,7 +11,7 @@ const PHONE_QUERY = "(max-width: 767px)";
 /**
  * Round WhatsApp button. On phones it steps aside so it never covers what matters:
  * - on the first screen (the hero has its own buttons, the mobile menu has WhatsApp too),
- * - while a form field has focus (the keyboard is up and space is short),
+ * - while a form is in the lower part of the screen or a field has focus (it would sit on the fields),
  * - near the footer (so it never sits on the last lines of a page or on the footer links).
  */
 export function FloatingWhatsApp({ locale }: { locale: Locale }) {
@@ -23,9 +23,18 @@ export function FloatingWhatsApp({ locale }: { locale: Locale }) {
     let nearFooter = false;
     let onFirstScreen = true;
 
+    // A form reaching into the bottom 18% of the screen, where the button sits. Checked live
+    // because forms such as checkout only appear once the page has loaded the bag.
+    const formNearButton = () => {
+      const bandTop = window.innerHeight * 0.82;
+      return [...document.querySelectorAll("main form")].some((form) => {
+        const rect = form.getBoundingClientRect();
+        return rect.bottom > bandTop && rect.top < window.innerHeight;
+      });
+    };
     const update = () => {
       onFirstScreen = window.scrollY < window.innerHeight * 0.4;
-      setHidden(phone.matches && (typing || nearFooter || onFirstScreen));
+      setHidden(phone.matches && (typing || nearFooter || onFirstScreen || formNearButton()));
     };
     const onFocusIn = (event: FocusEvent) => {
       typing = event.target instanceof Element && event.target.matches(FIELD_SELECTOR);
