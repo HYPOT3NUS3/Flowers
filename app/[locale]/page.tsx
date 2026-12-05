@@ -7,7 +7,6 @@ import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { EventCard } from "@/components/events/event-card";
 import { ParallaxPhoto } from "@/components/motion/parallax-photo";
 import { HeroTitle } from "@/components/motion/hero-title";
-import { MobileOrderBar } from "@/components/home/mobile-order-bar";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import { products } from "@/content/products/products";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
@@ -172,7 +171,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
-      <MobileOrderBar href={`/${locale}/shop`} label={shopLabel} />
     </>
   );
 }

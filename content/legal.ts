@@ -187,7 +187,6 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "Что сохраняется в вашем браузере", paragraphs: [
         "Корзина — чтобы выбранные композиции не пропали при переходе между страницами.",
-        "Отметка о том, что вы закрыли уведомление о cookie.",
         "Эти данные остаются на вашем устройстве и не передаются нам. Вы можете удалить их в настройках браузера."
       ] },
       { heading: "Внешние сервисы", paragraphs: ["Ссылки на WhatsApp и Instagram открывают эти сервисы; там действуют их собственные правила о cookie."] }
@@ -200,7 +199,6 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "What is stored in your browser", paragraphs: [
         "Your bag, so the arrangements you chose stay there as you move between pages.",
-        "A note that you closed the cookie notice.",
         "This stays on your device and is not sent to us. You can delete it in your browser settings."
       ] },
       { heading: "Outside services", paragraphs: ["Links to WhatsApp and Instagram open those services, which apply their own cookie rules."] }
@@ -213,7 +211,6 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "Cosa resta nel tuo browser", paragraphs: [
         "Il carrello, perché le composizioni scelte non si perdano passando da una pagina all'altra.",
-        "Un'indicazione che hai chiuso l'avviso sui cookie.",
         "Questi dati restano sul tuo dispositivo e non ci vengono inviati. Puoi cancellarli dalle impostazioni del browser."
       ] },
       { heading: "Servizi esterni", paragraphs: ["I link a WhatsApp e Instagram aprono quei servizi, che applicano le proprie regole sui cookie."] }

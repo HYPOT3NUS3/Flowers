@@ -22,21 +22,35 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   const [dateError, setDateError] = useState(false);
   const tProduct = useTranslations("product");
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("10:00-12:00");
-  const [buyVisible, setBuyVisible] = useState(true);
+  const [pastBuy, setPastBuy] = useState(false);
+  const [footerNear, setFooterNear] = useState(false);
   const buyRef = useRef<HTMLButtonElement>(null);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
 
-  // Phones: when the main button is off screen, a buy bar with the price stays at the bottom.
+  // Phones: a buy bar with the price appears only once the main button has been scrolled
+  // past (above the screen), and steps aside again when the footer comes near, so it never
+  // covers the description on first load or the last lines of the page.
   useEffect(() => {
     const node = buyRef.current;
     if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setBuyVisible(entry.isIntersecting));
-    observer.observe(node);
-    return () => observer.disconnect();
+    const buyObserver = new IntersectionObserver(([entry]) =>
+      setPastBuy(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    buyObserver.observe(node);
+    const footer = document.querySelector(".site-footer");
+    const footerObserver = new IntersectionObserver(([entry]) => setFooterNear(entry.isIntersecting), {
+      rootMargin: "0px 0px 96px 0px"
+    });
+    if (footer) footerObserver.observe(footer);
+    return () => {
+      buyObserver.disconnect();
+      footerObserver.disconnect();
+    };
   }, []);
+  const barVisible = pastBuy && !footerNear;
 
   function buy() {
     if (isBespoke) {
@@ -158,9 +172,9 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         ))}
       </div>
 
-      <div className="product-buy-bar md:hidden" data-visible={!buyVisible} aria-hidden={buyVisible}>
+      <div className="product-buy-bar md:hidden" data-visible={barVisible} aria-hidden={!barVisible}>
         <span className="text-base font-medium tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</span>
-        <button className="button-primary flex-1 !min-h-11" tabIndex={buyVisible ? -1 : 0} onClick={buy}>{buyLabel}</button>
+        <button className="button-primary flex-1 !min-h-11" tabIndex={barVisible ? 0 : -1} onClick={buy}>{buyLabel}</button>
       </div>
     </div>
   );

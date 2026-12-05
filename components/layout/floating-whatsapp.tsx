@@ -1,8 +1,66 @@
+"use client";
+
 import { MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Locale } from "@/lib/localization/config";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
 
+const FIELD_SELECTOR = "input:not([type=checkbox]):not([type=radio]), select, textarea";
+const PHONE_QUERY = "(max-width: 767px)";
+
+/**
+ * Round WhatsApp button. On phones it steps aside so it never covers what matters:
+ * - on the first screen (the hero has its own buttons, the mobile menu has WhatsApp too),
+ * - while a form field has focus (the keyboard is up and space is short),
+ * - near the footer (so it never sits on the last lines of a page or on the footer links).
+ */
 export function FloatingWhatsApp({ locale }: { locale: Locale }) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const phone = window.matchMedia(PHONE_QUERY);
+    let typing = false;
+    let nearFooter = false;
+    let onFirstScreen = true;
+
+    const update = () => {
+      onFirstScreen = window.scrollY < window.innerHeight * 0.4;
+      setHidden(phone.matches && (typing || nearFooter || onFirstScreen));
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      typing = event.target instanceof Element && event.target.matches(FIELD_SELECTOR);
+      update();
+    };
+    const onFocusOut = () => {
+      typing = false;
+      update();
+    };
+
+    const footer = document.querySelector(".site-footer");
+    // The bottom margin counts the footer as "near" a little before it appears.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        nearFooter = entry.isIntersecting;
+        update();
+      },
+      { rootMargin: "0px 0px 96px 0px" }
+    );
+    if (footer) observer.observe(footer);
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    phone.addEventListener("change", update);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      phone.removeEventListener("change", update);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+  }, []);
+
   const message =
     locale === "ru"
       ? "Здравствуйте! У меня есть вопрос о Flowers Boutique."
@@ -17,7 +75,14 @@ export function FloatingWhatsApp({ locale }: { locale: Locale }) {
         : "Message on WhatsApp";
 
   return (
-    <a className="whatsapp-float" href={whatsappUrl(message)} aria-label={label}>
+    <a
+      className="whatsapp-float"
+      data-hidden={hidden}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      href={whatsappUrl(message)}
+      aria-label={label}
+    >
       <MessageCircle size={24} strokeWidth={1.8} aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </a>

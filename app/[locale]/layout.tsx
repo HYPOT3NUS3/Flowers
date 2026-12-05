@@ -6,7 +6,6 @@ import "../globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
-import { CookieConsent } from "@/components/layout/cookie-consent";
 import { FloatingWhatsApp } from "@/components/layout/floating-whatsapp";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { ScrollReveals } from "@/components/motion/scroll-reveals";
@@ -60,7 +59,6 @@ export default async function LocaleLayout({
           <main className="site-main">{children}</main>
           <Footer locale={locale} />
           <CartDrawer locale={locale} />
-          <CookieConsent locale={locale} />
           <FloatingWhatsApp locale={locale} />
           <SmoothScroll />
           <ScrollReveals />
