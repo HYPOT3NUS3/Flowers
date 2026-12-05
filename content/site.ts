@@ -10,8 +10,10 @@ export const siteSettings = {
     it: "Consegna a Como e lungo il Lago di Como"
   } satisfies LocalizedText,
   telephone: "+39 351 809 3005",
+  telephoneHref: "tel:+393518093005",
   whatsappNumber: "393518093005",
   whatsapp: "https://wa.me/393518093005",
+  // OWNER: replace with a business address on your own domain when you have one. "" hides it.
   email: "victoriat@mail.ru",
   instagram: "@flowersboutique.it",
   instagramUrl: "https://www.instagram.com/flowersboutique.it?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==",
@@ -20,11 +22,14 @@ export const siteSettings = {
     en: "Lake Como, Italy",
     it: "Lago di Como, Italia"
   } satisfies LocalizedText,
-  // Legal identity shown in the footer and the legal pages. [Brackets] = still to be provided by the owner.
+  // Legal identity shown in the footer and the legal pages.
+  // OWNER TO FILL IN. Any value left as "" is simply not shown on the site (no placeholder text).
   legal: {
-    companyName: "[Ragione sociale]",
-    vatNumber: "[P.IVA]",
-    registeredAddress: "[Indirizzo della sede]"
+    companyName: "",
+    vatNumber: "",
+    registeredAddress: "",
+    paymentMethods: { ru: "", en: "", it: "" } satisfies LocalizedText,
+    cancellationTerms: { ru: "", en: "", it: "" } satisfies LocalizedText
   },
   openingHours: {
     ru: "Пн-Сб 10:00-19:00",

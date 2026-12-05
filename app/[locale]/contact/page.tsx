@@ -71,7 +71,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
       icon: <MessageCircle size={19} aria-hidden="true" />
     },
     {
-      href: `tel:${siteSettings.telephone.replace(/\s/g, "")}`,
+      href: siteSettings.telephoneHref,
       label: copy.phone,
       value: siteSettings.telephone,
       icon: <Phone size={19} aria-hidden="true" />
@@ -82,7 +82,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
       value: siteSettings.email,
       icon: <Mail size={19} aria-hidden="true" />
     }
-  ];
+  ].filter((item) => item.value);
 
   return (
     <section className="container-shell grid items-start gap-7 py-9 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10 md:py-14">

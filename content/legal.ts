@@ -1,5 +1,5 @@
 // Customer-facing legal texts for /terms, /privacy and /cookies, in three languages.
-// Business facts the owner has not confirmed yet are in [square brackets] (see siteSettings.legal).
+// Business facts come from siteSettings.legal; a value left empty there is left out of the text.
 // These texts describe how the site works today: orders are requests agreed on WhatsApp,
 // there is no online payment, no account, no analytics and no newsletter.
 // Have them checked by an Italian lawyer or accountant before launch.
@@ -10,16 +10,25 @@ import type { Locale } from "@/lib/localization/config";
 export type LegalSection = { heading: string; paragraphs: string[] };
 export type LegalDoc = { title: string; updated: string; intro: string; sections: LegalSection[] };
 
-const { companyName, vatNumber, registeredAddress } = siteSettings.legal;
+const { companyName, vatNumber, registeredAddress, paymentMethods, cancellationTerms } = siteSettings.legal;
 const email = siteSettings.email;
 const phone = siteSettings.telephone;
+
+/** "Company, VAT no. 123, Address", leaving out whatever is not filled in; the brand name if nothing is. */
+function identity(vatLabel: string) {
+  const parts = [companyName, vatNumber && `${vatLabel} ${vatNumber}`, registeredAddress].filter(Boolean);
+  return parts.length ? parts.join(", ") : siteSettings.brandName;
+}
+const contact = (whatsapp: string) => [`${whatsapp} ${phone}`, email].filter(Boolean).join(", ");
+/** Ends a sentence with ": value." when the value exists, or just "." when it does not. */
+const tail = (value: string) => (value ? `: ${value}.` : ".");
 const updated = { ru: "Обновлено: 4 декабря 2026", en: "Last updated: 4 December 2026", it: "Aggiornato il 4 dicembre 2026" };
 
 const terms: Record<Locale, LegalDoc> = {
   ru: {
     title: "Условия заказа",
     updated: updated.ru,
-    intro: `Сайт принадлежит ${companyName}, P.IVA ${vatNumber}, ${registeredAddress} (далее — «студия»). Связь: WhatsApp ${phone}, ${email}.`,
+    intro: `Сайт принадлежит ${identity("P.IVA")} (далее — «студия»). Связь: ${contact("WhatsApp")}.`,
     sections: [
       { heading: "Как оформляется заказ", paragraphs: [
         "Корзина и форма на сайте не оформляют покупку и не списывают деньги. После отправки открывается WhatsApp с текстом вашей заявки.",
@@ -30,7 +39,7 @@ const terms: Record<Locale, LegalDoc> = {
         "Каждая композиция собирается вручную. Состав и оттенки могут отличаться от фото; мы сохраняем стиль, настроение и ценность композиции."
       ] },
       { heading: "Оплата", paragraphs: [
-        "Способ и срок оплаты мы согласуем в WhatsApp после подтверждения заказа: [способы оплаты]."
+        `Способ и срок оплаты мы согласуем в WhatsApp после подтверждения заказа${tail(paymentMethods.ru)}`
       ] },
       { heading: "Доставка", paragraphs: [
         "Доставляем по Комо, в города на озере, на виллы и в отели, а также по договорённости в другие места. Стоимость зависит от адреса и подтверждается вместе с заказом.",
@@ -38,7 +47,7 @@ const terms: Record<Locale, LegalDoc> = {
       ] },
       { heading: "Отмена и возврат", paragraphs: [
         "Цветы — товар, который быстро портится и изготавливается по вашему заказу, поэтому право на отказ от покупки в течение 14 дней к ним не применяется (ст. 59 Кодекса потребителей Италии).",
-        "Если вы хотите отменить или изменить заказ, напишите нам как можно раньше. Условия отмены после закупки цветов: [условия отмены].",
+        "Если вы хотите отменить или изменить заказ, напишите нам как можно раньше." + (cancellationTerms.ru ? ` Условия отмены после закупки цветов: ${cancellationTerms.ru}.` : ""),
         "Если композиция пришла повреждённой, пришлите фото в день доставки, и мы предложим решение."
       ] },
       { heading: "Персональные данные", paragraphs: ["Как мы обращаемся с вашими данными, описано в политике конфиденциальности."] },
@@ -48,7 +57,7 @@ const terms: Record<Locale, LegalDoc> = {
   en: {
     title: "Order terms",
     updated: updated.en,
-    intro: `This site belongs to ${companyName}, VAT no. ${vatNumber}, ${registeredAddress} (“the studio”). Contact: WhatsApp ${phone}, ${email}.`,
+    intro: `This site belongs to ${identity("VAT no.")} (“the studio”). Contact: ${contact("WhatsApp")}.`,
     sections: [
       { heading: "How ordering works", paragraphs: [
         "The bag and the forms on this site do not complete a purchase or take any money. Sending them opens WhatsApp with your request.",
@@ -58,14 +67,14 @@ const terms: Record<Locale, LegalDoc> = {
         "Catalogue prices are indicative and in euros. The final price depends on the season and flower availability and is confirmed before payment.",
         "Every arrangement is made by hand. Flowers and shades may differ from the photos; we keep the style, mood and value of the arrangement."
       ] },
-      { heading: "Payment", paragraphs: ["We agree the payment method and timing on WhatsApp once the order is confirmed: [payment methods]."] },
+      { heading: "Payment", paragraphs: [`We agree the payment method and timing on WhatsApp once the order is confirmed${tail(paymentMethods.en)}`] },
       { heading: "Delivery", paragraphs: [
         "We deliver across Como, to lakeside towns, villas and hotels, and elsewhere by arrangement. The fee depends on the address and is confirmed with your order.",
         "If the recipient is not there, we contact you to arrange a second delivery or where to leave the flowers."
       ] },
       { heading: "Cancellations and refunds", paragraphs: [
         "Flowers perish quickly and are made to order, so the 14-day right of withdrawal does not apply to them (Article 59, Italian Consumer Code).",
-        "If you need to cancel or change an order, tell us as early as you can. Terms once the flowers have been bought: [cancellation terms].",
+        "If you need to cancel or change an order, tell us as early as you can." + (cancellationTerms.en ? ` Terms once the flowers have been bought: ${cancellationTerms.en}.` : ""),
         "If an arrangement arrives damaged, send us a photo on the day of delivery and we will offer a solution."
       ] },
       { heading: "Personal data", paragraphs: ["How we handle your data is explained in the privacy notice."] },
@@ -75,7 +84,7 @@ const terms: Record<Locale, LegalDoc> = {
   it: {
     title: "Condizioni d'ordine",
     updated: updated.it,
-    intro: `Il sito appartiene a ${companyName}, P.IVA ${vatNumber}, ${registeredAddress} («lo studio»). Contatti: WhatsApp ${phone}, ${email}.`,
+    intro: `Il sito appartiene a ${identity("P.IVA")} («lo studio»). Contatti: ${contact("WhatsApp")}.`,
     sections: [
       { heading: "Come funziona l'ordine", paragraphs: [
         "Il carrello e i moduli del sito non concludono un acquisto e non addebitano nulla. Inviandoli si apre WhatsApp con la tua richiesta.",
@@ -85,14 +94,14 @@ const terms: Record<Locale, LegalDoc> = {
         "I prezzi del catalogo sono indicativi e in euro. Il prezzo finale dipende dalla stagione e dalla disponibilità dei fiori e viene confermato prima del pagamento.",
         "Ogni composizione è fatta a mano. Fiori e tonalità possono differire dalle foto; manteniamo stile, atmosfera e valore della composizione."
       ] },
-      { heading: "Pagamento", paragraphs: ["Modalità e tempi di pagamento li concordiamo su WhatsApp dopo la conferma dell'ordine: [modalità di pagamento]."] },
+      { heading: "Pagamento", paragraphs: [`Modalità e tempi di pagamento li concordiamo su WhatsApp dopo la conferma dell'ordine${tail(paymentMethods.it)}`] },
       { heading: "Consegna", paragraphs: [
         "Consegniamo a Como, nei paesi del lago, in ville e hotel e, su accordo, altrove. Il costo dipende dall'indirizzo e viene confermato con l'ordine.",
         "Se il destinatario non è presente, ti contattiamo per concordare una nuova consegna o dove lasciare i fiori."
       ] },
       { heading: "Annullamenti e rimborsi", paragraphs: [
         "I fiori sono beni deperibili e realizzati su ordinazione: il diritto di recesso di 14 giorni non si applica (art. 59 del Codice del Consumo).",
-        "Se devi annullare o modificare un ordine, avvisaci il prima possibile. Condizioni dopo l'acquisto dei fiori: [condizioni di annullamento].",
+        "Se devi annullare o modificare un ordine, avvisaci il prima possibile." + (cancellationTerms.it ? ` Condizioni dopo l'acquisto dei fiori: ${cancellationTerms.it}.` : ""),
         "Se una composizione arriva danneggiata, inviaci una foto il giorno della consegna e ti proporremo una soluzione."
       ] },
       { heading: "Dati personali", paragraphs: ["Come trattiamo i tuoi dati è spiegato nell'informativa privacy."] },
@@ -105,7 +114,7 @@ const privacy: Record<Locale, LegalDoc> = {
   ru: {
     title: "Политика конфиденциальности",
     updated: updated.ru,
-    intro: `Ответственный за обработку данных: ${companyName}, P.IVA ${vatNumber}, ${registeredAddress}. Вопросы о данных: ${email}.`,
+    intro: `Ответственный за обработку данных: ${identity("P.IVA")}. Вопросы о данных: ${email || `WhatsApp ${phone}`}.`,
     sections: [
       { heading: "Какие данные мы получаем", paragraphs: [
         "Только то, что вы сами пишете в заявке: имя, телефон, email (если указали), адрес доставки, имя и телефон получателя, текст открытки и комментарии.",
@@ -127,7 +136,7 @@ const privacy: Record<Locale, LegalDoc> = {
   en: {
     title: "Privacy notice",
     updated: updated.en,
-    intro: `Data controller: ${companyName}, VAT no. ${vatNumber}, ${registeredAddress}. Questions about your data: ${email}.`,
+    intro: `Data controller: ${identity("VAT no.")}. Questions about your data: ${email || `WhatsApp ${phone}`}.`,
     sections: [
       { heading: "What we receive", paragraphs: [
         "Only what you write in your request: name, phone, email (if given), delivery address, the recipient's name and phone, the card message and notes.",
@@ -149,7 +158,7 @@ const privacy: Record<Locale, LegalDoc> = {
   it: {
     title: "Informativa privacy",
     updated: updated.it,
-    intro: `Titolare del trattamento: ${companyName}, P.IVA ${vatNumber}, ${registeredAddress}. Per domande sui dati: ${email}.`,
+    intro: `Titolare del trattamento: ${identity("P.IVA")}. Per domande sui dati: ${email || `WhatsApp ${phone}`}.`,
     sections: [
       { heading: "Quali dati riceviamo", paragraphs: [
         "Solo ciò che scrivi nella richiesta: nome, telefono, email (se indicata), indirizzo di consegna, nome e telefono del destinatario, messaggio del biglietto e note.",
