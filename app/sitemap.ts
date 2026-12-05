@@ -10,7 +10,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) =>
     locales.map((locale) => ({
       url: `${siteUrl}/${locale}${path}`,
-      alternates: { languages: Object.fromEntries(locales.map((item) => [item, `${siteUrl}/${item}${path}`])) },
+      alternates: {
+        languages: {
+          ...Object.fromEntries(locales.map((item) => [item, `${siteUrl}/${item}${path}`])),
+          "x-default": `${siteUrl}/en${path}`
+        }
+      },
       priority: path === "" ? 1 : path === "/shop" ? 0.9 : 0.6
     }))
   );

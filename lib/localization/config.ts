@@ -1,6 +1,8 @@
 export const locales = ["ru", "en", "it"] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "ru";
+// Visitors whose browser language is not ru/en/it (German, French, Spanish…) get English.
+// A language the visitor picked by hand (NEXT_LOCALE cookie) still wins.
+export const defaultLocale: Locale = "en";
 
 export const localeNames: Record<Locale, string> = {
   ru: "RU",
