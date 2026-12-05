@@ -1352,3 +1352,13 @@ html.drawer-open .cookie-bar {
   line-height: 1;
   color: var(--toile);
 }
+
+/* iPhone Safari zooms the page into any form field whose text is under 16px.
+   Keep every field at 16px or more on phones, whatever utility class it carries. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}

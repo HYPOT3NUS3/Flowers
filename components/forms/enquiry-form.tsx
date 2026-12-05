@@ -81,7 +81,7 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
     </>
   );
 
-  const fieldClass = "min-w-0 w-full field-shell min-h-12 px-3 py-2.5 text-sm";
+  const fieldClass = "min-w-0 w-full field-shell min-h-12 px-3 py-2.5 text-base md:text-sm";
   const inputs: { field: "name" | "phone" | "email" | "occasion" | "date" | "budget"; type: string; autoComplete?: string }[] = [
     { field: "name", type: "text", autoComplete: "name" },
     { field: "phone", type: "tel", autoComplete: "tel" },

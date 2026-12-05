@@ -209,7 +209,7 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
     clear: pick(locale, "Я отправил(а) заявку — очистить корзину", "I've sent it — empty the bag", "L'ho inviata — svuota il carrello"),
     fix: pick(locale, "Заполните отмеченные поля выше.", "Please complete the highlighted fields above.", "Completa i campi evidenziati qui sopra.")
   };
-  const field = "w-full field-shell px-3 py-3 text-sm";
+  const field = "w-full field-shell px-3 py-3 text-base md:text-sm";
   const sectionTitle = "checkout-heading";
   const consentLabel =
     locale === "ru" ? (
