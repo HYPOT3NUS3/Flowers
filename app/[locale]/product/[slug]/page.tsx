@@ -6,6 +6,7 @@ import { getProduct, products } from "@/content/products/products";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { buildMetadata, siteUrl } from "@/lib/seo/page-metadata";
+import { productMetaDescription } from "@/lib/seo/product-description";
 
 export function generateStaticParams() {
   return products.flatMap((product) => [
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     locale,
     path: `/product/${product.slug}`,
     title: text(product.seoTitle, locale),
-    description: text(product.seoDescription, locale),
+    description: productMetaDescription(product, locale),
     image: product.images[0]
   });
 }

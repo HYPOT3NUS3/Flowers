@@ -31,7 +31,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const pick = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const shopLabel = pick("Смотреть коллекции", "View collections", "Scopri le collezioni");
 
-  // Who the studio is, for search engines. Opening hours are left out until the owner confirms them.
+  // Who the studio is, for search engines, with the opening hours shown in the footer.
   const florist = {
     "@context": "https://schema.org",
     "@type": "Florist",
@@ -42,7 +42,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
     telephone: siteSettings.telephone,
     areaServed: ["Como", "Lake Como"],
     address: { "@type": "PostalAddress", addressRegion: "Lombardia", addressCountry: "IT" },
-    sameAs: [siteSettings.instagramUrl.split("?")[0]]
+    ...(siteSettings.openingHoursSchema ? { openingHours: siteSettings.openingHoursSchema } : {}),
+    sameAs: [siteSettings.instagramUrl]
   };
 
   return (

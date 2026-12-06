@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/seo/page-metadata";
 
 /** Every public page in every language, each listing its versions in the other languages. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages = ["", "/shop", "/services", "/weddings", "/proposals", "/events", "/workshops", "/about", "/delivery", "/contact", "/terms", "/privacy", "/cookies"];
+  const staticPages = ["", "/shop", "/services", "/weddings", "/proposals", "/events", "/about", "/delivery", "/contact", "/terms", "/privacy", "/cookies"];
   const paths = [...staticPages, ...products.map((product) => `/product/${product.slug}`)];
   return paths.flatMap((path) =>
     locales.map((locale) => ({

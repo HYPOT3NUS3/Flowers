@@ -8,9 +8,9 @@ export default function NotFound() {
     <main className="grid min-h-screen place-items-center bg-ivory px-6 text-center">
       <div>
         <p className="label">404</p>
-        <h1 className="page-title mt-4">Страница не найдена</h1>
-        <p className="mt-4 text-graphite">Page not found / Pagina non trovata</p>
-        <Link href="/ru" className="button-primary mt-8">
+        <h1 lang="en" className="page-title mt-4">Page not found</h1>
+        <p className="mt-4 text-graphite"><span lang="it">Pagina non trovata</span> · <span lang="ru">Страница не найдена</span></p>
+        <Link href="/en" className="button-primary mt-8">
           Flowers Boutique
         </Link>
       </div>

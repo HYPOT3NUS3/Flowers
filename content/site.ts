@@ -16,7 +16,7 @@ export const siteSettings = {
   // OWNER: replace with a business address on your own domain when you have one. "" hides it.
   email: "victoriat@mail.ru",
   instagram: "@flowersboutique.it",
-  instagramUrl: "https://www.instagram.com/flowersboutique.it?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==",
+  instagramUrl: "https://www.instagram.com/flowersboutique.it/",
   address: {
     ru: "Озеро Комо, Италия",
     en: "Lake Como, Italy",
@@ -36,6 +36,8 @@ export const siteSettings = {
     en: "Mon-Sat 10:00-19:00",
     it: "Lun-Sab 10:00-19:00"
   } satisfies LocalizedText,
+  /** The same hours for search engines (schema.org format). OWNER: keep in step with openingHours; "" leaves them out. */
+  openingHoursSchema: "Mo-Sa 10:00-19:00",
 };
 
 export const navItems = [

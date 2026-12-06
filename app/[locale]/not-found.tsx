@@ -7,7 +7,7 @@ import { isLocale, Locale } from "@/lib/localization/config";
 export default function LocaleNotFound() {
   const params = useParams<{ locale?: string | string[] }>();
   const rawLocale = Array.isArray(params.locale) ? params.locale[0] : params.locale;
-  const locale: Locale = isLocale(rawLocale || "") ? rawLocale as Locale : "ru";
+  const locale: Locale = isLocale(rawLocale || "") ? rawLocale as Locale : "en";
 
   return (
     <main className="grid min-h-screen place-items-center bg-ivory px-6 text-center">
