@@ -12,13 +12,14 @@ import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { useCart } from "@/components/cart/cart-store";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
+import { orderLeadHours } from "@/lib/delivery/lead-time";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
   const [quantityText, setQuantityText] = useState("1");
   const quantity = Math.max(1, Math.floor(Number(quantityText)) || 1);
   const [deliveryDate, setDeliveryDate] = useState("");
-  const minDate = useEarliestDeliveryDate(product.minimumLeadTimeHours);
+  const minDate = useEarliestDeliveryDate(orderLeadHours([product.minimumLeadTimeHours]));
   const [dateError, setDateError] = useState(false);
   const tProduct = useTranslations("product");
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("10:00-12:00");

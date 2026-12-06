@@ -12,6 +12,7 @@ import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
+import { orderLeadHours } from "@/lib/delivery/lead-time";
 
 type CheckoutInput = z.input<typeof checkoutSchema>;
 type CheckoutOutput = z.output<typeof checkoutSchema>;
@@ -64,7 +65,9 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
     }
   });
   const selfRecipient = useWatch({ control, name: "selfRecipient" });
-  const leadHours = Math.max(0, ...items.map((item) => leadTimes[item.slug] ?? 0));
+  const [town, postalCode] = useWatch({ control, name: ["town", "postalCode"] });
+  // Same rule as the product page and the server: products and, once the address is known, its zone.
+  const leadHours = orderLeadHours(items.map((item) => leadTimes[item.slug] ?? 0), { town, postalCode });
   const minDate = useEarliestDeliveryDate(leadHours);
   const titleOf = (item: { slug: string; title: string }) => titles[item.slug] ?? item.title;
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getProduct } from "@/content/products/products";
 import { isBespokeProduct } from "@/content/products/types";
 import { findDeliveryZone } from "@/lib/delivery/calculate";
+import { orderLeadHours } from "@/lib/delivery/lead-time";
 import { earliestDeliveryDate, isDeliveryDateAllowed, isRealIsoDate } from "@/lib/delivery/earliest-date";
 import { Locale, locales } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
@@ -92,7 +93,7 @@ export function priceOrder(request: CheckoutRequest, now: Date = new Date()): Pr
   // Far zone: the delivery price is agreed by hand, so it cannot be charged online.
   if (zone.manualQuote) return { ok: false, failure: { code: "manual_quote" } };
 
-  const leadHours = Math.max(longestProductLeadHours, zone.minimumLeadTimeHours);
+  const leadHours = orderLeadHours([longestProductLeadHours], delivery);
   if (!isDeliveryDateAllowed(delivery.date, leadHours, now)) {
     return { ok: false, failure: { code: "date_too_early", earliestDate: earliestDeliveryDate(leadHours, now) } };
   }
