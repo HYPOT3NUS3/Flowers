@@ -8,9 +8,12 @@ import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
+// The florist at work: the home page already uses the studio portrait, so About shows a different photo.
+const aboutPhoto = photos.services["events-workshops"];
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  return pageMetadata(locale, "about", "/about", { image: photos.studio.src });
+  return pageMetadata(locale, "about", "/about", { image: aboutPhoto.src });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -43,7 +46,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </div>
           </div>
           <div data-enter className="photo-frame relative order-first aspect-[4/5] overflow-hidden rounded-[0.6rem] md:order-none">
-            <Image src={photos.studio.src} alt={text(photos.studio.alt, locale)} fill priority sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" style={{ objectPosition: photos.studio.focus.band }} />
+            <Image src={aboutPhoto.src} alt={text(aboutPhoto.alt, locale)} fill priority sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" style={{ objectPosition: aboutPhoto.focus.tile }} />
           </div>
         </div>
       </section>
@@ -88,7 +91,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <div className="container-shell section-pad">
           <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("Что мы делаем", "What we do", "Cosa facciamo")}</h2>
           <div className="mt-8 md:mt-12">
-            <ServiceTiles locale={locale} />
+            <ServiceTiles locale={locale} heroPhoto={aboutPhoto.src} />
           </div>
         </div>
       </section>

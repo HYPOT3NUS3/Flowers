@@ -106,7 +106,7 @@ export function ServicePage({
         <div className="container-shell section-pad">
           <h2 data-reveal="lines" className="section-title">{t("Что ещё делает студия", "More from the studio", "Gli altri servizi dello studio")}</h2>
           <div className="mt-8 md:mt-12">
-            <ServiceTiles locale={locale} current={href} />
+            <ServiceTiles locale={locale} current={href} heroPhoto={photo.src} />
           </div>
         </div>
       </section>

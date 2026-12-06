@@ -6,17 +6,23 @@ import { services } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
-/** One photo tile per studio service. Used on the home page and on every service page. */
-export function ServiceTiles({ locale, current }: { locale: Locale; current?: string }) {
+/**
+ * One photo tile per studio service. The home page shows all four; other pages leave out the
+ * service they are about (`current`) and any in `exclude`, so the same card never repeats the page.
+ */
+export function ServiceTiles({ locale, current, exclude = [], heroPhoto }: { locale: Locale; current?: string; exclude?: string[]; heroPhoto?: string }) {
+  const shown = services
+    // Also skip a tile whose photo is already this page's hero photo.
+    .filter((service) => service.href !== current && !exclude.includes(service.href) && photos.services[service.slug].src !== heroPhoto).slice(0, current || exclude.length || heroPhoto ? 3 : 4);
+  const columns = shown.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
   return (
-    <div data-reveal="stagger" className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
-      {services.map((service) => {
+    <div data-reveal="stagger" className={`grid grid-cols-2 gap-x-3 gap-y-8 lg:gap-x-5 ${columns}`}>
+      {shown.map((service) => {
         const photo = photos.services[service.slug];
         return (
           <Link
             key={service.slug}
             href={`/${locale}${service.href}`}
-            aria-current={current === service.href ? "page" : undefined}
             className="group block min-w-0"
           >
             <div className="lift-card photo-frame relative aspect-[3/4] overflow-hidden rounded-[0.6rem] bg-powder">
@@ -26,7 +32,8 @@ export function ServiceTiles({ locale, current }: { locale: Locale; current?: st
               <span className="min-w-0 break-words">{text(service.title, locale)}</span>
               <ArrowUpRight aria-hidden="true" size={18} strokeWidth={1.5} className="tile-arrow mt-1 shrink-0 text-toile" />
             </h3>
-            <p className="mt-1.5 hidden text-sm leading-6 text-graphite [text-wrap:pretty] sm:block">{text(service.body, locale)}</p>
+            {/* Phones: one line of the description; wider screens: all of it. */}
+            <p className="mt-1 line-clamp-1 text-[0.82rem] leading-5 text-graphite sm:mt-1.5 sm:line-clamp-none sm:text-sm sm:leading-6 sm:[text-wrap:pretty]">{text(service.body, locale)}</p>
           </Link>
         );
       })}
