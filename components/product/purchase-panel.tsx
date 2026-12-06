@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { MessageCircle, Ruler, Truck } from "lucide-react";
+import { Flower2, MessageCircle, Ruler, Truck } from "lucide-react";
 import { isBespokeProduct, Product } from "@/content/products/types";
 import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
@@ -79,6 +79,18 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
     });
   }
 
+  // How much notice this arrangement needs, said plainly next to "Ready / Made to order".
+  const leadHours = product.minimumLeadTimeHours;
+  const leadDays = Math.ceil(leadHours / 24);
+  const leadNotice =
+    leadHours <= 24
+      ? t("заказ за 24 часа", "order 24 hours ahead", "ordina con 24 ore di anticipo")
+      : leadHours < 48
+        ? t(`заказ за ${leadHours} часов`, `order ${leadHours} hours ahead`, `ordina con ${leadHours} ore di anticipo`)
+        : t(`заказ за ${leadDays} ${leadDays >= 5 ? "дней" : "дня"}`, `order ${leadDays} days ahead`, `ordina con ${leadDays} giorni di anticipo`);
+  const size = text(product.sizeDescription, locale);
+  const composition = text(product.flowerComposition, locale);
+
   const details: [string, string][] = [
     [
       t("Как проходит заказ", "How ordering works", "Come funziona l'ordine"),
@@ -88,7 +100,6 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         "Aggiungi la composizione al carrello e invia la richiesta. Ti rispondiamo su WhatsApp per confermare i fiori disponibili, la dimensione, la data e il costo della consegna. Dopo la conferma prepariamo e consegniamo."
       )
     ],
-    [t("Состав", "Composition", "Composizione"), text(product.flowerComposition, locale)],
     [t("Уход", "Care", "Cura"), text(product.careInstructions, locale)],
     [t("Сезонность", "Seasonal note", "Stagionalità"), text(product.seasonalDisclaimer, locale)]
   ];
@@ -105,6 +116,8 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         <span className="text-2xl tabular-nums">{formatCurrency(product.exactPrice, locale)}</span>
         <span className="text-sm text-graphite">
           {product.madeToOrder ? t("Под заказ", "Made to order", "Su ordinazione") : t("Готово к заказу", "Ready to order", "Pronto da ordinare")}
+          {" · "}
+          {leadNotice}
         </span>
       </p>
       <p className="mt-5 max-w-[52ch] text-lg leading-8 text-graphite">{text(product.shortDescription, locale)}</p>
@@ -149,9 +162,20 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
 
       <ul className="mt-6 grid gap-3 border-y border-[var(--border)] py-5 text-sm text-graphite">
         <li className="flex items-center gap-3"><Truck size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />{text(siteSettings.announcement, locale)}</li>
-        <li className="flex items-center gap-3">
-          <Ruler size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
-          {t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")}
+        {composition ? (
+          <li className="flex items-start gap-3">
+            <Flower2 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-toile" aria-hidden="true" />
+            <span><span className="text-ink">{t("Состав", "Composition", "Composizione")}:</span> {composition}</span>
+          </li>
+        ) : null}
+        <li className="flex items-start gap-3">
+          <Ruler size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-toile" aria-hidden="true" />
+          {/* The size comes from the product data; without one, it is agreed on WhatsApp. */}
+          {size ? (
+            <span><span className="text-ink">{t("Размер", "Size", "Dimensioni")}:</span> {size}</span>
+          ) : (
+            t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")
+          )}
         </li>
         <li>
           <a href={whatsappUrl(t(`Здравствуйте! У меня вопрос о композиции «${title}».`, `Hello! I have a question about “${title}”.`, `Buongiorno! Ho una domanda sulla composizione «${title}».`))} className="flex min-h-11 items-center gap-3 text-ink underline-offset-4 hover:underline">
