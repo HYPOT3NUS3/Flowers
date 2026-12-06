@@ -239,7 +239,7 @@ export const products: Product[] = [
   {
     id: "p-012",
     slug: "royal-passion",
-    title: { ru: "Роял. Королевская страсть", en: "Royal. A Royal Passion", it: "Royal. Passione regale" },
+    title: { ru: "Королевская страсть", en: "Royal Passion", it: "Passione regale" },
     shortDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
     fullDescription: { ru: "Роскошная корзина из 501 красной розы насыщенного оттенка. Символ любви, страсти и восхищения. Подарок, который говорит о чувствах без слов.", en: "A luxurious basket of 501 roses in a deep, rich red. A symbol of love, passion and admiration. A gift that speaks of feelings without words.", it: "Un sontuoso cesto di 501 rose di un rosso intenso. Simbolo di amore, passione e ammirazione. Un regalo che parla dei sentimenti senza parole." },
     exactPrice: 3000,
@@ -253,7 +253,7 @@ export const products: Product[] = [
     available: true,
     madeToOrder: true,
     minimumLeadTimeHours: 96,
-    seoTitle: { ru: "Роял. Королевская страсть - 501 роза", en: "Royal Passion basket of 501 roses", it: "Cesto di 501 rose Passione regale" },
+    seoTitle: { ru: "Королевская страсть - 501 роза", en: "Royal Passion basket of 501 roses", it: "Cesto di 501 rose Passione regale" },
     seoDescription: { ru: "Корзина из 501 красной розы от Flowers Boutique.", en: "A basket of 501 red roses by Flowers Boutique.", it: "Cesto di 501 rose rosse di Flowers Boutique." }
   }
 ];

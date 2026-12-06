@@ -23,7 +23,8 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
           <ProductImage src={product.images[0]} alt={title} loading={eager ? "eager" : "lazy"} sizes="(max-width: 359px) calc(100vw - 32px), (max-width: 767px) 46vw, (max-width: 1023px) 31vw, (max-width: 1560px) 23vw, 350px" className="h-full w-full object-cover" />
         </div>
         <div className="mt-3 flex flex-1 flex-col">
-          <div className="flex items-baseline justify-between gap-3">
+          {/* Narrow phone cards: the price gets its own line, so a long name never runs into it. */}
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
             <h3 className="product-card-name min-w-0 break-words">{title}</h3>
             <p className="shrink-0 text-sm tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</p>
           </div>
