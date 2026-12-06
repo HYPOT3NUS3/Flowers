@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { Reviews } from "@/components/trust/reviews";
+import { InstagramBand } from "@/components/trust/instagram-band";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -135,6 +137,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
+      {/* Client reviews (hidden until there are some). */}
+      <Reviews locale={locale} page="home" />
+
       {/* 6. Bespoke enquiry. */}
       <section className="bespoke-band section-pad">
         <div className="container-shell grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16 md:items-start">
@@ -158,6 +163,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           </div>
         </section>
       )}
+
+      <InstagramBand locale={locale} />
 
       <section className="border-t border-[var(--border)] bg-porcelain py-14 md:py-20">
         <div className="container-shell grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16">

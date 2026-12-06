@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
+import { Reviews } from "@/components/trust/reviews";
+import { InstagramBand } from "@/components/trust/instagram-band";
 import { HeroTitle } from "@/components/motion/hero-title";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import type { Photo } from "@/content/photos";
@@ -18,7 +20,8 @@ export function ServicePage({
   photo,
   href,
   cta,
-  steps
+  steps,
+  reviewsPage
 }: {
   locale: Locale;
   title: string;
@@ -31,6 +34,8 @@ export function ServicePage({
   cta?: string;
   /** "How we work" steps. Defaults to the general order flow. */
   steps?: ServiceStep[];
+  /** Show client reviews for this page (hidden while there are none) and the Instagram band. */
+  reviewsPage?: "weddings";
 }) {
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const formId = "service-enquiry";
@@ -89,6 +94,13 @@ export function ServicePage({
           <EnquiryForm locale={locale} subject={title} />
         </div>
       </section>
+
+      {reviewsPage ? (
+        <>
+          <Reviews locale={locale} page={reviewsPage} />
+          <InstagramBand locale={locale} />
+        </>
+      ) : null}
 
       <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">
