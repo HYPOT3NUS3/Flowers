@@ -13,7 +13,7 @@ type Copy = { title: [string, string, string]; description: [string, string, str
 /** Title and description per page, in ru / en / it order. */
 export const pageCopy = {
   home: {
-    title: ["Цветы на озере Комо", "Flowers on Lake Como", "Fiori sul Lago di Como"],
+    title: ["Flowers Boutique | Цветы на озере Комо", "Flowers Boutique | Artful floristry on Lake Como", "Flowers Boutique | Floristica d'autore sul Lago di Como"],
     description: [
       "Авторские букеты и композиции с доставкой по Комо и озеру, свадебная флористика и оформление предложений. Заказ через WhatsApp.",
       "Signature bouquets and arrangements delivered across Como and the lake, wedding floristry and proposal styling. Order on WhatsApp.",

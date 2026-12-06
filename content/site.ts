@@ -83,7 +83,7 @@ export const services = [
   {
     slug: "events-workshops",
     href: "/events",
-    title: { ru: "Мероприятия и воркшопы", en: "Events and workshops", it: "Eventi e workshop" },
+    title: { ru: "Мероприятия и мастер-классы", en: "Events and workshops", it: "Eventi e workshop" },
     body: {
       ru: "Мастер-классы, девичники и бизнес-встречи на озере Комо.",
       en: "Workshops, bridal gatherings and business meetings on Lake Como.",
