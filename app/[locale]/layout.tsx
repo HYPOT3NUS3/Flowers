@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../fonts.css";
 import "../globals.css";
 import { Header } from "@/components/layout/header";
+import { upcomingEvents } from "@/content/events/events";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { FloatingWhatsApp } from "@/components/layout/floating-whatsapp";
@@ -55,7 +56,8 @@ export default async function LocaleLayout({
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Header locale={locale} />
+          {/* Events joins the main menu only while there are open dates; the page stays reachable from the footer. */}
+          <Header locale={locale} showEvents={upcomingEvents().length > 0} />
           <main className="site-main">{children}</main>
           <Footer locale={locale} />
           <CartDrawer locale={locale} />

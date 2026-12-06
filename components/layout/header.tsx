@@ -13,7 +13,7 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { LocaleSwitcher, switchLocale } from "@/components/layout/locale-switcher";
 
-export function Header({ locale }: { locale: Locale }) {
+export function Header({ locale, showEvents }: { locale: Locale; showEvents: boolean }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
@@ -25,7 +25,10 @@ export function Header({ locale }: { locale: Locale }) {
   }, [open]);
   const openCart = useCart((state) => state.openDrawer);
   const { count } = useCartTotals();
-  const links = useMemo(() => navItems.map((item) => ({ ...item, href: `/${locale}${item.href}` })), [locale]);
+  const links = useMemo(
+    () => navItems.filter((item) => showEvents || item.href !== "/events").map((item) => ({ ...item, href: `/${locale}${item.href}` })),
+    [locale, showEvents]
+  );
   const leftLinks = links.slice(0, 3);
   const rightLinks = links.slice(3);
   const labels = {
