@@ -13,24 +13,19 @@ import { useCart } from "@/components/cart/cart-store";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
-import { timeSlots } from "@/lib/delivery/time-slots";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
   const [quantity, setQuantity] = useState(1);
-  const [deliveryDate, setDeliveryDate] = useState("");
   const minDate = useEarliestDeliveryDate(orderLeadHours([product.minimumLeadTimeHours]));
-  const [dateError, setDateError] = useState(false);
-  const tProduct = useTranslations("product");
-  const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("");
+  const tCheckout = useTranslations("checkout");
   const [pastBuy, setPastBuy] = useState(false);
   const [footerNear, setFooterNear] = useState(false);
   const buyRef = useRef<HTMLButtonElement>(null);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
-  const optional = t("необязательно", "optional", "facoltativo");
   const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to bag", "Aggiungi al carrello");
 
   // Phones: a buy bar with the price appears only once the main button has been scrolled
@@ -60,24 +55,13 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       window.location.assign(`/${locale}/contact?product=${product.slug}`);
       return;
     }
-    // Typed dates can skip the picker's limit, so check again before adding.
-    if (deliveryDate && minDate && deliveryDate < minDate) {
-      setDateError(true);
-      // The tap may come from the bottom buy bar, far from the field: bring the field and its message into view.
-      const field = document.getElementById("product-delivery-date");
-      field?.scrollIntoView({ block: "center", behavior: "smooth" });
-      field?.focus({ preventScroll: true });
-      return;
-    }
     addItem({
-      id: `${product.id}-${deliveryDate || "open"}-${deliveryTimeSlot || "open"}`,
+      id: product.slug,
       slug: product.slug,
       title,
       price: product.exactPrice,
       image: product.images[0],
-      quantity,
-      deliveryDate,
-      deliveryTimeSlot
+      quantity
     });
   }
 
@@ -124,39 +108,10 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       </p>
       <p className="mt-5 max-w-[52ch] text-lg leading-8 text-graphite">{text(product.shortDescription, locale)}</p>
 
-      <div className="mt-8 grid grid-cols-2 items-start gap-3">
-        <label className="col-span-2 grid gap-1.5 text-sm">
-          <span>{t("Дата доставки", "Delivery date", "Data di consegna")} <span className="text-graphite">({optional})</span></span>
-          <input
-            id="product-delivery-date"
-            className="field-shell min-h-11 w-full min-w-0 px-3 text-base"
-            type="date"
-            min={minDate}
-            value={deliveryDate}
-            aria-invalid={dateError || undefined}
-            aria-describedby={dateError ? "product-date-error" : undefined}
-            onChange={(event) => {
-              setDeliveryDate(event.target.value);
-              setDateError(false);
-            }}
-          />
-          {dateError && minDate ? (
-            <span id="product-date-error" role="alert" className="text-xs text-red-700">
-              {tProduct("dateTooEarly", { date: formatDeliveryDate(minDate, locale) })}
-            </span>
-          ) : null}
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-sm">
-          <span>{t("Время", "Time", "Orario")} <span className="text-graphite">({optional})</span></span>
-          <select className="field-shell min-h-11 w-full min-w-0 px-3 text-base" value={deliveryTimeSlot} onChange={(event) => setDeliveryTimeSlot(event.target.value)}>
-            <option value="">{t("Выберите", "Choose", "Scegli")}</option>
-            {timeSlots.map((slot) => <option key={slot.id} value={slot.id}>{text(slot.label, locale)}</option>)}
-          </select>
-        </label>
-        <div className="grid min-w-0 gap-1.5 text-sm">
-          <span aria-hidden="true">{t("Количество", "Quantity", "Quantità")}</span>
-          <QuantityStepper value={quantity} onChange={setQuantity} locale={locale} label={t("Количество", "Quantity", "Quantità")} />
-        </div>
+      {/* The delivery date belongs to the whole order, so it is chosen once, at checkout. */}
+      <div className="mt-8 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {isBespoke ? null : <QuantityStepper value={quantity} onChange={setQuantity} locale={locale} label={t("Количество", "Quantity", "Quantità")} />}
+        {minDate ? <p className="text-sm leading-6 text-graphite [text-wrap:balance] max-sm:flex-1 max-sm:basis-40">{tCheckout("earliestDate", { date: formatDeliveryDate(minDate, locale) })}</p> : null}
       </div>
       <button ref={buyRef} className="button-primary mt-5 w-full" onClick={buy}>{buyLabel}</button>
       {isBespoke ? null : (

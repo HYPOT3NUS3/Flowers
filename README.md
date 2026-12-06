@@ -1,85 +1,57 @@
 # Flowers Boutique Lake Como
 
-Premium mobile-first ecommerce site for an independent floral studio on Lake Como. The app is multilingual in Russian, English and Italian, with catalogue filtering, product pages, persistent cart, checkout validation, delivery-zone calculation, events, service enquiries, Instagram fallback, CMS structure and Stripe-ready endpoints.
+Website of a floral studio on Lake Como, in Russian, English and Italian. Customers choose arrangements, fill in one
+short form and send the order as a ready-made WhatsApp message. The studio confirms everything in the chat.
+Nothing is charged on the site.
 
-## Install
-
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000/ru`. Locale routes are `/ru`, `/en` and `/it`.
-
-In the Codex desktop runtime used for this build, `npm` was not available on PATH, so dependencies were installed and verified with the bundled `pnpm` binary. The project scripts remain standard Next.js scripts and can be run with npm in a normal Node environment.
-
-## Build
+## Run it
 
 ```bash
-npm run lint
-npm run build
+pnpm install
+pnpm dev
 ```
 
-## Assets
+Open `http://localhost:3000/ru`. The languages are `/ru`, `/en` and `/it`. Node 22.15 or newer.
 
-Place official brand files in:
+## Check it
 
-- `public/assets/logo/`
-- `public/assets/products/`
-- `public/assets/editorial/`
-- `public/assets/decorative/`
+```bash
+pnpm test        # delivery dates, towns, bag, forms, prices
+pnpm typecheck
+pnpm lint
+pnpm build
+```
 
-Reference and moodboard files belong in `public/assets/references/` and are not used by the live pages. Do not publish Dior-branded moodboards as production artwork.
+Without pnpm, the same programs are in `node_modules/.bin`. The tests run with
+`node --import ./tests/setup.mjs --test tests/*.test.ts`.
 
-## Demo Products
+## Where things are
 
-Products live in `content/products/products.ts`. Each product has localized fields, exact price, images, categories, composition, care instructions, lead time and SEO copy. Budget bands are calculated in `content/products/types.ts`.
+| What | File |
+|---|---|
+| Phone, email, hours, legal details, services | `content/site.ts` |
+| Arrangements, prices, notice hours | `content/products/products.ts` |
+| Towns, delivery zones, zone notice (**demo values**) | `content/delivery/zones.ts` |
+| Delivery time windows | `lib/delivery/time-slots.ts` |
+| Large photos | `content/photos.ts`, `public/photos/README.md` |
+| The florist's story (hidden until filled in) | `content/about.ts` |
+| Client reviews (hidden until filled in) | `content/reviews.ts` |
+| Terms, privacy, cookies | `content/legal.ts` |
+| Events and workshops | `content/events/events.ts` |
 
-## Localization
+## Rules the code keeps
 
-Interface messages live in `content/messages/ru.json`, `content/messages/en.json` and `content/messages/it.json`. Product and event content uses separate localized fields in the data layer. The language switcher keeps the equivalent path where possible.
+- One delivery date and time per order, chosen at checkout. Notice is counted in hours on the Lake Como clock:
+  the longest of the arrangements' notice and the zone's.
+- A town outside the list, or a postcode that does not match the town, is confirmed by hand.
+- A saved bag is brought up to date with the catalogue on every visit.
 
-## Sanity
+## Card payment
 
-Sanity setup is prepared in `lib/cms/sanity.ts`. Add credentials from `.env.example`, then replace local data fetches with Sanity queries. Schema notes are in `content/cms-schemas.md`. The site works without Sanity credentials.
+Off. `app/api/checkout/route.ts` answers 404 unless `CARD_PAYMENTS_ENABLED=true`. Test keys only until launch.
 
-## Stripe
+## Before launch
 
-The checkout endpoint is `app/api/checkout/route.ts`. Add:
-
-- `STRIPE_SECRET_KEY`
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-- `NEXT_PUBLIC_SITE_URL`
-
-Without keys, checkout returns safe demo mode and does not pretend a payment was processed.
-
-Custom payment-link scaffolding is in `app/api/custom-payment-link/route.ts`. Protect it with `STRIPE_PAYMENT_LINK_ADMIN_TOKEN`.
-
-## Instagram
-
-The feed layer is `lib/instagram/feed.ts`. Add:
-
-- `INSTAGRAM_ACCESS_TOKEN`
-- `INSTAGRAM_USER_ID`
-
-When unavailable or failing, the app uses local fallback tiles from `content/instagram.ts`.
-
-## Delivery Zones
-
-Editable demo zones are in `content/delivery/zones.ts`, and calculation logic is in `lib/delivery/calculate.ts`. Replace demo fees, towns and CAP coverage with verified commercial data before launch.
-
-## Revolut
-
-Revolut instructions are placeholders in `content/site.ts`. Do not add real banking details to source control.
-
-## Legal Review
-
-`/privacy`, `/cookies` and `/terms` are placeholders and require professional legal review for Italy and EU use. Optional analytics must not load before cookie consent.
-
-## Deploy to Vercel
-
-1. Push the repository.
-2. Create a Vercel project.
-3. Add the environment variables from `.env.example`.
-4. Deploy.
-5. Verify all locale routes, checkout demo/Stripe mode, Instagram fallback/API mode and delivery zones.
+Replace the demo delivery zones, fill in the legal details, and have the legal texts checked by an Italian lawyer or
+accountant. Pages are built ahead of time and refreshed hourly. The stricter security rule in `next.config.mjs` is
+report-only: enforce it once the live site's console shows no reports.

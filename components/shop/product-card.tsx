@@ -30,7 +30,8 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
             <h3 className="product-card-name min-w-0 break-words">{title}</h3>
             <p className="shrink-0 text-sm tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</p>
           </div>
-          <p className="mt-1 line-clamp-2 text-[0.82rem] leading-5 text-graphite [text-wrap:pretty] md:text-sm">{text(product.shortDescription, locale)}</p>
+          {/* What is in it: short enough to show whole. The longer description is on the product page. */}
+          <p className="mt-1 text-[0.82rem] leading-5 text-graphite [text-wrap:pretty] md:text-sm">{text(product.flowerComposition, locale)}</p>
           {isBespoke ? <p className="mt-auto pt-2 text-[0.72rem] uppercase leading-4 tracking-[0.08em] text-toile">{bespokeNote}</p> : null}
         </div>
       </Link>
@@ -41,10 +42,10 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
       ) : (
         <button
           type="button"
-          className="button-primary product-action mt-3 w-full !min-h-11 !py-2.5"
+          className="button-secondary button-soft product-action mt-3 w-full !min-h-11 !py-2.5"
           onClick={() =>
             addItem({
-              id: product.id,
+              id: product.slug,
               slug: product.slug,
               title,
               price: product.exactPrice,

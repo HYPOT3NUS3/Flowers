@@ -4,23 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { UseFormRegisterReturn, useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
-import { checkoutSchema } from "@/lib/validation/schemas";
+import { useForm, useWatch } from "react-hook-form";
+import { CheckoutInput, CheckoutOutput, limits, validateCheckout } from "@/lib/validation/schemas";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency, text } from "@/lib/localization/strings";
+import { deliveryTowns, OTHER_TOWN } from "@/content/delivery/zones";
+import { BagNotice } from "@/components/cart/bag-notice";
 import { useCart, useCartTotals } from "@/components/cart/cart-store";
+import { CheckboxField, Field, FoldedFields, SelectField, TextAreaField } from "@/components/forms/fields";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
-import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
+import { formatDeliveryDate, isDeliveryDateAllowed, isSlotAllowed, latestDeliveryDate } from "@/lib/delivery/earliest-date";
+import { isAddressContradictory } from "@/lib/delivery/find-zone";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
 import { timeSlotLabel, timeSlots } from "@/lib/delivery/time-slots";
 import { saveLastRequest } from "@/lib/checkout/last-request";
 
-type CheckoutInput = z.input<typeof checkoutSchema>;
-type CheckoutOutput = z.output<typeof checkoutSchema>;
-
-const DATE_TOO_EARLY = "date_too_early";
+type FieldName = keyof CheckoutInput;
 
 const pick = (locale: Locale, ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
 
@@ -34,72 +34,82 @@ function focusFirstInvalid() {
   });
 }
 
-/**
- * An order REQUEST sent through WhatsApp. Flowers, final price, delivery fee, date and time are
- * agreed with the studio in the chat, so nothing here is charged or calculated automatically.
- * `leadTimes`: preparation hours per product slug. `titles`: product names in this page's language.
- */
 const noSubscribe = () => () => {};
 
 /** The bag lives in this browser only, so the form waits for it instead of rendering an empty bag on the server. */
-export function CheckoutForm(props: { locale: Locale; leadTimes: Record<string, number>; titles: Record<string, string> }) {
+export function CheckoutForm(props: { locale: Locale; leadTimes: Record<string, number> }) {
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
   return ready ? <CheckoutFormInner {...props} /> : <div className="min-h-[60vh]" aria-hidden="true" />;
 }
 
-function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; leadTimes: Record<string, number>; titles: Record<string, string> }) {
+/**
+ * An order REQUEST sent through WhatsApp, in three short steps: where and when, for whom, your contacts.
+ * Flowers, final price, delivery fee, date and time are agreed with the studio in the chat, so nothing
+ * here is charged or calculated automatically. `leadTimes`: preparation hours per product slug.
+ */
+function CheckoutFormInner({ locale, leadTimes }: { locale: Locale; leadTimes: Record<string, number> }) {
   const tCheckout = useTranslations("checkout");
   const items = useCart((state) => state.items);
   const router = useRouter();
   const { subtotal } = useCartTotals();
-  const [manualErrors, setManualErrors] = useState<Partial<Record<keyof CheckoutInput, string>>>({});
+  const [invalid, setInvalid] = useState<FieldName[]>([]);
   const { register, getValues, control } = useForm<CheckoutInput, unknown, CheckoutOutput>({
-    defaultValues: {
-      selfRecipient: false,
-      anonymousDelivery: false,
-      blankCard: false,
-      anonymousSender: false,
-      // A date and time chosen on the product page carry over.
-      deliveryDate: items.find((item) => item.deliveryDate)?.deliveryDate ?? "",
-      deliveryTimeSlot: items.find((item) => item.deliveryTimeSlot)?.deliveryTimeSlot ?? ""
-    }
+    defaultValues: { selfRecipient: false, anonymousSender: false, town: "", deliveryDate: "", deliveryTimeSlot: "" }
   });
-  const selfRecipient = useWatch({ control, name: "selfRecipient" });
-  const [town, postalCode] = useWatch({ control, name: ["town", "postalCode"] });
+  const [selfRecipient, town, postalCode, deliveryDate, deliveryTimeSlot] = useWatch({
+    control,
+    name: ["selfRecipient", "town", "postalCode", "deliveryDate", "deliveryTimeSlot"]
+  });
   // Same rule as the product page and the server: products and, once the address is known, its zone.
   const leadHours = orderLeadHours(items.map((item) => leadTimes[item.slug] ?? 0), { town, postalCode });
   const minDate = useEarliestDeliveryDate(leadHours);
-  const titleOf = (item: { slug: string; title: string }) => titles[item.slug] ?? item.title;
+  const dayIsFine = Boolean(deliveryDate) && isDeliveryDateAllowed(deliveryDate, leadHours);
+  const slotAllowed = (id: string) => !dayIsFine || isSlotAllowed(deliveryDate, id, leadHours);
 
-  const validationCopy: Partial<Record<keyof CheckoutInput, string>> = {
+  // Another answer can settle an error: the recipient's fields close, or the new town needs less notice.
+  const openErrors = invalid.filter((name) => {
+    if (name === "recipientName" || name === "recipientPhone") return !selfRecipient;
+    if (name === "otherTown") return town === OTHER_TOWN;
+    if (name === "deliveryDate") return !dayIsFine;
+    return true;
+  });
+
+  const errorText: Partial<Record<FieldName, string>> = {
     customerName: pick(locale, "Введите ваше имя.", "Enter your name.", "Inserisci il tuo nome."),
     customerEmail: pick(locale, "Проверьте email.", "Check the email address.", "Controlla l'indirizzo email."),
     customerPhone: pick(locale, "Введите ваш телефон.", "Enter your telephone.", "Inserisci il tuo telefono."),
     recipientName: pick(locale, "Введите имя получателя.", "Enter the recipient's name.", "Inserisci il nome del destinatario."),
     recipientPhone: pick(locale, "Введите телефон получателя.", "Enter the recipient's telephone.", "Inserisci il telefono del destinatario."),
     street: pick(locale, "Введите улицу и номер дома.", "Enter the street address.", "Inserisci via e numero civico."),
-    town: pick(locale, "Введите город.", "Enter the town.", "Inserisci la località."),
+    town: pick(locale, "Выберите город.", "Choose the town.", "Scegli la località."),
+    otherTown: pick(locale, "Напишите город.", "Enter the town.", "Scrivi la località."),
     deliveryDate: pick(locale, "Выберите желаемую дату.", "Choose a preferred date.", "Scegli una data preferita."),
     deliveryTimeSlot: pick(locale, "Выберите желаемое время.", "Choose a preferred time.", "Scegli un orario preferito."),
-    terms: pick(locale, "Подтвердите согласие с условиями.", "Please accept the terms.", "Accetta i termini per continuare."),
-    seasonalDisclaimer: pick(locale, "Подтвердите, что состав может отличаться.", "Please confirm you understand the composition may vary.", "Conferma di aver compreso che la composizione può variare.")
+    terms: pick(locale, "Подтвердите согласие с условиями.", "Please accept the terms.", "Accetta i termini per continuare.")
   };
-  const errorFor = (name: keyof CheckoutInput) => {
-    if (name === "deliveryDate" && manualErrors.deliveryDate === DATE_TOO_EARLY && minDate) {
-      return tCheckout("dateTooEarly", { date: formatDeliveryDate(minDate, locale) });
+  const errorFor = (name: FieldName) => {
+    // A time that became too early after the day or town changed is said at once, not only on sending.
+    if (name === "deliveryTimeSlot" && deliveryTimeSlot && !slotAllowed(deliveryTimeSlot)) return tCheckout("timeTooEarly");
+    if (!openErrors.includes(name)) return undefined;
+    if (name === "deliveryDate" && deliveryDate && minDate) {
+      return deliveryDate < minDate
+        ? tCheckout("dateTooEarly", { date: formatDeliveryDate(minDate, locale) })
+        : pick(locale, "Проверьте год.", "Check the year.", "Controlla l'anno.");
     }
-    return manualErrors[name] ? validationCopy[name] || manualErrors[name] : undefined;
+    return errorText[name] ?? pick(locale, "Проверьте это поле.", "Check this field.", "Controlla questo campo.");
   };
 
   function buildMessage(values: CheckoutOutput) {
-    const orderLines = items.map((item) => `- ${titleOf(item)} × ${item.quantity} (${formatCurrency(item.price * item.quantity, locale)})`);
+    const orderLines = items.map((item) => `- ${item.title} × ${item.quantity} (${formatCurrency(item.price * item.quantity, locale)})`);
     const recipientLines = values.selfRecipient
       ? [pick(locale, "Получатель: я сам(а)", "Recipient: myself", "Destinatario: io")]
       : [
           `${pick(locale, "Получатель", "Recipient", "Destinatario")}: ${values.recipientName}`,
           `${pick(locale, "Телефон получателя", "Recipient phone", "Telefono destinatario")}: ${values.recipientPhone}`
         ];
-    const address = [values.street, values.apartment, values.town, values.postalCode].filter(Boolean).join(", ");
+    const listedTown = deliveryTowns.find((item) => item.id === values.town);
+    const townName = listedTown ? text(listedTown.label, locale) : values.otherTown;
+    const address = [values.street, values.apartment, townName, values.postalCode].filter(Boolean).join(", ");
     return [
       pick(locale, "Здравствуйте! Хочу заказать в Flowers Boutique:", "Hello! I would like to order from Flowers Boutique:", "Buongiorno! Vorrei ordinare da Flowers Boutique:"),
       "",
@@ -107,198 +117,189 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
       `${pick(locale, "Сумма по каталогу", "Catalogue total", "Totale da catalogo")}: ${formatCurrency(subtotal, locale)}`,
       pick(locale, "Прошу подтвердить наличие цветов, итоговую стоимость и доставку.", "Please confirm flower availability, the final price and delivery.", "Vi chiedo di confermare disponibilità dei fiori, prezzo finale e consegna."),
       "",
-      `${pick(locale, "Имя", "Name", "Nome")}: ${values.customerName}`,
-      `${pick(locale, "Телефон", "Phone", "Telefono")}: ${values.customerPhone}`,
-      values.customerEmail ? `Email: ${values.customerEmail}` : null,
-      ...recipientLines,
-      `${pick(locale, "Адрес", "Address", "Indirizzo")}: ${address}`,
       `${pick(locale, "Желаемые дата и время", "Preferred date and time", "Data e orario preferiti")}: ${formatDeliveryDate(values.deliveryDate, locale)}, ${timeSlotLabel(values.deliveryTimeSlot, locale)}`,
+      `${pick(locale, "Адрес", "Address", "Indirizzo")}: ${address}`,
       values.deliveryInstructions ? `${pick(locale, "Комментарий", "Notes", "Note")}: ${values.deliveryInstructions}` : null,
       values.conciergeContact ? `${pick(locale, "Контакт на месте", "On-site contact", "Contatto in loco")}: ${values.conciergeContact}` : null,
-      values.blankCard
-        ? pick(locale, "Открытка: без текста", "Card: leave blank", "Biglietto: senza testo")
-        : values.cardMessage
-          ? `${pick(locale, "Текст открытки", "Card message", "Messaggio biglietto")}: ${values.cardMessage}`
-          : null,
-      values.anonymousDelivery && !values.selfRecipient ? pick(locale, "Доставка анонимно.", "Anonymous delivery.", "Consegna anonima.") : null,
-      values.anonymousSender ? pick(locale, "Анонимный отправитель.", "Anonymous sender.", "Mittente anonimo.") : null
+      "",
+      ...recipientLines,
+      `${pick(locale, "Текст открытки", "Card message", "Messaggio biglietto")}: ${values.cardMessage || pick(locale, "без текста", "none", "nessuno")}`,
+      values.anonymousSender && !values.selfRecipient ? pick(locale, "Не называть отправителя.", "Please do not name the sender.", "Non dire chi invia.") : null,
+      "",
+      `${pick(locale, "Имя", "Name", "Nome")}: ${values.customerName}`,
+      `${pick(locale, "Телефон", "Phone", "Telefono")}: ${values.customerPhone}`,
+      values.customerEmail ? `Email: ${values.customerEmail}` : null
     ].filter((line): line is string => line !== null).join("\n").trim();
   }
 
-  function handleManualSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = checkoutSchema.safeParse(getValues());
-    if (!parsed.success) {
-      const flattened = parsed.error.flatten().fieldErrors;
-      setManualErrors(
-        Object.fromEntries(Object.entries(flattened).map(([key, value]) => [key, value?.[0]])) as Partial<Record<keyof CheckoutInput, string>>
-      );
+    const values = getValues();
+    const result = validateCheckout(values);
+    const wrong = new Set("invalid" in result ? result.invalid : []);
+    // The clock moves while the form is open, so the notice is checked again at the moment of sending.
+    if (!isDeliveryDateAllowed(values.deliveryDate, leadHours)) wrong.add("deliveryDate");
+    else if (!isSlotAllowed(values.deliveryDate, values.deliveryTimeSlot, leadHours)) wrong.add("deliveryTimeSlot");
+    setInvalid([...wrong]);
+    if (wrong.size || !("data" in result)) {
       focusFirstInvalid();
       return;
     }
-    if (minDate && parsed.data.deliveryDate < minDate) {
-      setManualErrors({ deliveryDate: DATE_TOO_EARLY });
-      focusFirstInvalid();
-      return;
-    }
-    setManualErrors({});
-    const message = buildMessage(parsed.data);
-    const url = whatsappUrl(message);
+    const message = buildMessage(result.data);
     // WhatsApp opens in a new tab (or the app) and this tab moves on to the last-step page, which
     // shows the message, offers WhatsApp again and keeps the bag until the customer says it was sent.
-    saveLastRequest({ message, url, items, sentAt: Date.now() });
-    window.open(url, "_blank", "noopener,noreferrer");
+    saveLastRequest({ message, items, sentAt: Date.now() });
+    window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
     router.push(`/${locale}/order-success`);
   }
 
+  const optional = (label: string) => <>{label} <span className="font-normal text-graphite">({pick(locale, "необязательно", "optional", "facoltativo")})</span></>;
   const copy = {
     empty: pick(locale, "Добавьте композиции, чтобы отправить заказ.", "Add arrangements to send an order.", "Aggiungi composizioni per inviare l'ordine."),
     collections: pick(locale, "Смотреть коллекции", "View collections", "Scopri le collezioni"),
     how: pick(
       locale,
-      "Это заявка, а не оплата. После отправки откроется WhatsApp с готовым текстом. Мы проверим наличие цветов, подтвердим итоговую стоимость, доставку и время, и только потом договоримся об оплате.",
-      "This is a request, not a payment. WhatsApp opens with your order ready to send. We check flower availability, confirm the final price, delivery and time, and only then arrange payment.",
-      "Questa è una richiesta, non un pagamento. Si aprirà WhatsApp con l'ordine pronto da inviare. Verifichiamo la disponibilità dei fiori, confermiamo prezzo finale, consegna e orario, e solo dopo concordiamo il pagamento."
+      "Это заявка, а не оплата. Откроется WhatsApp с готовым текстом: мы подтвердим цветы, стоимость и доставку, и только потом договоримся об оплате.",
+      "This is a request, not a payment. WhatsApp opens with the text ready: we confirm the flowers, price and delivery, and only then arrange payment.",
+      "Questa è una richiesta, non un pagamento. Si apre WhatsApp con il testo pronto: confermiamo fiori, prezzo e consegna, e solo dopo concordiamo il pagamento."
     ),
-    customer: pick(locale, "Ваши данные", "Your details", "I tuoi dati"),
-    recipient: pick(locale, "Получатель", "Recipient", "Destinatario"),
-    delivery: pick(locale, "Доставка", "Delivery", "Consegna"),
-    gift: pick(locale, "Открытка", "Card", "Biglietto"),
+    whereWhen: pick(locale, "Куда и когда", "Where and when", "Dove e quando"),
+    forWhom: pick(locale, "Для кого", "For whom", "Per chi"),
+    contacts: pick(locale, "Ваши контакты", "Your contacts", "I tuoi contatti"),
     name: pick(locale, "Имя", "Name", "Nome"),
-    email: pick(locale, "Email (необязательно)", "Email (optional)", "Email (facoltativa)"),
-    phone: pick(locale, "Телефон / WhatsApp", "Phone / WhatsApp", "Telefono / WhatsApp"),
+    phone: pick(locale, "Телефон или WhatsApp", "Telephone or WhatsApp", "Telefono o WhatsApp"),
     selfRecipient: pick(locale, "Получатель — я", "I am the recipient", "Il destinatario sono io"),
     recipientName: pick(locale, "Имя получателя", "Recipient's name", "Nome del destinatario"),
     recipientPhone: pick(locale, "Телефон получателя", "Recipient's phone", "Telefono del destinatario"),
-    anonymousDelivery: pick(locale, "Не называть отправителя при доставке", "Don't name the sender at delivery", "Non dire chi invia alla consegna"),
-    street: pick(locale, "Улица и номер дома", "Street address", "Via e numero civico"),
-    apartment: pick(locale, "Квартира, вилла или отель (необязательно)", "Apartment, villa or hotel (optional)", "Appartamento, villa o hotel (facoltativo)"),
     town: pick(locale, "Город", "Town", "Località"),
-    postalCode: pick(locale, "Индекс (необязательно)", "Postal code (optional)", "CAP (facoltativo)"),
+    anotherTown: pick(locale, "Другой город", "Another town", "Un'altra località"),
+    otherTown: pick(locale, "Какой город?", "Which town?", "Quale località?"),
+    otherTownHint: pick(locale, "Мы подтвердим в WhatsApp, сможем ли доставить и когда.", "We confirm on WhatsApp whether and when we can deliver there.", "Confermiamo su WhatsApp se e quando possiamo consegnare."),
+    townMismatch: pick(locale, "Индекс относится к другому городу. Мы уточним адрес в WhatsApp.", "The postal code belongs to another town. We will check the address on WhatsApp.", "Il CAP appartiene a un'altra località. Verifichiamo l'indirizzo su WhatsApp."),
+    street: pick(locale, "Улица и номер дома", "Street address", "Via e numero civico"),
     date: pick(locale, "Желаемая дата", "Preferred date", "Data preferita"),
     time: pick(locale, "Желаемое время", "Preferred time", "Orario preferito"),
     choose: pick(locale, "Выберите", "Choose", "Scegli"),
-    instructions: pick(locale, "Комментарий к доставке (необязательно)", "Delivery notes (optional)", "Note per la consegna (facoltative)"),
-    concierge: pick(locale, "Контакт консьержа или виллы (необязательно)", "Hotel concierge or villa contact (optional)", "Contatto concierge o villa (facoltativo)"),
+    more: pick(locale, "Отель, вилла, индекс, комментарий", "Hotel, villa, postal code, notes", "Hotel, villa, CAP, note"),
+    apartment: pick(locale, "Квартира, вилла или отель", "Apartment, villa or hotel", "Appartamento, villa o hotel"),
+    postalCode: pick(locale, "Индекс", "Postal code", "CAP"),
+    instructions: pick(locale, "Комментарий к доставке", "Delivery notes", "Note per la consegna"),
+    concierge: pick(locale, "Контакт консьержа или виллы", "Concierge or villa contact", "Contatto concierge o villa"),
     card: pick(locale, "Текст для открытки", "Card message", "Messaggio per il biglietto"),
-    blankCard: pick(locale, "Открытка без текста", "Leave the card blank", "Biglietto senza testo"),
-    anonymousSender: pick(locale, "Анонимный отправитель", "Anonymous sender", "Mittente anonimo"),
-    seasonal: pick(
-      locale,
-      "Я понимаю, что состав букета может отличаться от фото в зависимости от сезона и наличия цветов.",
-      "I understand the composition may differ from the photos depending on the season and flower availability.",
-      "Sono consapevole che la composizione può differire dalle foto in base alla stagione e alla disponibilità dei fiori."
-    ),
+    anonymousSender: pick(locale, "Не называть отправителя", "Don't name the sender", "Non dire chi invia"),
     order: pick(locale, "Ваш заказ", "Your order", "Il tuo ordine"),
     catalogue: pick(locale, "Сумма по каталогу", "Catalogue total", "Totale da catalogo"),
+    delivery: pick(locale, "Доставка", "Delivery", "Consegna"),
     deliveryLater: pick(locale, "уточним в WhatsApp", "confirmed in WhatsApp", "confermata su WhatsApp"),
     totalNote: pick(
       locale,
-      "Итоговую стоимость с доставкой подтвердим после проверки наличия цветов.",
-      "We confirm the final price with delivery once flower availability is checked.",
-      "Confermiamo il prezzo finale con la consegna dopo aver verificato la disponibilità dei fiori."
+      "Состав может отличаться от фото в зависимости от сезона. Итоговую стоимость с доставкой подтвердим в WhatsApp.",
+      "The composition may differ from the photos depending on the season. We confirm the final price with delivery on WhatsApp.",
+      "La composizione può differire dalle foto in base alla stagione. Confermiamo il prezzo finale con la consegna su WhatsApp."
     ),
     send: pick(locale, "Отправить заявку в WhatsApp", "Send request on WhatsApp", "Invia la richiesta su WhatsApp"),
-    fix: pick(locale, "Заполните отмеченные поля выше.", "Please complete the highlighted fields above.", "Completa i campi evidenziati qui sopra.")
+    fix: pick(locale, "Заполните отмеченные поля.", "Please complete the highlighted fields.", "Completa i campi evidenziati.")
   };
-  const field = "w-full field-shell px-3 py-3 text-base md:text-sm";
-  const sectionTitle = "checkout-heading";
+  const left = (count: number) => pick(locale, `Осталось символов: ${count}`, `${count} characters left`, `${count} caratteri rimasti`);
+  const link = "underline underline-offset-2";
   const consentLabel =
     locale === "ru" ? (
-      <>Я принимаю <Link href={`/${locale}/terms`} className="underline underline-offset-2">условия</Link> и <Link href={`/${locale}/privacy`} className="underline underline-offset-2">политику конфиденциальности</Link>.</>
+      <>Я принимаю <Link href={`/${locale}/terms`} target="_blank" className={link}>условия</Link> и <Link href={`/${locale}/privacy`} target="_blank" className={link}>политику конфиденциальности</Link> и понимаю, что состав букета может отличаться от фото.</>
     ) : locale === "it" ? (
-      <>Accetto i <Link href={`/${locale}/terms`} className="underline underline-offset-2">termini</Link> e l&apos;<Link href={`/${locale}/privacy`} className="underline underline-offset-2">informativa privacy</Link>.</>
+      <>Accetto i <Link href={`/${locale}/terms`} target="_blank" className={link}>termini</Link> e l&apos;<Link href={`/${locale}/privacy`} target="_blank" className={link}>informativa privacy</Link>, e so che la composizione può differire dalle foto.</>
     ) : (
-      <>I accept the <Link href={`/${locale}/terms`} className="underline underline-offset-2">terms</Link> and the <Link href={`/${locale}/privacy`} className="underline underline-offset-2">privacy notice</Link>.</>
+      <>I accept the <Link href={`/${locale}/terms`} target="_blank" className={link}>terms</Link> and the <Link href={`/${locale}/privacy`} target="_blank" className={link}>privacy notice</Link>, and understand the composition may differ from the photos.</>
     );
 
   if (!items.length) {
     return (
       <div className="border-t border-[var(--border)] pt-8">
+        <BagNotice locale={locale} />
         <p className="text-lg text-graphite">{copy.empty}</p>
         <Link href={`/${locale}/shop`} className="button-primary mt-6 w-full sm:w-auto">{copy.collections}</Link>
       </div>
     );
   }
 
+  const field = (name: FieldName) => ({ id: name, registration: register(name), error: errorFor(name) });
   return (
     <form
-      onSubmit={handleManualSubmit}
+      onSubmit={handleSubmit}
       onChange={(event) => {
         // A field's error disappears as soon as the customer edits it.
-        const target = event.target as unknown as HTMLInputElement;
-        const name = target.name as keyof CheckoutInput;
-        if (name && manualErrors[name]) setManualErrors(({ [name]: _cleared, ...rest }) => rest as typeof manualErrors);
+        const name = (event.target as unknown as HTMLInputElement).name as FieldName;
+        if (invalid.includes(name)) setInvalid(invalid.filter((item) => item !== name));
       }}
       noValidate
-      className="grid gap-10 lg:grid-cols-[1fr_360px]">
-      <div className="grid gap-8">
-        <p className="max-w-2xl text-sm leading-6 text-graphite">{copy.how}</p>
-        <section className="checkout-block grid gap-4 md:grid-cols-2">
-          <h2 className={`${sectionTitle} md:col-span-2`}>{copy.customer}</h2>
-          <Input label={copy.name} autoComplete="name" error={errorFor("customerName")} className={field} props={register("customerName")} />
-          <Input label={copy.phone} type="tel" autoComplete="tel" error={errorFor("customerPhone")} className={field} props={register("customerPhone")} />
-          <Input label={copy.email} type="email" autoComplete="email" error={errorFor("customerEmail")} className={field} props={register("customerEmail")} />
-        </section>
-        <section className="checkout-block grid gap-4 md:grid-cols-2">
-          <h2 className={`${sectionTitle} md:col-span-2`}>{copy.recipient}</h2>
-          <Checkbox label={copy.selfRecipient} props={register("selfRecipient")} />
-          {selfRecipient ? null : (
-            <>
-              <Input label={copy.recipientName} error={errorFor("recipientName")} className={field} props={register("recipientName")} />
-              <Input label={copy.recipientPhone} type="tel" error={errorFor("recipientPhone")} className={field} props={register("recipientPhone")} />
-              <Checkbox label={copy.anonymousDelivery} props={register("anonymousDelivery")} />
-            </>
-          )}
-        </section>
-        <section className="checkout-block grid gap-4 md:grid-cols-2">
-          <h2 className={`${sectionTitle} md:col-span-2`}>{copy.delivery}</h2>
-          <Input label={copy.street} autoComplete="street-address" error={errorFor("street")} className={field} props={register("street")} />
-          <Input label={copy.apartment} error={errorFor("apartment")} className={field} props={register("apartment")} />
-          <Input label={copy.town} autoComplete="address-level2" error={errorFor("town")} className={field} props={register("town")} />
-          <Input label={copy.postalCode} autoComplete="postal-code" inputMode="numeric" error={errorFor("postalCode")} className={field} props={register("postalCode")} />
-          <Input
-            label={copy.date}
-            type="date"
-            min={minDate}
-            hint={minDate ? tCheckout("earliestDate", { date: formatDeliveryDate(minDate, locale) }) : undefined}
-            error={errorFor("deliveryDate")}
-            className={field}
-            props={register("deliveryDate")}
-          />
-          <label className="grid gap-2 text-sm">
-            {copy.time}
-            <select className={field} aria-invalid={errorFor("deliveryTimeSlot") ? true : undefined} aria-describedby={errorFor("deliveryTimeSlot") ? "deliveryTimeSlot-note" : undefined} {...register("deliveryTimeSlot")}>
+      className="grid gap-10 lg:grid-cols-[1fr_360px]"
+    >
+      <div className="grid content-start gap-8">
+        <div>
+          <BagNotice locale={locale} />
+          <p className="max-w-2xl text-sm leading-6 text-graphite">{copy.how}</p>
+        </div>
+        <fieldset className="checkout-block">
+          <legend className="float-left w-full"><h2 className="checkout-heading">{copy.whereWhen}</h2></legend>
+          <div className="clear-both grid gap-4 pt-5 md:grid-cols-2">
+            <SelectField label={copy.town} hint={town === OTHER_TOWN ? copy.otherTownHint : isAddressContradictory({ town, postalCode }) ? copy.townMismatch : undefined} {...field("town")}>
               <option value="">{copy.choose}</option>
-              {timeSlots.map((slot) => <option key={slot.id} value={slot.id}>{text(slot.label, locale)}</option>)}
-            </select>
-            {errorFor("deliveryTimeSlot") ? <span id="deliveryTimeSlot-note" className="text-xs text-red-700">{errorFor("deliveryTimeSlot")}</span> : null}
-          </label>
-          <Input label={copy.instructions} error={errorFor("deliveryInstructions")} className={field} props={register("deliveryInstructions")} />
-          <Input label={copy.concierge} error={errorFor("conciergeContact")} className={field} props={register("conciergeContact")} />
-        </section>
-        <section className="checkout-block grid gap-4">
-          <h2 className={sectionTitle}>{copy.gift}</h2>
-          <label className="grid gap-2 text-sm">
-            {copy.card}
-            <textarea className={`${field} min-h-28`} {...register("cardMessage")} />
-          </label>
-          <div className="grid gap-1">
-            <Checkbox label={copy.blankCard} props={register("blankCard")} />
-            <Checkbox label={copy.anonymousSender} props={register("anonymousSender")} />
+              {deliveryTowns.map((item) => <option key={item.id} value={item.id}>{text(item.label, locale)}</option>)}
+              <option value={OTHER_TOWN}>{copy.anotherTown}</option>
+            </SelectField>
+            {town === OTHER_TOWN ? <Field label={copy.otherTown} maxLength={limits.name} autoComplete="address-level2" {...field("otherTown")} /> : null}
+            <Field label={copy.street} maxLength={limits.address} autoComplete="street-address" className={town === OTHER_TOWN ? "md:col-span-2" : ""} {...field("street")} />
+            <Field
+              label={copy.date}
+              type="date"
+              min={minDate}
+              max={latestDeliveryDate()}
+              hint={minDate ? tCheckout("earliestDate", { date: formatDeliveryDate(minDate, locale) }) : undefined}
+              {...field("deliveryDate")}
+            />
+            <SelectField label={copy.time} {...field("deliveryTimeSlot")}>
+              <option value="">{copy.choose}</option>
+              {timeSlots.map((slot) => <option key={slot.id} value={slot.id} disabled={!slotAllowed(slot.id)}>{text(slot.label, locale)}</option>)}
+            </SelectField>
+            <div className="md:col-span-2">
+              <FoldedFields summary={copy.more}>
+                <Field label={optional(copy.apartment)} maxLength={limits.address} {...field("apartment")} />
+                <Field label={optional(copy.postalCode)} maxLength={limits.postalCode} autoComplete="postal-code" inputMode="numeric" {...field("postalCode")} />
+                <Field label={optional(copy.instructions)} maxLength={limits.notes} {...field("deliveryInstructions")} />
+                <Field label={optional(copy.concierge)} maxLength={limits.address} {...field("conciergeContact")} />
+              </FoldedFields>
+            </div>
           </div>
-          <div className="grid gap-1 border-t border-[var(--border)] pt-4">
-            <Checkbox label={copy.seasonal} props={register("seasonalDisclaimer")} error={errorFor("seasonalDisclaimer")} />
-            <Checkbox label={consentLabel} props={register("terms")} error={errorFor("terms")} />
+        </fieldset>
+        <fieldset className="checkout-block">
+          <legend className="float-left w-full"><h2 className="checkout-heading">{copy.forWhom}</h2></legend>
+          <div className="clear-both grid gap-4 pt-3 md:grid-cols-2">
+            <CheckboxField label={copy.selfRecipient} className="md:col-span-2" {...field("selfRecipient")} />
+            {selfRecipient ? null : (
+              <>
+                <Field label={copy.recipientName} maxLength={limits.name} {...field("recipientName")} />
+                <Field label={copy.recipientPhone} type="tel" maxLength={limits.phone} {...field("recipientPhone")} />
+              </>
+            )}
+            <TextAreaField label={optional(copy.card)} maxLength={limits.card} leftLabel={left} className="md:col-span-2" {...field("cardMessage")} />
+            {selfRecipient ? null : <CheckboxField label={copy.anonymousSender} className="md:col-span-2" {...field("anonymousSender")} />}
           </div>
-        </section>
+        </fieldset>
+        <fieldset className="checkout-block">
+          <legend className="float-left w-full"><h2 className="checkout-heading">{copy.contacts}</h2></legend>
+          <div className="clear-both grid gap-4 pt-5 md:grid-cols-2">
+            <Field label={copy.name} maxLength={limits.name} autoComplete="name" {...field("customerName")} />
+            <Field label={copy.phone} type="tel" maxLength={limits.phone} autoComplete="tel" {...field("customerPhone")} />
+            <Field label={optional("Email")} type="email" maxLength={limits.email} autoComplete="email" className="md:col-span-2" {...field("customerEmail")} />
+            <CheckboxField label={consentLabel} className="md:col-span-2" {...field("terms")} />
+          </div>
+        </fieldset>
       </div>
-      <aside className="h-fit rounded-[0.6rem] bg-porcelain p-5 md:sticky md:top-28 md:p-7">
+      <aside className="h-fit rounded-[0.6rem] bg-porcelain p-5 md:p-7 lg:sticky lg:top-28">
         <h2 className="checkout-heading">{copy.order}</h2>
         <div className="mt-5 grid gap-3 text-sm">
           {items.map((item) => (
             <div key={item.id} className="flex justify-between gap-3">
-              <span>{titleOf(item)} × {item.quantity}</span>
+              <span>{item.title} × {item.quantity}</span>
               <span>{formatCurrency(item.price * item.quantity, locale)}</span>
             </div>
           ))}
@@ -309,52 +310,8 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
           <p className="mt-4 text-xs leading-5 text-graphite">{copy.totalNote}</p>
         </div>
         <button className="button-primary mt-6 w-full">{copy.send}</button>
-        {Object.keys(manualErrors).length > 0 ? (
-          <p role="alert" className="mt-4 text-sm text-red-700">{copy.fix}</p>
-        ) : null}
+        {openErrors.length > 0 ? <p role="alert" className="mt-4 text-sm text-red-700">{copy.fix}</p> : null}
       </aside>
     </form>
-  );
-}
-
-function Input({
-  label,
-  props,
-  error,
-  hint,
-  min,
-  className,
-  type = "text",
-  autoComplete,
-  inputMode
-}: {
-  label: string;
-  props: UseFormRegisterReturn;
-  error?: string;
-  hint?: string;
-  min?: string;
-  className: string;
-  type?: string;
-  autoComplete?: string;
-  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
-}) {
-  const noteId = `${props.name}-note`;
-  const note = error || hint;
-  return (
-    <label className="grid gap-2 text-sm">
-      {label}
-      <input type={type} min={min} autoComplete={autoComplete} inputMode={inputMode} className={className} aria-invalid={error ? true : undefined} aria-describedby={note ? noteId : undefined} {...props} />
-      {hint && !error ? <span id={noteId} className="text-xs text-graphite">{hint}</span> : null}
-      {error ? <span id={noteId} className="text-xs text-red-700">{error}</span> : null}
-    </label>
-  );
-}
-
-function Checkbox({ label, props, error }: { label: React.ReactNode; props: UseFormRegisterReturn; error?: string }) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm leading-6">
-      <input type="checkbox" className="check-box mt-0.5" aria-invalid={error ? true : undefined} {...props} />
-      <span>{label}{error ? <span className="block text-xs text-red-700">{error}</span> : null}</span>
-    </label>
   );
 }

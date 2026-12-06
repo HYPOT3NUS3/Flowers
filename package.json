@@ -2,11 +2,15 @@
   "name": "flowers-boutique-lake-como",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.15"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/check-placeholders.mjs && next build",
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "lint": "eslint .",
+    "test": "node --import ./tests/setup.mjs --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

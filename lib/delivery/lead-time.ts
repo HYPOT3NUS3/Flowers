@@ -1,5 +1,5 @@
 import { deliveryZones } from "@/content/delivery/zones";
-import { findDeliveryZone } from "@/lib/delivery/calculate";
+import { DeliveryAddress, zoneNoticeHours } from "@/lib/delivery/find-zone";
 
 /** The shortest notice any active delivery zone needs: the best case before an address is known. */
 export const SHORTEST_ZONE_LEAD_HOURS = Math.min(
@@ -11,7 +11,6 @@ export const SHORTEST_ZONE_LEAD_HOURS = Math.min(
  * (message and date field) and the server: the longest product preparation time, or the
  * delivery zone's notice time if that is longer. Without a known zone, the shortest zone counts.
  */
-export function orderLeadHours(productLeadHours: number[], address?: { town?: string; postalCode?: string }) {
-  const zone = address ? findDeliveryZone(address) : undefined;
-  return Math.max(0, ...productLeadHours, zone?.minimumLeadTimeHours ?? SHORTEST_ZONE_LEAD_HOURS);
+export function orderLeadHours(productLeadHours: number[], address?: DeliveryAddress) {
+  return Math.max(SHORTEST_ZONE_LEAD_HOURS, ...productLeadHours, ...(address ? zoneNoticeHours(address) : []));
 }

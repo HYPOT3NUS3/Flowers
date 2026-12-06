@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { LegalPage } from "@/components/legal/legal-page";
 import { legalDocs } from "@/content/legal";
 import { Locale } from "@/lib/localization/config";
@@ -10,5 +11,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   return <LegalPage doc={legalDocs.privacy[locale]} />;
 }

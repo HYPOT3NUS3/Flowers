@@ -1,14 +1,11 @@
-import type { CSSProperties } from "react";
 import { Reviews } from "@/components/trust/reviews";
-import { InstagramBand } from "@/components/trust/instagram-band";
 import Link from "next/link";
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProductCard } from "@/components/shop/product-card";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { EventCard } from "@/components/events/event-card";
-import { ParallaxPhoto } from "@/components/motion/parallax-photo";
-import { HeroTitle } from "@/components/motion/hero-title";
+import { HeroTitle } from "@/components/ui/hero-title";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import { products } from "@/content/products/products";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
@@ -16,6 +13,7 @@ import { photos } from "@/content/photos";
 import { homeCopy, siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
+import { jsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata, siteUrl } from "@/lib/seo/page-metadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -25,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "home" });
   const featured = products.filter((product) => product.featured).slice(0, 4);
   const events = upcomingEvents().slice(0, 3);
@@ -48,31 +47,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(florist) }} />
-      {/* 1. Hero. Phones: headline and text on the pale sky, then the whole photograph, then the
-          buttons. From tablet up: copy beside the photograph, which bleeds to the screen edge. */}
-      <section className="home-hero hero-sky relative isolate flex flex-col md:grid md:min-h-[calc(100svh-6.75rem)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <div data-enter className="hero-photo relative order-2 aspect-[var(--ratio)] overflow-hidden md:order-none md:col-start-2 md:row-start-1 md:aspect-auto" style={{ "--ratio": `${photos.hero.width} / ${photos.hero.height}` } as CSSProperties}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(florist) }} />
+      {/* 1. Hero: the studio's own bouquet on the lake. Phones: photograph, headline and both buttons
+          in one screen. From tablet up: copy beside the photograph, which bleeds to the screen edge. */}
+      <section className="home-hero relative isolate flex flex-col md:grid md:min-h-[min(calc(100svh-6.75rem),900px)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div data-enter className="hero-photo relative h-[41svh] min-h-[13rem] overflow-hidden md:col-start-2 md:row-start-1 md:h-auto">
           <Image
             src={photos.hero.src}
             alt={text(photos.hero.alt, locale)}
             fill
             priority
-            sizes="(max-width: 767px) 67vw, (max-width: 1023px) 80vw, 53vw"
+            quality={85}
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw"
             className="object-cover"
             style={{ objectPosition: photos.hero.focus.hero }}
           />
         </div>
-        <div className="hero-copy contents text-ink md:col-start-1 md:row-start-1 md:flex md:flex-col md:justify-center md:py-16 md:pr-12">
-          <div className="relative z-10 order-1 px-4 pt-8 md:order-none md:p-0">
-            <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} className="editorial-title hero-title max-w-[11ch]" />
-            <div data-enter className="mt-4 max-w-md md:mt-8">
-              <p className="text-base leading-7 text-ink md:text-lg md:text-graphite">{text(homeCopy.heroText, locale)}</p>
-            </div>
-          </div>
-          <div data-enter className="hero-actions order-3 grid gap-2.5 px-4 py-6 sm:flex sm:flex-wrap md:order-none md:max-w-md md:p-0 md:pt-6">
+        <div className="hero-copy flex flex-col justify-center px-4 pb-10 pt-6 text-ink md:col-start-1 md:row-start-1 md:py-16 md:pr-12">
+          <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} className="editorial-title hero-title max-w-[11ch] max-md:max-w-none max-md:!text-[clamp(2.4rem,11vw,3.4rem)]" />
+          <p data-enter className="mt-3 max-w-md text-base leading-7 text-graphite md:mt-8 md:text-lg">{text(homeCopy.heroText, locale)}</p>
+          <div data-enter className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap md:mt-8">
             <Link href={`/${locale}/shop`} className="button-primary">{shopLabel}</Link>
-            <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary">
+            <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary !bg-porcelain">
               {pick("Букет под ваш бюджет", "A bouquet to your budget", "Un bouquet per il tuo budget")}
             </Link>
           </div>
@@ -91,7 +87,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
             </div>
             <Link href={`/${locale}/shop`} className="text-link shrink-0 self-start md:self-auto">{shopLabel}</Link>
           </div>
-          <div data-reveal="stagger" className="product-grid mt-8 text-left md:mt-12">
+          <div data-reveal="stagger" className="product-grid product-grid-four mt-8 text-left md:mt-12">
             {featured.map((product) => <ProductCard key={product.id} product={product} locale={locale} />)}
           </div>
         </div>
@@ -101,16 +97,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       <section className="container-shell section-pad">
         <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("servicesLabel")}</h2>
         <div className="mt-8 md:mt-12">
-          <ServiceTiles locale={locale} />
+          <ServiceTiles locale={locale} heroPhoto={photos.hero.src} />
         </div>
       </section>
 
       {/* 4. Weddings: the page's one scroll moment (the photo drifts inside its half). */}
       <section className="on-dark grid bg-[var(--toile-deep)] text-porcelain md:grid-cols-2">
         <div className="relative min-h-[62svh] overflow-hidden md:min-h-[760px]">
-          <ParallaxPhoto className="absolute inset-0 will-change-transform">
+          <div data-parallax className="absolute inset-0 will-change-transform">
             <Image src={photos.homeBand.src} alt={text(photos.homeBand.alt, locale)} fill sizes="(max-width: 767px) 160vw, 70vw" className="object-cover max-md:!w-[146%] max-md:!max-w-none" style={{ objectPosition: photos.homeBand.focus.band }} />
-          </ParallaxPhoto>
+          </div>
         </div>
         <div className="flex flex-col justify-center px-4 py-14 md:px-16 md:py-20 lg:px-24">
           <h2 data-reveal="lines" className="section-title max-w-[12ch] !text-porcelain">{t("weddingTitle")}</h2>
@@ -130,10 +126,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           <div>
             <h2 data-reveal="lines" className="section-title">{t("philosophyLabel")}</h2>
             <p className="editorial-note mt-6">{text(homeCopy.philosophy, locale).split("\n\n")[0]}</p>
-            <div className="mt-8 border-t border-[var(--border)] pt-6">
-              <h3 className="text-sm font-medium uppercase tracking-[0.12em] text-toile">{t("missionLabel")}</h3>
-              <p className="mt-2 text-lg leading-8 text-graphite">{text(homeCopy.mission, locale)}</p>
-            </div>
+            <Link href={`/${locale}/about`} className="text-link mt-6">{pick("О студии", "About the studio", "Chi siamo")}</Link>
           </div>
         </div>
       </section>
@@ -165,8 +158,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </section>
       )}
 
-      <InstagramBand locale={locale} />
-
       <section className="border-t border-[var(--border)] bg-porcelain py-14 md:py-20">
         <div className="container-shell grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16">
           <h2 data-reveal="lines" className="section-title">{t("deliveryTitle")}</h2>
@@ -178,7 +169,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           </div>
         </div>
       </section>
-
     </>
   );
 }

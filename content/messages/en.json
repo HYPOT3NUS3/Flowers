@@ -62,7 +62,8 @@
     "submit": "Continue to payment",
     "deliveryQuote": "Request a delivery quote",
     "earliestDate": "Earliest possible delivery: {date}.",
-    "dateTooEarly": "The earliest possible delivery date is {date}."
+    "dateTooEarly": "The earliest possible delivery date is {date}.",
+    "timeTooEarly": "That time is too early for this day. Choose a later time or another day."
   },
   "pages": {
     "services": "Studio services",
@@ -86,7 +87,8 @@
     "manualQuote": "Delivery to this area is priced individually, so card payment online is not available. Send your order and we will confirm the delivery price and send you a payment link.",
     "dateTooEarly": "The earliest possible delivery date for this order is {date}.",
     "deliveryLine": "Delivery: {zone}",
-    "demo": "Card payment is not connected yet (demo mode). The order was priced, but no payment was taken."
+    "demo": "Card payment is not connected yet (demo mode). The order was priced, but no payment was taken.",
+    "timeTooEarly": "That time is too early for this day. Choose a later time or another day."
   },
   "header": {
     "languageList": "Language selection",

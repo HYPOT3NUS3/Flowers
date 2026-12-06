@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { earliestDeliveryDate } from "@/lib/delivery/earliest-date";
+import { earliestDeliveryDate, studioToday } from "@/lib/delivery/earliest-date";
 
 // Re-read when the visitor comes back to the tab, so a page left open overnight moves on a day.
 const subscribeToReturn = (onChange: () => void) => {
@@ -19,4 +19,9 @@ const subscribeToReturn = (onChange: () => void) => {
  */
 export function useEarliestDeliveryDate(leadTimeHours: number) {
   return useSyncExternalStore(subscribeToReturn, () => earliestDeliveryDate(leadTimeHours), () => undefined);
+}
+
+/** Today on Lake Como, read on the visitor's device only (see above). */
+export function useStudioToday() {
+  return useSyncExternalStore(subscribeToReturn, () => studioToday(), () => undefined);
 }

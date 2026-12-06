@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { getProduct } from "@/content/products/products";
 import { isBespokeProduct } from "@/content/products/types";
-import { findDeliveryZone } from "@/lib/delivery/calculate";
+import { findDeliveryZone } from "@/lib/delivery/find-zone";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
-import { earliestDeliveryDate, isDeliveryDateAllowed, isRealIsoDate } from "@/lib/delivery/earliest-date";
+import { earliestDeliveryDate, isDeliveryDateAllowed, isRealIsoDate, isSlotAllowed } from "@/lib/delivery/earliest-date";
+import { timeSlots } from "@/lib/delivery/time-slots";
 import { Locale, locales } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
@@ -28,7 +29,8 @@ export const checkoutRequestSchema = z.object({
   delivery: z.object({
     town: z.string().trim().max(80).optional(),
     postalCode: z.string().trim().max(12).optional(),
-    date: z.string().trim().refine(isRealIsoDate, "Expected a real YYYY-MM-DD date")
+    date: z.string().trim().refine(isRealIsoDate, "Expected a real YYYY-MM-DD date"),
+    timeSlot: z.enum(timeSlots.map((slot) => slot.id) as [string, ...string[]])
   })
 });
 
@@ -49,6 +51,7 @@ export type PricedOrder = {
   subtotalCents: number;
   totalCents: number;
   deliveryDate: string;
+  deliveryTimeSlot: string;
   town: string;
   postalCode: string;
 };
@@ -58,7 +61,8 @@ export type PricingFailure =
   | { code: "not_purchasable"; slug: string }
   | { code: "unknown_zone" }
   | { code: "manual_quote" }
-  | { code: "date_too_early"; earliestDate: string };
+  | { code: "date_too_early"; earliestDate: string }
+  | { code: "time_too_early" };
 
 export type PricingResult = { ok: true; order: PricedOrder } | { ok: false; failure: PricingFailure };
 
@@ -98,6 +102,10 @@ export function priceOrder(request: CheckoutRequest, now: Date = new Date()): Pr
     return { ok: false, failure: { code: "date_too_early", earliestDate: earliestDeliveryDate(leadHours, now) } };
   }
 
+  if (!isSlotAllowed(delivery.date, delivery.timeSlot, leadHours, now)) {
+    return { ok: false, failure: { code: "time_too_early" } };
+  }
+
   const subtotalCents = lines.reduce((sum, line) => sum + line.unitAmountCents * line.quantity, 0);
   const deliveryFeeCents = toCents(zone.deliveryFee);
 
@@ -111,6 +119,7 @@ export function priceOrder(request: CheckoutRequest, now: Date = new Date()): Pr
       subtotalCents,
       totalCents: subtotalCents + deliveryFeeCents,
       deliveryDate: delivery.date,
+      deliveryTimeSlot: delivery.timeSlot,
       town: delivery.town ?? "",
       postalCode: delivery.postalCode ?? ""
     }

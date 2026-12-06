@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { EventCard } from "@/components/events/event-card";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function EventsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const events = upcomingEvents();
   const hasArchive = archivedEvents().length > 0;
   const pick = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);

@@ -20,6 +20,8 @@ function failureMessage(failure: PricingFailure, t: CheckoutApiTranslator, local
       return t("manualQuote");
     case "date_too_early":
       return t("dateTooEarly", { date: formatDeliveryDate(failure.earliestDate, locale) });
+    case "time_too_early":
+      return t("timeTooEarly");
   }
 }
 
@@ -95,6 +97,7 @@ export async function POST(request: Request) {
       deliveryTown: order.town,
       deliveryPostalCode: order.postalCode,
       deliveryDate: order.deliveryDate,
+      deliveryTimeSlot: order.deliveryTimeSlot,
       expectedTotalCents: String(order.totalCents)
     }
   });

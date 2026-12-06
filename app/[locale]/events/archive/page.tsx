@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { EventCard } from "@/components/events/event-card";
 import { archivedEvents } from "@/content/events/events";
@@ -11,6 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function EventsArchivePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const past = archivedEvents();
   if (!past.length) notFound();
   return (

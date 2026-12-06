@@ -22,7 +22,7 @@ function identity(vatLabel: string) {
 const contact = (whatsapp: string) => [`${whatsapp} ${phone}`, email].filter(Boolean).join(", ");
 /** Ends a sentence with ": value." when the value exists, or just "." when it does not. */
 const tail = (value: string) => (value ? `: ${value}.` : ".");
-const updated = { ru: "Обновлено: 4 декабря 2026", en: "Last updated: 4 December 2026", it: "Aggiornato il 4 dicembre 2026" };
+const updated = { ru: "Обновлено: 6 декабря 2026", en: "Last updated: 6 December 2026", it: "Aggiornato il 6 dicembre 2026" };
 
 const terms: Record<Locale, LegalDoc> = {
   ru: {
@@ -121,7 +121,7 @@ const privacy: Record<Locale, LegalDoc> = {
         "Сайт не создаёт учётных записей, не принимает оплату и не использует аналитику или рекламные трекеры."
       ] },
       { heading: "Как данные к нам попадают", paragraphs: [
-        "Формы на сайте ничего не сохраняют на наших серверах. Они открывают WhatsApp с готовым текстом, и вы сами отправляете его нам. Сообщение обрабатывает WhatsApp (Meta Platforms Ireland Ltd.) по своим правилам."
+        "Формы на сайте ничего не сохраняют на наших серверах; подготовленная заявка хранится только в вашей вкладке браузера. Они открывают WhatsApp с готовым текстом, и вы сами отправляете его нам. Сообщение обрабатывает WhatsApp (Meta Platforms Ireland Ltd.) по своим правилам."
       ] },
       { heading: "Зачем мы их используем", paragraphs: [
         "Чтобы ответить на запрос, подтвердить и выполнить заказ, доставить цветы и выполнить налоговые обязанности. Основание — исполнение договора и шаги по вашему запросу (ст. 6.1.b GDPR), а также требования закона (ст. 6.1.c)."
@@ -143,7 +143,7 @@ const privacy: Record<Locale, LegalDoc> = {
         "The site has no accounts, takes no payments and uses no analytics or advertising trackers."
       ] },
       { heading: "How it reaches us", paragraphs: [
-        "The forms on this site store nothing on our servers. They open WhatsApp with the text ready, and you send it to us yourself. WhatsApp (Meta Platforms Ireland Ltd.) processes the message under its own terms."
+        "The forms on this site store nothing on our servers; a prepared request is kept only in your own browser tab. They open WhatsApp with the text ready, and you send it to us yourself. WhatsApp (Meta Platforms Ireland Ltd.) processes the message under its own terms."
       ] },
       { heading: "Why we use it", paragraphs: [
         "To answer your enquiry, confirm and fulfil your order, deliver the flowers and meet tax obligations. Legal basis: performing a contract and steps you asked for (GDPR Art. 6(1)(b)) and legal obligations (Art. 6(1)(c))."
@@ -165,7 +165,7 @@ const privacy: Record<Locale, LegalDoc> = {
         "Il sito non prevede account, non accetta pagamenti e non usa strumenti di analisi o tracciamento pubblicitario."
       ] },
       { heading: "Come ci arrivano", paragraphs: [
-        "I moduli del sito non salvano nulla sui nostri server. Aprono WhatsApp con il testo pronto e sei tu a inviarcelo. Il messaggio è trattato da WhatsApp (Meta Platforms Ireland Ltd.) secondo le sue condizioni."
+        "I moduli del sito non salvano nulla sui nostri server; la richiesta preparata resta solo nella tua scheda del browser. Aprono WhatsApp con il testo pronto e sei tu a inviarcelo. Il messaggio è trattato da WhatsApp (Meta Platforms Ireland Ltd.) secondo le sue condizioni."
       ] },
       { heading: "Perché li usiamo", paragraphs: [
         "Per rispondere alla richiesta, confermare ed eseguire l'ordine, consegnare i fiori e adempiere agli obblighi fiscali. Base giuridica: esecuzione del contratto e misure richieste da te (art. 6.1.b GDPR) e obblighi di legge (art. 6.1.c)."
@@ -187,7 +187,10 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "Что сохраняется в вашем браузере", paragraphs: [
         "Корзина — чтобы выбранные композиции не пропали при переходе между страницами.",
-        "Эти данные остаются на вашем устройстве и не передаются нам. Вы можете удалить их в настройках браузера."
+        "Подготовленная заявка — её текст с именами, телефонами и адресом хранится только в этой вкладке, чтобы вы могли снова открыть WhatsApp. Текст удаляется, когда вы отмечаете, что отправили заявку, или закрываете вкладку.",
+        "Корзина и заявка остаются на вашем устройстве и не передаются нам, пока вы сами не отправите сообщение.",
+        "Язык — cookie NEXT_LOCALE запоминает выбранный язык до закрытия браузера и передаётся сайту при открытии страниц. В нём нет ничего, кроме языка.",
+        "Всё это можно удалить в настройках браузера."
       ] },
       { heading: "Внешние сервисы", paragraphs: ["Ссылки на WhatsApp и Instagram открывают эти сервисы; там действуют их собственные правила о cookie."] }
     ]
@@ -199,7 +202,10 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "What is stored in your browser", paragraphs: [
         "Your bag, so the arrangements you chose stay there as you move between pages.",
-        "This stays on your device and is not sent to us. You can delete it in your browser settings."
+        "Your prepared request: its text, with names, phone numbers and the address, is kept in that tab only, so you can open WhatsApp again. The text is removed when you confirm you have sent it, or when you close the tab.",
+        "The bag and the request stay on your device and do not reach us until you send the message yourself.",
+        "Your language: a cookie called NEXT_LOCALE remembers the language you chose until you close the browser, and is sent to this site when you open a page. It holds nothing but the language.",
+        "You can delete all of this in your browser settings."
       ] },
       { heading: "Outside services", paragraphs: ["Links to WhatsApp and Instagram open those services, which apply their own cookie rules."] }
     ]
@@ -211,7 +217,10 @@ const cookies: Record<Locale, LegalDoc> = {
     sections: [
       { heading: "Cosa resta nel tuo browser", paragraphs: [
         "Il carrello, perché le composizioni scelte non si perdano passando da una pagina all'altra.",
-        "Questi dati restano sul tuo dispositivo e non ci vengono inviati. Puoi cancellarli dalle impostazioni del browser."
+        "La richiesta preparata: il testo, con nomi, telefoni e indirizzo, resta solo in quella scheda, così puoi riaprire WhatsApp. Il testo viene eliminato quando confermi di averla inviata o quando chiudi la scheda.",
+        "Carrello e richiesta restano sul tuo dispositivo e non ci arrivano finché non invii tu il messaggio.",
+        "La lingua: un cookie chiamato NEXT_LOCALE ricorda la lingua scelta fino alla chiusura del browser e viene inviato al sito quando apri una pagina. Contiene solo la lingua.",
+        "Puoi cancellare tutto dalle impostazioni del browser."
       ] },
       { heading: "Servizi esterni", paragraphs: ["I link a WhatsApp e Instagram aprono quei servizi, che applicano le proprie regole sui cookie."] }
     ]

@@ -4,11 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MessageCircle } from "lucide-react";
-import { enquirySchema } from "@/lib/validation/schemas";
-import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
+import { enquirySchema, limits } from "@/lib/validation/schemas";
+import { useStudioToday } from "@/lib/delivery/use-earliest-delivery-date";
+import { Field, SelectField, TextAreaField } from "@/components/forms/fields";
 import { Locale } from "@/lib/localization/config";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
-import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
+import { formatDeliveryDate, latestDeliveryDate } from "@/lib/delivery/earliest-date";
 import { z } from "zod";
 
 type EnquiryValues = z.infer<typeof enquirySchema>;
@@ -18,11 +19,13 @@ const pick = (locale: Locale, ru: string, en: string, it: string) => (locale ===
 /**
  * Enquiry sent through WhatsApp. `subject` names what the visitor came from
  * (a bouquet, a service, a workshop) so the studio knows what the message is about.
+ * `variant`: "short" asks for a name, a number, a date and a message; "wedding" adds the place and
+ * the number of guests; "full" (the Contact page) adds email, occasion, budget and language.
  */
-export function EnquiryForm({ locale, compact = false, subject }: { locale: Locale; compact?: boolean; subject?: string }) {
+export function EnquiryForm({ locale, subject, variant = "short" }: { locale: Locale; subject?: string; variant?: "short" | "wedding" | "full" }) {
   const errorId = useId();
   // Today on Lake Como, read on the device only (no server/client mismatch at midnight).
-  const today = useEarliestDeliveryDate(0);
+  const today = useStudioToday();
   // The WhatsApp link of the prepared message: set, the last step shows instead of the form.
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
   const lastStepRef = useRef<HTMLHeadingElement>(null);
@@ -39,7 +42,7 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
     formState: { errors }
   } = useForm<EnquiryValues>({
     resolver: zodResolver(enquirySchema),
-    defaultValues: { preferredLanguage: locale }
+    defaultValues: variant === "full" ? { preferredLanguage: locale } : {}
   });
 
   const greeting = subject
@@ -55,8 +58,10 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
       values.email ? `Email: ${values.email}` : null,
       values.occasion ? `${pick(locale, "Повод", "Occasion", "Occasione")}: ${values.occasion}` : null,
       values.date ? `${pick(locale, "Дата", "Date", "Data")}: ${formatDeliveryDate(values.date, locale)}` : null,
+      values.venue ? `${pick(locale, "Место", "Venue", "Luogo")}: ${values.venue}` : null,
+      values.guests ? `${pick(locale, "Гостей", "Guests", "Ospiti")}: ${values.guests}` : null,
       values.budget ? `${pick(locale, "Бюджет", "Budget", "Budget")}: ${values.budget}` : null,
-      `${pick(locale, "Язык связи", "Preferred language", "Lingua di contatto")}: ${values.preferredLanguage.toUpperCase()}`,
+      values.preferredLanguage ? `${pick(locale, "Язык связи", "Preferred language", "Lingua di contatto")}: ${values.preferredLanguage.toUpperCase()}` : null,
       "",
       values.message
     ].filter((line): line is string => line !== null).join("\n").trim();
@@ -75,6 +80,8 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
     occasion: pick(locale, "Повод", "Occasion", "Occasione"),
     date: pick(locale, "Желаемая дата", "Preferred date", "Data desiderata"),
     budget: pick(locale, "Примерный бюджет", "Approximate budget", "Budget indicativo"),
+    venue: pick(locale, "Место (вилла, церковь, ресторан)", "Venue (villa, church, restaurant)", "Luogo (villa, chiesa, ristorante)"),
+    guests: pick(locale, "Число гостей", "Number of guests", "Numero di ospiti"),
     message: pick(locale, "Что вы хотели бы?", "What would you like?", "Cosa desideri?")
   };
   const errorLabels: Partial<Record<keyof EnquiryValues, string>> = {
@@ -92,15 +99,25 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
     </>
   );
 
-  const fieldClass = "min-w-0 w-full field-shell min-h-12 px-3 py-2.5 text-base md:text-sm";
-  const inputs: { field: "name" | "phone" | "email" | "occasion" | "date" | "budget"; type: string; autoComplete?: string }[] = [
-    { field: "name", type: "text", autoComplete: "name" },
-    { field: "phone", type: "tel", autoComplete: "tel" },
-    { field: "email", type: "email", autoComplete: "email" },
-    { field: "occasion", type: "text" },
-    { field: "date", type: "date" },
-    { field: "budget", type: "text" }
-  ];
+  type InputField = "name" | "phone" | "email" | "occasion" | "date" | "budget" | "venue" | "guests";
+  const inputs: Record<InputField, { type: string; maxLength?: number; autoComplete?: string; inputMode?: "numeric" }> = {
+    name: { type: "text", maxLength: limits.name, autoComplete: "name" },
+    phone: { type: "tel", maxLength: limits.phone, autoComplete: "tel" },
+    email: { type: "email", maxLength: limits.email, autoComplete: "email" },
+    occasion: { type: "text", maxLength: limits.short },
+    date: { type: "date" },
+    budget: { type: "text", maxLength: limits.short },
+    venue: { type: "text", maxLength: limits.address },
+    guests: { type: "text", maxLength: limits.short, inputMode: "numeric" }
+  };
+  const shown: InputField[] =
+    variant === "full"
+      ? ["name", "phone", "email", "occasion", "date", "budget"]
+      : variant === "wedding"
+        ? ["name", "phone", "date", "guests", "venue"]
+        : ["name", "phone", "date"];
+  // An odd field out takes the whole row.
+  const wide = (field: InputField) => (shown.length % 2 && field === shown[shown.length - 1] ? "md:col-span-2" : "");
 
   return (
     <div className="grid gap-5">
@@ -146,36 +163,36 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
         <p className="text-xs text-graphite">{pick(locale, "или оставьте пару деталей — мы ответим в WhatsApp:", "or leave a few details and we will reply on WhatsApp:", "oppure lascia qualche dettaglio e ti rispondiamo su WhatsApp:")}</p>
       </div>
       {/* Hidden, not removed, after sending: "Edit the message" brings back everything typed. */}
-      <form ref={formRef} onSubmit={handleSubmit(onSubmit)} noValidate className={`${preparedUrl ? "hidden" : "grid"} gap-x-4 gap-y-3 ${compact ? "" : "md:grid-cols-2"}`}>
-        {inputs.map(({ field, type, autoComplete }) => (
-          <label key={field} className="grid min-w-0 gap-1.5 text-sm font-medium">
-            <span>{labelFor(field)}</span>
-            <input
-              className={fieldClass}
-              type={type}
-              min={type === "date" ? today : undefined}
-              autoComplete={autoComplete}
-              aria-invalid={Boolean(errors[field])}
-              aria-describedby={errorFor(field) ? `${errorId}-${field}` : undefined}
-              {...register(field)}
-            />
-            {errorFor(field) ? <span id={`${errorId}-${field}`} className="text-xs text-red-700">{errorFor(field)}</span> : null}
-          </label>
+      <form ref={formRef} onSubmit={handleSubmit(onSubmit)} noValidate className={`${preparedUrl ? "hidden" : "grid"} gap-x-4 gap-y-3 md:grid-cols-2`}>
+        {shown.map((field) => (
+          <Field
+            key={field}
+            id={`${errorId}-${field}`}
+            label={labelFor(field)}
+            error={errorFor(field)}
+            registration={register(field)}
+            className={wide(field)}
+            {...inputs[field]}
+            {...(field === "date" && today ? { min: today, max: latestDeliveryDate() } : {})}
+          />
         ))}
-        <label className={`grid min-w-0 gap-1.5 text-sm font-medium ${compact ? "" : "md:col-span-2"}`}>
-          <span>{labelFor("message")}</span>
-          <textarea className={`${fieldClass} min-h-28`} aria-invalid={Boolean(errors.message)} aria-describedby={errorFor("message") ? `${errorId}-message` : undefined} {...register("message")} />
-          {errorFor("message") ? <span id={`${errorId}-message`} className="text-xs text-red-700">{errorFor("message")}</span> : null}
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-          {pick(locale, "Язык связи", "Preferred contact language", "Lingua di contatto")}
-          <select className={fieldClass} {...register("preferredLanguage")}>
+        <TextAreaField
+          id={`${errorId}-message`}
+          label={labelFor("message")}
+          error={errorFor("message")}
+          registration={register("message")}
+          maxLength={limits.message}
+          leftLabel={(left) => pick(locale, `Осталось символов: ${left}`, `${left} characters left`, `${left} caratteri rimasti`)}
+          className="md:col-span-2"
+        />
+        {variant === "full" ? (
+          <SelectField id={`${errorId}-language`} label={pick(locale, "Язык связи", "Preferred contact language", "Lingua di contatto")} registration={register("preferredLanguage")}>
             <option value="ru">Русский</option>
             <option value="en">English</option>
             <option value="it">Italiano</option>
-          </select>
-        </label>
-        <div className={compact ? "" : "md:col-span-2"}>
+          </SelectField>
+        ) : null}
+        <div className="md:col-span-2">
           <button className="button-primary w-full md:w-auto">{pick(locale, "Отправить в WhatsApp", "Send on WhatsApp", "Invia su WhatsApp")}</button>
         </div>
       </form>

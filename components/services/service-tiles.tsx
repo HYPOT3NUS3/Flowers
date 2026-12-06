@@ -8,19 +8,21 @@ import { text } from "@/lib/localization/strings";
 
 /**
  * One photo tile per studio service. The home page shows all four; other pages leave out the
- * service they are about (`current`) and any in `exclude`, so the same card never repeats the page.
+ * service they are about (`current`). A tile never repeats the page's first photo (`heroPhoto`):
+ * it takes its alternative photo, or steps aside when there is none.
  */
-export function ServiceTiles({ locale, current, exclude = [], heroPhoto }: { locale: Locale; current?: string; exclude?: string[]; heroPhoto?: string }) {
-  const shown = services
-    // Also skip a tile whose photo is already this page's hero photo.
-    .filter((service) => service.href !== current && !exclude.includes(service.href) && photos.services[service.slug].src !== heroPhoto).slice(0, current || exclude.length || heroPhoto ? 3 : 4);
+export function ServiceTiles({ locale, current, heroPhoto }: { locale: Locale; current?: string; heroPhoto?: string }) {
+  const shown = services.flatMap((service) => {
+    const usual = photos.services[service.slug];
+    const photo = usual.src === heroPhoto ? photos.tileAlternatives[service.slug] : usual;
+    return photo && service.href !== current ? [{ service, photo }] : [];
+  });
   const columns = shown.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
   return (
     <div data-reveal="stagger" className={`grid grid-cols-2 gap-x-3 gap-y-8 lg:gap-x-5 ${columns}`}>
-      {shown.map((service, index) => {
+      {shown.map(({ service, photo }, index) => {
         // Three tiles in two columns: the third spans the row so no empty gap is left.
         const wide = shown.length === 3 && index === 2;
-        const photo = photos.services[service.slug];
         return (
           <Link
             key={service.slug}

@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { OrderSuccess } from "@/components/order/order-success";
 import { Locale } from "@/lib/localization/config";
@@ -14,6 +15,7 @@ export default async function OrderSuccessPage({
   searchParams: Promise<{ session_id?: string | string[] }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const { session_id } = await searchParams;
   return <OrderSuccess locale={locale} paid={await isPaidSession(Array.isArray(session_id) ? session_id[0] : session_id)} />;
 }

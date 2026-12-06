@@ -1,0 +1,3 @@
+# The Node version the live site is built with. Everything else stays as set in Netlify.
+[build.environment]
+  NODE_VERSION = "22"

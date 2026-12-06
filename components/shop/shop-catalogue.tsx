@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { RefObject, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { ProductCard } from "./product-card";
@@ -18,18 +18,20 @@ const categories = [
   { id: "bespoke", label: { ru: "По запросу", en: "On request", it: "Su richiesta" } }
 ];
 
+/** The header's search icon (/shop?search=1) opens the shop ready to type. On its own, so the list itself is in the ready-made page. */
+function FocusSearch({ target }: { target: RefObject<HTMLInputElement | null> }) {
+  const wanted = useSearchParams().get("search") === "1";
+  useEffect(() => {
+    if (!wanted) return;
+    target.current?.focus({ preventScroll: true });
+    target.current?.scrollIntoView({ block: "center" });
+  }, [wanted, target]);
+  return null;
+}
+
 export function ShopCatalogue({ locale }: { locale: Locale }) {
-  const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const wantsSearch = searchParams.get("search") === "1";
-
-  // The header's search icon opens the shop ready to type.
-  useEffect(() => {
-    if (!wantsSearch) return;
-    searchRef.current?.focus({ preventScroll: true });
-    searchRef.current?.scrollIntoView({ block: "center" });
-  }, [wantsSearch]);
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("featured");
 
@@ -59,6 +61,7 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
 
   return (
     <div className="pb-16 md:pb-24">
+      <Suspense fallback={null}><FocusSearch target={searchRef} /></Suspense>
       <div className="container-shell">
         <div className="mt-5 border-y border-[var(--border)] py-4">
           <div className="chip-row" role="group" aria-label={t("Категория", "Category", "Categoria")}>

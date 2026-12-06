@@ -3,10 +3,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { Reviews } from "@/components/trust/reviews";
-import { InstagramBand } from "@/components/trust/instagram-band";
-import { HeroTitle } from "@/components/motion/hero-title";
+import { InstagramIcon } from "@/components/ui/instagram-icon";
+import { HeroTitle } from "@/components/ui/hero-title";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import type { Photo } from "@/content/photos";
+import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 
@@ -21,7 +22,8 @@ export function ServicePage({
   href,
   cta,
   steps,
-  reviewsPage
+  reviewsPage,
+  form = "short"
 }: {
   locale: Locale;
   title: string;
@@ -34,8 +36,10 @@ export function ServicePage({
   cta?: string;
   /** "How we work" steps. Defaults to the general order flow. */
   steps?: ServiceStep[];
-  /** Show client reviews for this page (hidden while there are none) and the Instagram band. */
+  /** Show client reviews for this page (hidden while there are none). */
   reviewsPage?: "weddings";
+  /** Which questions the enquiry form asks. */
+  form?: "short" | "wedding";
 }) {
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const formId = "service-enquiry";
@@ -63,7 +67,7 @@ export function ServicePage({
           <Image src={photo.src} alt={text(photo.alt, locale)} fill priority quality={85} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw" className="object-cover" style={{ objectPosition: photo.focus.hero }} />
         </div>
         <div className="hero-copy flex flex-col justify-center px-4 py-8 text-ink md:col-start-1 md:row-start-1 md:py-16 md:pr-12">
-          <HeroTitle text={title} accent="" className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
+          <HeroTitle text={title} className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
           <div data-enter className="mt-6 max-w-md">
             <p className="text-base leading-7 text-graphite md:text-lg">{body}</p>
             <Link href={`#${formId}`} className="button-primary mt-6 w-full sm:w-auto">
@@ -90,17 +94,18 @@ export function ServicePage({
 
       <section id={formId} className="container-shell section-pad scroll-mt-28">
         <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-          <h2 data-reveal="lines" className="section-title max-w-[12ch]">{t("Обсудить проект", "Discuss the project", "Parliamo del progetto")}</h2>
-          <EnquiryForm locale={locale} subject={title} />
+          <div>
+            <h2 data-reveal="lines" className="section-title max-w-[12ch]">{t("Обсудить проект", "Discuss the project", "Parliamo del progetto")}</h2>
+            <a href={siteSettings.instagramUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-graphite underline-offset-4 hover:underline">
+              <InstagramIcon size={17} />
+              {t("Наши работы в Instagram", "Our work on Instagram", "I nostri lavori su Instagram")}
+            </a>
+          </div>
+          <EnquiryForm locale={locale} subject={title} variant={form} />
         </div>
       </section>
 
-      {reviewsPage ? (
-        <>
-          <Reviews locale={locale} page={reviewsPage} />
-          <InstagramBand locale={locale} />
-        </>
-      ) : null}
+      {reviewsPage ? <Reviews locale={locale} page={reviewsPage} /> : null}
 
       <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">

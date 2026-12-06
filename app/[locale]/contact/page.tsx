@@ -1,4 +1,6 @@
-import { EnquiryForm } from "@/components/forms/enquiry-form";
+import { setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { ContactForm, EnquirySubjects } from "@/components/forms/contact-form";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { siteSettings } from "@/content/site";
 import { products } from "@/content/products/products";
@@ -8,31 +10,21 @@ import { text } from "@/lib/localization/strings";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
-type ContactSearch = { product?: string | string[]; event?: string | string[]; service?: string | string[] };
-
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-
-/** Turns ?product= / ?event= / ?service= into a readable line for the form and the WhatsApp message. */
-function enquirySubject(search: ContactSearch, locale: Locale) {
-  const productSlug = first(search.product);
-  const product = productSlug ? products.find((item) => item.slug === productSlug) : undefined;
+/** Readable subjects for ?product= / ?event= / ?service= links, for the form and the WhatsApp message. */
+function enquirySubjects(locale: Locale): EnquirySubjects {
+  const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const quote = (name: string) => (locale === "en" ? `“${name}”` : `«${name}»`);
-  if (product) return `${locale === "ru" ? "композиция" : locale === "it" ? "composizione" : "arrangement"} ${quote(text(product.title, locale))}`;
-  const eventSlug = first(search.event);
-  const event = eventSlug ? events.find((item) => item.slug === eventSlug) : undefined;
-  if (event) return `${locale === "ru" ? "мероприятие" : locale === "it" ? "evento" : "event"} ${quote(text(event.title, locale))}`;
-  // Only known topics: free text from a link is never shown or put into the message.
-  const service = first(search.service);
-  const services: Record<string, [string, string, string]> = {
-    bespoke: ["букет под мой бюджет", "a bouquet to my budget", "un bouquet secondo il mio budget"],
-    weddings: ["свадебная флористика", "wedding flowers", "fiori per il matrimonio"],
-    proposals: ["оформление предложения руки и сердца", "flowers for a marriage proposal", "fiori per una proposta di matrimonio"],
-    services: ["цветочное оформление", "floral design", "allestimento floreale"],
-    workshop: ["частный мастер-класс", "a private workshop", "un workshop privato"]
+  return {
+    product: Object.fromEntries(products.map((item) => [item.slug, `${t("композиция", "arrangement", "composizione")} ${quote(text(item.title, locale))}`])),
+    event: Object.fromEntries(events.map((item) => [item.slug, `${t("мероприятие", "event", "evento")} ${quote(text(item.title, locale))}`])),
+    service: {
+      bespoke: t("букет под мой бюджет", "a bouquet to my budget", "un bouquet secondo il mio budget"),
+      weddings: t("свадебная флористика", "wedding flowers", "fiori per il matrimonio"),
+      proposals: t("оформление предложения руки и сердца", "flowers for a marriage proposal", "fiori per una proposta di matrimonio"),
+      services: t("цветочное оформление", "floral design", "allestimento floreale"),
+      workshop: t("частный мастер-класс", "a private workshop", "un workshop privato")
+    }
   };
-  const topic = service ? services[service] : undefined;
-  if (topic) return locale === "ru" ? topic[0] : locale === "it" ? topic[2] : topic[1];
-  return undefined;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -40,9 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return pageMetadata(locale, "contact", "/contact");
 }
 
-export default async function ContactPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<ContactSearch> }) {
+export default async function ContactPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const subject = enquirySubject(await searchParams, locale);
+  setRequestLocale(locale);
   const copy = {
     label: locale === "ru" ? "Связь" : locale === "it" ? "Contatti" : "Contact",
     title: locale === "ru" ? "Связаться со студией" : locale === "it" ? "Contatta lo studio" : "Contact the studio",
@@ -118,7 +110,10 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         </div>
       </div>
       <div className="min-w-0 border-t border-[var(--border)] pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-        <EnquiryForm locale={locale} subject={subject} />
+        {/* The subject is read in the browser, so the page itself can be ready-made. */}
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <ContactForm locale={locale} subjects={enquirySubjects(locale)} />
+        </Suspense>
       </div>
     </section>
   );

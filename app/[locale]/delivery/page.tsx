@@ -1,6 +1,9 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { deliveryZones } from "@/content/delivery/zones";
+import { products } from "@/content/products/products";
+import { timeSlots } from "@/lib/delivery/time-slots";
+import { orderLeadHours } from "@/lib/delivery/lead-time";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
@@ -13,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function DeliveryPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const home = await getTranslations({ locale, namespace: "home" });
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   // Fees vary with the address and are confirmed with the order, so none is shown here.
@@ -29,6 +33,35 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
     {
       title: t("Доставляем в согласованный день", "We deliver on the agreed day", "Consegniamo nel giorno concordato"),
       text: t("Привозим цветы по адресу: домой, в отель или на виллу.", "We bring the flowers to the address: a home, a hotel or a villa.", "Portiamo i fiori all'indirizzo: casa, hotel o villa.")
+    }
+  ];
+
+  // Notice and times come from the catalogue and the order form, so this page always agrees with them.
+  const notice = products.filter((product) => product.available).map((product) => product.minimumLeadTimeHours);
+  const [shortest, longest] = [orderLeadHours([Math.min(...notice)]), orderLeadHours(notice)];
+  const hoursRu = { one: "час", few: "часа" }[new Intl.PluralRules("ru").select(shortest) as string] ?? "часов";
+  const longestDays = Math.ceil(longest / 24);
+  const windows = timeSlots.filter((slot) => slot.start).map((slot) => text(slot.label, locale)).join(", ");
+  const goodToKnow = [
+    {
+      title: t("Когда заказать", "When to order", "Quando ordinare"),
+      text: t(
+        `Минимум за ${shortest} ${hoursRu}, большие композиции — до ${longestDays} дней. Срок указан на странице каждого букета.`,
+        `At least ${shortest} hours ahead; large arrangements need up to ${longestDays} days. Each bouquet's page shows its notice.`,
+        `Almeno ${shortest} ore prima; le composizioni grandi richiedono fino a ${longestDays} giorni. I tempi sono sulla pagina di ogni bouquet.`
+      )
+    },
+    {
+      title: t("Время доставки", "Delivery times", "Orari di consegna"),
+      text: t(`Окна на выбор: ${windows}. Другое время — по договорённости.`, `Choose a window: ${windows}. Other times by appointment.`, `Fasce a scelta: ${windows}. Altri orari su appuntamento.`)
+    },
+    {
+      title: t("Отели и виллы", "Hotels and villas", "Hotel e ville"),
+      text: t("Укажите в заявке название отеля или виллы и контакт консьержа — так мы согласуем передачу букета.", "Add the hotel or villa name and the concierge contact to your request, so we can arrange the handover.", "Indica nella richiesta il nome dell'hotel o della villa e il contatto del concierge, così concordiamo la consegna.")
+    },
+    {
+      title: t("Если получателя нет на месте", "If the recipient is out", "Se il destinatario non c'è"),
+      text: t("Мы свяжемся с вами и договоримся о повторной доставке или о том, кому оставить цветы.", "We contact you to arrange a second delivery or where to leave the flowers.", "Ti contattiamo per concordare una nuova consegna o dove lasciare i fiori.")
     }
   ];
 
@@ -64,11 +97,20 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
           {zones.map((zone) => (
             <article key={zone.zoneName.en} className="surface-panel rounded-[1.25rem] p-6">
               <h3 className="font-serif text-2xl font-medium leading-tight text-ink">{text(zone.zoneName, locale)}</h3>
-              <p className="mt-3 text-sm leading-7 text-graphite">{zone.townLabels.map((town) => text(town, locale)).join(", ")}</p>
+              <p className="mt-3 text-sm leading-7 text-graphite">{zone.towns.map((town) => text(town.label, locale)).join(", ")}</p>
               {zone.manualQuote ? <p className="mt-3 text-sm text-toile">{t("Стоимость рассчитываем индивидуально.", "The fee is quoted individually.", "Il costo è calcolato su richiesta.")}</p> : null}
             </article>
           ))}
         </div>
+        <h2 data-reveal="lines" className="section-title mt-16 md:mt-24">{t("Полезно знать", "Good to know", "Buono a sapersi")}</h2>
+        <dl className="mt-8 grid gap-x-10 gap-y-8 md:mt-12 md:grid-cols-2">
+          {goodToKnow.map((item) => (
+            <div key={item.title} className="border-t border-[var(--border)] pt-5">
+              <dt className="text-lg font-medium text-ink">{item.title}</dt>
+              <dd className="mt-2 max-w-[52ch] leading-7 text-graphite [text-wrap:pretty]">{item.text}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mt-10 grid gap-2.5 sm:flex sm:flex-wrap">
           <Link href={`/${locale}/shop`} className="button-primary">{t("Смотреть коллекции", "View collections", "Scopri le collezioni")}</Link>
           <a href={whatsappUrl(t("Здравствуйте! Вопрос о доставке.", "Hello! A question about delivery.", "Buongiorno! Una domanda sulla consegna."))} className="button-secondary">

@@ -62,7 +62,8 @@
     "submit": "Continua al pagamento",
     "deliveryQuote": "Richiedi un preventivo di consegna",
     "earliestDate": "Prima consegna possibile: {date}.",
-    "dateTooEarly": "La prima data di consegna possibile è il {date}."
+    "dateTooEarly": "La prima data di consegna possibile è il {date}.",
+    "timeTooEarly": "Quell'orario è troppo presto per questo giorno. Scegli un orario più tardi o un altro giorno."
   },
   "pages": {
     "services": "Servizi dello studio",
@@ -86,7 +87,8 @@
     "manualQuote": "La consegna in questa zona ha un prezzo su misura, quindi il pagamento con carta online non è disponibile. Invia l'ordine: confermeremo il costo di consegna e ti invieremo un link di pagamento.",
     "dateTooEarly": "La prima data di consegna possibile per questo ordine è il {date}.",
     "deliveryLine": "Consegna: {zone}",
-    "demo": "Il pagamento con carta non è ancora attivo (modalità demo). L'ordine è stato calcolato, ma nessun pagamento è stato effettuato."
+    "demo": "Il pagamento con carta non è ancora attivo (modalità demo). L'ordine è stato calcolato, ma nessun pagamento è stato effettuato.",
+    "timeTooEarly": "Quell'orario è troppo presto per questo giorno. Scegli un orario più tardi o un altro giorno."
   },
   "header": {
     "languageList": "Selezione lingua",

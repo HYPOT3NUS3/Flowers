@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { ServicePage } from "@/components/services/service-page";
 import { photos } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
@@ -10,6 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function ProposalsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   return (
     <ServicePage
       locale={locale}

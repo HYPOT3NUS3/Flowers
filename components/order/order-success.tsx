@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useCart } from "@/components/cart/cart-store";
-import { LAST_REQUEST_KEY, LastRequest, readLastRequest } from "@/lib/checkout/last-request";
+import { LAST_REQUEST_KEY, LastRequest, forgetLastRequest, readLastRequest, saveLastRequest } from "@/lib/checkout/last-request";
+import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { Locale } from "@/lib/localization/config";
 
 const noSubscribe = () => () => {};
@@ -24,12 +26,28 @@ export function OrderSuccess({ locale, paid }: { locale: Locale; paid: boolean }
   // null: nothing tapped on this visit yet, so the answer saved in this tab counts.
   const [answer, setAnswer] = useState<boolean | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  // The full request while this page stays open, so Undo can bring the message back.
+  const [held, setHeld] = useState<LastRequest | null>(null);
+  const router = useRouter();
   const sent = answer ?? (request ? isConfirmed(request) : false);
 
   function confirmSent(next: boolean) {
     if (!request) return;
-    if (next) removeItems(request.items.map((item) => item.id));
-    else restoreItems(request.items);
+    if (next) {
+      removeItems(request.items.map((item) => item.id));
+      // Sent: names, phone numbers and the address have no reason to stay in this browser.
+      setHeld(request);
+      saveLastRequest({ ...request, message: "" });
+    } else {
+      restoreItems(request.items);
+      if (!held) {
+        // The page was reloaded since, so the message is gone: the bag is back, the form starts again.
+        forgetLastRequest();
+        router.push(`/${locale}/checkout`);
+        return;
+      }
+      saveLastRequest(held);
+    }
     saveConfirmed(next ? request : null);
     setAnswer(next);
     // The tapped button disappears: move on to the new heading, for screen readers and long messages.
@@ -102,7 +120,7 @@ export function OrderSuccess({ locale, paid }: { locale: Locale; paid: boolean }
       </p>
 
       <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap">
-        <a href={request.url} target="_blank" rel="noopener noreferrer" className="button-primary">
+        <a href={whatsappUrl(request.message)} target="_blank" rel="noopener noreferrer" className="button-primary">
           {pick("Открыть WhatsApp ещё раз", "Open WhatsApp again", "Apri di nuovo WhatsApp")}
         </a>
         <button type="button" className="button-secondary" onClick={() => confirmSent(true)}>

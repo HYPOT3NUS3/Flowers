@@ -7,15 +7,22 @@ import { X } from "lucide-react";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency } from "@/lib/localization/strings";
 import { ProductImage } from "@/components/ui/product-image";
-import { useCart, useCartTotals } from "./cart-store";
+import { BagNotice } from "./bag-notice";
+import { BagCatalogue, useCart, useCartTotals } from "./cart-store";
 import { QuantityStepper } from "./quantity-stepper";
 
-export function CartDrawer({ locale }: { locale: Locale }) {
-  const { items, drawerOpen, closeDrawer, removeItem, updateQuantity } = useCart();
+export function CartDrawer({ locale, catalogue }: { locale: Locale; catalogue: BagCatalogue }) {
+  const { items, drawerOpen, closeDrawer, removeItem, updateQuantity, syncCatalogue } = useCart();
   const { subtotal } = useCartTotals();
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // A bag saved days ago (or in another language) gets today's names, photos and prices.
+  // Checked on every page change too, because Undo can bring back an older request.
+  useEffect(() => {
+    syncCatalogue(catalogue);
+  }, [catalogue, pathname, syncCatalogue]);
 
   // Close on navigation.
   useEffect(() => {
@@ -69,6 +76,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
           </button>
         </div>
         <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+          <BagNotice locale={locale} />
           {items.length === 0 ? (
             <p className="section-title">{copy.empty}</p>
           ) : (

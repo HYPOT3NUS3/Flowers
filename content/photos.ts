@@ -14,7 +14,7 @@ export type Photo = {
   focus: { tile?: string; hero?: string; band?: string };
 };
 
-const hero: Photo = {
+const terrace: Photo = {
   src: "/photos/hero-lake-como-gate.jpg",
   width: 1717,
   height: 2576,
@@ -24,7 +24,7 @@ const hero: Photo = {
     it: "Cancello in ferro battuto e colonna tortile su una terrazza di villa sul Lago di Como, fiori bianchi in primo piano"
   },
   // Keeps the column (far left), the whole gate and the lake.
-  focus: { hero: "12% 75%" }
+  focus: { tile: "12% 75%", hero: "12% 75%" }
 };
 
 const premium: Photo = {
@@ -72,8 +72,8 @@ const proposal: Photo = {
     en: "Young woman on a boat on Lake Como holding pink peonies and showing her engagement ring",
     it: "Ragazza in barca sul Lago di Como con peonie rosa mostra l'anello di fidanzamento"
   },
-  // Right-aligned tile crops the black boat engine on the left.
-  focus: { tile: "100% 50%", hero: "80% 50%" }
+  // Right-aligned tile crops the black boat engine on the left. Hero: low enough for the whole bouquet.
+  focus: { tile: "100% 50%", hero: "80% 72%" }
 };
 
 const boat: Photo = {
@@ -102,7 +102,8 @@ const studio: Photo = {
 };
 
 export const photos = {
-  hero,
+  /** Home, first screen: the studio's bouquet on the lake. */
+  hero: proposal,
   weddings: wedding,
   /** Home: studio section beside the philosophy. */
   studio,
@@ -113,7 +114,9 @@ export const photos = {
     "wedding-floristry": wedding,
     "marriage-proposals": proposal,
     "events-workshops": events
-  } as Record<string, Photo>
+  } as Record<string, Photo>,
+  /** Shown on a service tile when its usual photo is already the first photo of the page. */
+  tileAlternatives: { "marriage-proposals": terrace } as Record<string, Photo | undefined>
 };
 
 /** Product photo for a product slug: /photos/products/<slug>.jpg */

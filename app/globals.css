@@ -948,6 +948,11 @@ input[type="search"]::-webkit-search-decoration {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Rows of exactly four bouquets: no card left alone on a second line. */
+  .product-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1008,6 +1013,20 @@ input[type="search"]::-webkit-search-decoration {
   text-wrap: balance;
 }
 
+/* "Add to bag" on a card: soft stone, so a page of cards is about the flowers and not the buttons. */
+.product-action.button-soft {
+  background-color: var(--button-light);
+  border-color: var(--button-light);
+  color: var(--button-light-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-action.button-soft:hover {
+    background-color: var(--button-light-hover);
+    border-color: var(--button-light-hover);
+  }
+}
+
 .mobile-menu-paper:not([open]) {
   display: none;
 }
@@ -1047,10 +1066,6 @@ input[type="search"]::-webkit-search-decoration {
     animation: hero-rise 820ms var(--ease-out) both;
   }
 
-  .home-hero h1[data-enter] {
-    animation-delay: 60ms;
-  }
-
   .home-hero div[data-enter]:not(.hero-photo) {
     animation-delay: 220ms;
   }
@@ -1060,7 +1075,7 @@ input[type="search"]::-webkit-search-decoration {
   }
 
   .home-hero .hero-photo img {
-    animation: hero-settle 1600ms var(--ease-out) both;
+    animation: hero-settle 1600ms var(--ease-out) backwards;
   }
 
   .cart-badge {
@@ -1165,7 +1180,6 @@ input[type="search"]::-webkit-search-decoration {
   transition: transform 260ms var(--ease-out);
 }
 
-/* Phone order bar: slides up once the hero is gone; sits left of the WhatsApp button. */
 /* ---------- Shop + product ---------- */
 
 .product-card-name {
@@ -1280,64 +1294,15 @@ input[type="search"]::-webkit-search-decoration {
   transform: translateY(0);
 }
 
-/* Hero headline: hidden until SplitText has split it (no flash of unsplit text).
-   Fallback: if scripts never run, it shows after 1.6s anyway. */
+/* Hero headline: the words rise one after another on load. CSS only, so it never waits for scripts. */
+.hero-word {
+  display: inline-block;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero-split {
-    visibility: hidden;
-    animation: hero-split-fallback 0s linear 1.6s forwards;
-  }
-}
-
-@keyframes hero-split-fallback {
-  to {
-    visibility: visible;
-  }
-}
-
-/* Phone home hero: the lake photograph fills the first screen. The headline sits in the photo's
-   own sky (a veil of the same sky tone keeps it readable over the column), the two buttons sit on
-   the flowers at the bottom: one solid, one frosted. No separate colour band. */
-@media (max-width: 767px) {
-  .home-hero.hero-sky {
-    min-height: calc(100svh - 5.25rem);
-    background: #acb4ca;
-  }
-
-  .hero-sky .hero-photo {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-  }
-
-  .hero-sky .hero-photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      /* Strong down to just past the subtitle (about 36% of the hero), so it never reads over the stone column. */
-      linear-gradient(to bottom, rgb(172 180 202 / 0.94) 0%, rgb(172 180 202 / 0.86) 36%, rgb(172 180 202 / 0) 56%),
-      linear-gradient(to top, rgb(var(--scrim-rgb) / 0.42) 0%, rgb(var(--scrim-rgb) / 0) 26%);
-  }
-
-  .hero-sky .hero-actions {
-    position: relative;
-    z-index: 10;
-    margin-top: auto;
-    /* Clear the round WhatsApp button that floats in the bottom-right corner. */
-    padding-bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.75rem);
-  }
-
-  .hero-sky .hero-actions .button-primary {
-    box-shadow: 0 10px 24px -10px rgb(var(--scrim-rgb) / 0.6);
-  }
-
-  .hero-sky .hero-actions .button-secondary {
-    background-color: rgb(253 251 246 / 0.78);
-    border-color: rgb(253 251 246 / 0.9);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
+  .hero-word {
+    animation: hero-rise 700ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 55ms);
   }
 }
 

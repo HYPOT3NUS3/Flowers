@@ -1,7 +1,8 @@
+import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import Image from "next/image";
-import { ServiceTiles } from "@/components/services/service-tiles";
-import { homeCopy } from "@/content/site";
+import { ArrowUpRight } from "lucide-react";
+import { homeCopy, services, siteSettings } from "@/content/site";
 import { aboutContent } from "@/content/about";
 import { photos } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const about = aboutContent;
   const story = about.story.map((paragraph) => text(paragraph, locale)).filter(Boolean);
@@ -27,19 +29,37 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const facts = about.facts.map((fact) => ({ value: fact.value, label: text(fact.label, locale) })).filter((fact) => fact.value && fact.label);
   const hasStory = Boolean(about.floristName || story.length || studio || facts.length);
 
+  // Only facts the site already states elsewhere (footer hours, delivery area, how an order works).
+  const practical: [string, string][] = [
+    [t("Часы работы", "Opening hours", "Orari"), text(siteSettings.openingHours, locale)],
+    [t("Доставка", "Delivery", "Consegna"), text(siteSettings.announcement, locale)],
+    [t("Заказ", "Ordering", "Ordini"), t("На сайте или в WhatsApp. Цветы, цену и время подтверждаем лично.", "On this site or on WhatsApp. We confirm the flowers, price and time personally.", "Sul sito o su WhatsApp. Confermiamo di persona fiori, prezzo e orario.")]
+  ];
+
   return (
     <>
-      {/* The studio photograph beside the philosophy, then what the studio does. */}
+      {/* Who the studio is, beside the florist at work. The philosophy itself is on the home page. */}
       <section className="container-shell pb-14 pt-10 md:pb-20 md:pt-16">
         <div className="grid items-center gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
           <div>
             <p className="label text-toile">Flowers Boutique · {t("Озеро Комо", "Lake Como", "Lago di Como")}</p>
             <h1 data-enter className="page-title mt-4 max-w-[12ch]">{t("О студии", "About the studio", "Chi siamo")}</h1>
-            <p className="editorial-note mt-6 max-w-[32ch]">{text(homeCopy.philosophy, locale)}</p>
-            <div className="mt-8 border-t border-[var(--border)] pt-6">
-              <h2 className="text-sm font-medium uppercase tracking-[0.12em] text-toile">{t("Наша миссия", "Our mission", "La nostra missione")}</h2>
-              <p className="mt-2 text-lg leading-8 text-graphite">{text(homeCopy.mission, locale)}</p>
-            </div>
+            <p className="mt-6 max-w-[46ch] text-lg leading-8 text-graphite [text-wrap:pretty]">
+              {t(
+                "Flowers Boutique — цветочная студия на озере Комо. Мы собираем авторские букеты, корзины и композиции, оформляем свадьбы и предложения руки и сердца, проводим мастер-классы.",
+                "Flowers Boutique is a floral studio on Lake Como. We make signature bouquets, baskets and arrangements, decorate weddings and marriage proposals, and hold workshops.",
+                "Flowers Boutique è uno studio floreale sul Lago di Como. Creiamo bouquet d'autore, ceste e composizioni, decoriamo matrimoni e proposte di matrimonio e teniamo workshop."
+              )}
+            </p>
+            <dl className="mt-8 grid gap-4 border-t border-[var(--border)] pt-6 text-sm leading-6 sm:grid-cols-[auto_1fr] sm:gap-x-8">
+              {practical.map(([term, detail]) => (
+                <div key={term} className="sm:contents">
+                  <dt className="font-medium text-ink">{term}</dt>
+                  <dd className="text-graphite">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="editorial-note mt-8">{text(homeCopy.mission, locale)}</p>
             <div className="mt-8 grid gap-2.5 sm:flex sm:flex-wrap">
               <Link href={`/${locale}/shop`} className="button-primary">{t("Смотреть коллекции", "View collections", "Scopri le collezioni")}</Link>
               <Link href={`/${locale}/contact`} className="button-secondary">{t("Связаться со студией", "Contact the studio", "Contatta lo studio")}</Link>
@@ -90,9 +110,18 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">
           <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("Что мы делаем", "What we do", "Cosa facciamo")}</h2>
-          <div className="mt-8 md:mt-12">
-            <ServiceTiles locale={locale} heroPhoto={aboutPhoto.src} />
-          </div>
+          {/* Plain links: the photo tiles are on the home page. */}
+          <ul className="mt-8 border-b border-[var(--border)] md:mt-12">
+            {services.map((service) => (
+              <li key={service.slug} className="border-t border-[var(--border)]">
+                <Link href={`/${locale}${service.href}`} className="group grid gap-1 py-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)_auto] md:items-baseline md:gap-8 md:py-6">
+                  <span className="font-serif text-2xl font-medium leading-tight text-ink">{text(service.title, locale)}</span>
+                  <span className="text-sm leading-6 text-graphite [text-wrap:pretty]">{text(service.body, locale)}</span>
+                  <ArrowUpRight aria-hidden="true" size={20} strokeWidth={1.5} className="tile-arrow hidden text-toile md:block" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>
