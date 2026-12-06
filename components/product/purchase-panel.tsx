@@ -13,11 +13,11 @@ import { useCart } from "@/components/cart/cart-store";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
+import { QuantityStepper } from "@/components/cart/quantity-stepper";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
-  const [quantityText, setQuantityText] = useState("1");
-  const quantity = Math.max(1, Math.floor(Number(quantityText)) || 1);
+  const [quantity, setQuantity] = useState(1);
   const [deliveryDate, setDeliveryDate] = useState("");
   const minDate = useEarliestDeliveryDate(orderLeadHours([product.minimumLeadTimeHours]));
   const [dateError, setDateError] = useState(false);
@@ -109,7 +109,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       </p>
       <p className="mt-5 max-w-[52ch] text-lg leading-8 text-graphite">{text(product.shortDescription, locale)}</p>
 
-      <div className="mt-8 grid grid-cols-2 gap-3">
+      <div className="mt-8 grid grid-cols-2 items-start gap-3">
         <label className="col-span-2 grid gap-1.5 text-sm">
           {t("Дата доставки", "Delivery date", "Data di consegna")}
           <input
@@ -140,10 +140,10 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
             <option>{t("По договоренности", "By appointment", "Su appuntamento")}</option>
           </select>
         </label>
-        <label className="grid min-w-0 gap-1.5 text-sm">
-          {t("Количество", "Quantity", "Quantità")}
-          <input className="field-shell min-h-11 w-full min-w-0 px-3 text-base" type="number" min="1" inputMode="numeric" value={quantityText} onChange={(event) => setQuantityText(event.target.value)} onBlur={() => setQuantityText(String(quantity))} />
-        </label>
+        <div className="grid min-w-0 gap-1.5 text-sm">
+          <span aria-hidden="true">{t("Количество", "Quantity", "Quantità")}</span>
+          <QuantityStepper value={quantity} onChange={setQuantity} locale={locale} label={t("Количество", "Quantity", "Quantità")} />
+        </div>
       </div>
       <button ref={buyRef} className="button-primary mt-5 w-full" onClick={buy}>{buyLabel}</button>
 
