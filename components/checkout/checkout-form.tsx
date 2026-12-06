@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { UseFormRegisterReturn, useForm, useWatch } from "react-hook-form";
@@ -13,6 +14,7 @@ import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
+import { saveLastRequest } from "@/lib/checkout/last-request";
 
 type CheckoutInput = z.input<typeof checkoutSchema>;
 type CheckoutOutput = z.output<typeof checkoutSchema>;
@@ -47,11 +49,8 @@ export function CheckoutForm(props: { locale: Locale; leadTimes: Record<string, 
 function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; leadTimes: Record<string, number>; titles: Record<string, string> }) {
   const tCheckout = useTranslations("checkout");
   const items = useCart((state) => state.items);
-  const clearCart = useCart((state) => state.clearCart);
+  const router = useRouter();
   const { subtotal } = useCartTotals();
-  const [sentUrl, setSentUrl] = useState<string | null>(null);
-  const [sentText, setSentText] = useState("");
-  const [copied, setCopied] = useState(false);
   const [manualErrors, setManualErrors] = useState<Partial<Record<keyof CheckoutInput, string>>>({});
   const { register, getValues, control } = useForm<CheckoutInput, unknown, CheckoutOutput>({
     defaultValues: {
@@ -144,10 +143,11 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
     setManualErrors({});
     const message = buildMessage(parsed.data);
     const url = whatsappUrl(message);
-    // The bag stays filled: if WhatsApp does not open or the message is not sent, nothing is lost.
-    setSentText(message);
-    setSentUrl(url);
-    window.location.assign(url);
+    // WhatsApp opens in a new tab (or the app) and this tab moves on to the thank-you page, which
+    // shows what was sent, offers WhatsApp again and empties the bag with an Undo.
+    saveLastRequest({ message, url, items, sentAt: Date.now() });
+    window.open(url, "_blank", "noopener,noreferrer");
+    router.push(`/${locale}/order-success`);
   }
 
   const copy = {
@@ -199,17 +199,6 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
       "Confermiamo il prezzo finale con la consegna dopo aver verificato la disponibilità dei fiori."
     ),
     send: pick(locale, "Отправить заявку в WhatsApp", "Send request on WhatsApp", "Invia la richiesta su WhatsApp"),
-    sentTitle: pick(locale, "Мы открыли WhatsApp с вашей заявкой", "We opened WhatsApp with your request", "Abbiamo aperto WhatsApp con la tua richiesta"),
-    sentBody: pick(
-      locale,
-      "Нажмите «Отправить» в WhatsApp. Если он не открылся, откройте его снова или скопируйте текст и пришлите нам любым удобным способом.",
-      "Press Send in WhatsApp. If it did not open, open it again or copy the text and send it to us any way you like.",
-      "Premi Invia su WhatsApp. Se non si è aperto, aprilo di nuovo oppure copia il testo e invialo come preferisci."
-    ),
-    reopen: pick(locale, "Открыть WhatsApp снова", "Open WhatsApp again", "Apri di nuovo WhatsApp"),
-    copy: pick(locale, "Скопировать текст", "Copy the text", "Copia il testo"),
-    copied: pick(locale, "Скопировано", "Copied", "Copiato"),
-    clear: pick(locale, "Я отправил(а) заявку — очистить корзину", "I've sent it — empty the bag", "L'ho inviata — svuota il carrello"),
     fix: pick(locale, "Заполните отмеченные поля выше.", "Please complete the highlighted fields above.", "Completa i campi evidenziati qui sopra.")
   };
   const field = "w-full field-shell px-3 py-3 text-base md:text-sm";
@@ -323,28 +312,6 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
         <button className="button-primary mt-6 w-full">{copy.send}</button>
         {Object.keys(manualErrors).length > 0 ? (
           <p role="alert" className="mt-4 text-sm text-red-700">{copy.fix}</p>
-        ) : null}
-        {sentUrl ? (
-          <div role="status" className="mt-6 grid gap-3 border-t border-[var(--border)] pt-5 text-sm">
-            <p className="font-medium">{copy.sentTitle}</p>
-            <p className="leading-6 text-graphite">{copy.sentBody}</p>
-            <a href={sentUrl} className="button-secondary w-full">{copy.reopen}</a>
-            <button
-              type="button"
-              className="button-secondary w-full"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(sentText);
-                  setCopied(true);
-                } catch {
-                  setCopied(false);
-                }
-              }}
-            >
-              {copied ? copy.copied : copy.copy}
-            </button>
-            <button type="button" className="min-h-11 text-xs uppercase tracking-[0.08em] underline-offset-2 hover:underline" onClick={clearCart}>{copy.clear}</button>
-          </div>
         ) : null}
       </aside>
     </form>

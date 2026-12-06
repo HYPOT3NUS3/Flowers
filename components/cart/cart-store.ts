@@ -26,6 +26,8 @@ type CartState = {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  /** Puts back a bag that was just emptied (the Undo on the thank-you page). */
+  restoreItems: (items: CartItem[]) => void;
   openDrawer: () => void;
   closeDrawer: () => void;
 };
@@ -59,6 +61,7 @@ export const useCart = create<CartState>()(
           items: state.items.map((item) => (item.id === id ? { ...item, quantity: clampQuantity(quantity) } : item))
         })),
       clearCart: () => set({ items: [] }),
+      restoreItems: (items) => set({ items: items.map((item) => ({ ...item, quantity: clampQuantity(item.quantity) })) }),
       openDrawer: () => set({ drawerOpen: true }),
       closeDrawer: () => set({ drawerOpen: false })
     }),
