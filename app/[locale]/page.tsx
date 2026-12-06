@@ -57,7 +57,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
             alt={text(photos.hero.alt, locale)}
             fill
             priority
-            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw"
+            sizes="(max-width: 767px) 67vw, (max-width: 1023px) 80vw, 53vw"
             className="object-cover"
             style={{ objectPosition: photos.hero.focus.hero }}
           />
