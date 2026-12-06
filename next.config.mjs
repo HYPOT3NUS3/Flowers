@@ -17,6 +17,10 @@ const securityHeaders = [
 const nextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  // /workshops was a copy of /events: send visitors and search engines there for good.
+  async redirects() {
+    return [{ source: "/:locale(ru|en|it)/workshops", destination: "/:locale/events", statusCode: 301 }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

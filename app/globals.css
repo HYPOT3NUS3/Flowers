@@ -558,7 +558,7 @@ svg {
 .whatsapp-float {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
-  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)));
   z-index: 45;
   display: inline-flex;
   min-height: 54px;
@@ -570,7 +570,24 @@ svg {
   background: var(--porcelain);
   color: var(--toile-deep);
   box-shadow: 0 4px 14px rgb(var(--ink-rgb) / 0.1);
-  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, opacity 180ms ease, visibility 0s;
+}
+
+/* Steps aside on phones (first screen, typing, near the footer): see floating-whatsapp.tsx. */
+.whatsapp-float[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.75rem);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float,
+  .whatsapp-float[data-hidden="true"],
+  .product-buy-bar {
+    transition: none;
+  }
 }
 
 .whatsapp-float:hover {
@@ -1061,25 +1078,6 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 /* Phone order bar: slides up once the hero is gone; sits left of the WhatsApp button. */
-.mobile-order-bar {
-  position: fixed;
-  left: max(1rem, env(safe-area-inset-left));
-  right: calc(max(1rem, env(safe-area-inset-right)) + 44px + 0.75rem);
-  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
-  z-index: 44;
-  transform: translateY(calc(100% + 1.5rem));
-  transition: transform 320ms var(--ease-out);
-}
-
-.mobile-order-bar[data-visible="true"] {
-  transform: translateY(0);
-}
-
-.mobile-order-bar .button-primary {
-  min-height: 44px;
-  box-shadow: 0 10px 24px -8px rgb(var(--ink-rgb) / 0.35);
-}
-
 /* ---------- Shop + product ---------- */
 
 .product-card-name {
@@ -1102,6 +1100,14 @@ input[type="search"]::-webkit-search-decoration {
 
 .chip-row::-webkit-scrollbar {
   display: none;
+}
+
+/* More chips off to the right: the row fades out at its right edge as a hint to swipe. */
+@media (max-width: 767px) {
+  .chip-row[data-more="true"] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent);
+  }
 }
 
 @media (min-width: 768px) {
@@ -1181,7 +1187,7 @@ input[type="search"]::-webkit-search-decoration {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));
   right: calc(max(1rem, env(safe-area-inset-right)) + 44px + 0.75rem);
-  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--cookie-offset, 0px));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)));
   z-index: 44;
   display: flex;
   align-items: center;
@@ -1236,7 +1242,8 @@ input[type="search"]::-webkit-search-decoration {
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(to bottom, rgb(172 180 202 / 0.94) 0%, rgb(172 180 202 / 0.62) 26%, rgb(172 180 202 / 0) 46%),
+      /* Strong down to just past the subtitle (about 36% of the hero), so it never reads over the stone column. */
+      linear-gradient(to bottom, rgb(172 180 202 / 0.94) 0%, rgb(172 180 202 / 0.86) 36%, rgb(172 180 202 / 0) 56%),
       linear-gradient(to top, rgb(var(--scrim-rgb) / 0.42) 0%, rgb(var(--scrim-rgb) / 0) 26%);
   }
 
@@ -1316,11 +1323,6 @@ html.drawer-open {
   overflow: hidden;
 }
 
-/* The cookie bar must never cover the cart's checkout button. */
-html.drawer-open .cookie-bar {
-  display: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .cart-panel {
     animation: cart-in 420ms var(--ease-drawer);
@@ -1351,4 +1353,14 @@ html.drawer-open .cookie-bar {
   font-style: italic;
   line-height: 1;
   color: var(--toile);
+}
+
+/* iPhone Safari zooms the page into any form field whose text is under 16px.
+   Keep every field at 16px or more on phones, whatever utility class it carries. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
 }

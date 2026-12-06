@@ -2,19 +2,30 @@ import Link from "next/link";
 import Image from "next/image";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import { homeCopy } from "@/content/site";
+import { aboutContent } from "@/content/about";
 import { photos } from "@/content/photos";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
+// The florist at work: the home page already uses the studio portrait, so About shows a different photo.
+const aboutPhoto = photos.services["events-workshops"];
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  return pageMetadata(locale, "about", "/about", { image: photos.studio.src });
+  return pageMetadata(locale, "about", "/about", { image: aboutPhoto.src });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
+  const about = aboutContent;
+  const story = about.story.map((paragraph) => text(paragraph, locale)).filter(Boolean);
+  const studio = text(about.studio, locale);
+  const location = text(about.location, locale);
+  const floristRole = text(about.floristRole, locale);
+  const facts = about.facts.map((fact) => ({ value: fact.value, label: text(fact.label, locale) })).filter((fact) => fact.value && fact.label);
+  const hasStory = Boolean(about.floristName || story.length || studio || facts.length);
 
   return (
     <>
@@ -35,16 +46,52 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </div>
           </div>
           <div data-enter className="photo-frame relative order-first aspect-[4/5] overflow-hidden rounded-[0.6rem] md:order-none">
-            <Image src={photos.studio.src} alt={text(photos.studio.alt, locale)} fill priority sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" style={{ objectPosition: photos.studio.focus.band }} />
+            <Image src={aboutPhoto.src} alt={text(aboutPhoto.alt, locale)} fill priority sizes="(max-width: 767px) 100vw, 56vw" className="object-cover" style={{ objectPosition: aboutPhoto.focus.tile }} />
           </div>
         </div>
       </section>
+
+      {/* The florist, the studio and a few real numbers, from content/about.ts. Hidden until filled in. */}
+      {hasStory ? (
+        <section className="border-t border-[var(--border)]">
+          <div className="container-shell section-pad grid gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
+            <div>
+              <p className="label text-toile">{t("Флорист", "The florist", "La fiorista")}</p>
+              {about.floristName ? <h2 data-reveal="lines" className="section-title mt-4">{about.floristName}</h2> : null}
+              {floristRole ? <p className="mt-3 text-graphite">{floristRole}</p> : null}
+              {location ? <p className="mt-6 text-sm uppercase tracking-[0.1em] text-toile">{location}</p> : null}
+            </div>
+            <div className="grid gap-5 text-lg leading-8 text-graphite">
+              {story.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {studio ? (
+                <div className="border-t border-[var(--border)] pt-6">
+                  <h3 className="text-sm font-medium uppercase tracking-[0.12em] text-toile">{t("Студия", "The studio", "Lo studio")}</h3>
+                  <p className="mt-2">{studio}</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+          {facts.length ? (
+            <div className="container-shell pb-14 md:pb-20">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[var(--border)] pt-8 md:grid-cols-4">
+                {facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt className="sr-only">{fact.label}</dt>
+                    <dd className="font-serif text-4xl tabular-nums text-ink md:text-5xl">{fact.value}</dd>
+                    <dd className="mt-2 text-sm text-graphite">{fact.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="border-t border-[var(--border)] bg-porcelain">
         <div className="container-shell section-pad">
           <h2 data-reveal="lines" className="section-title max-w-[18ch]">{t("Что мы делаем", "What we do", "Cosa facciamo")}</h2>
           <div className="mt-8 md:mt-12">
-            <ServiceTiles locale={locale} />
+            <ServiceTiles locale={locale} heroPhoto={aboutPhoto.src} />
           </div>
         </div>
       </section>

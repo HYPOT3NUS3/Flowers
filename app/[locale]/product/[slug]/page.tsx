@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/shop/product-card";
-import { ProductImage } from "@/components/ui/product-image";
+import { ProductGallery } from "@/components/product/product-gallery";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { getProduct, products } from "@/content/products/products";
 import { Locale } from "@/lib/localization/config";
 import { text } from "@/lib/localization/strings";
 import { buildMetadata, siteUrl } from "@/lib/seo/page-metadata";
+import { productMetaDescription } from "@/lib/seo/product-description";
 
 export function generateStaticParams() {
   return products.flatMap((product) => [
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     locale,
     path: `/product/${product.slug}`,
     title: text(product.seoTitle, locale),
-    description: text(product.seoDescription, locale),
+    description: productMetaDescription(product, locale),
     image: product.images[0]
   });
 }
@@ -55,13 +56,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <section className="pb-6 md:mx-auto md:grid md:w-[min(1480px,calc(100%-clamp(2rem,5vw,5rem)))] md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start md:gap-14 md:py-12 lg:gap-20">
-        <div className="grid gap-4 md:sticky md:top-28">
-          {product.images.map((image, index) => (
-            <div key={image} data-enter className="photo-frame relative aspect-[4/5] max-h-[78svh] w-full overflow-hidden bg-powder md:max-h-[calc(100svh-9rem)] md:rounded-[0.6rem]">
-              <ProductImage src={image} alt={title} loading={index === 0 ? "eager" : "lazy"} sizes="(max-width: 767px) 100vw, 56vw" className="block h-full w-full object-cover" />
-            </div>
-          ))}
-        </div>
+        <ProductGallery images={product.images} title={title} locale={locale} />
         <PurchasePanel product={product} locale={locale} />
       </section>
       <section className="border-t border-[var(--border)] bg-porcelain">

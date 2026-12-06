@@ -17,7 +17,7 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
   const pick = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const copy = {
     label: pick("Календарь", "Schedule", "Calendario"),
-    title: pick("Мероприятия и воркшопы", "Events and workshops", "Eventi e workshop"),
+    title: pick("Мероприятия и мастер-классы", "Events and workshops", "Eventi e workshop"),
     archive: pick("Как это было", "Past events", "Eventi passati"),
     emptyTitle: pick("Сейчас открытых дат нет", "No open dates right now", "Al momento non ci sono date aperte"),
     emptyText: pick(

@@ -52,8 +52,8 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         : locale === "it"
           ? "Scrivici su WhatsApp, Instagram o via email: ti aiutiamo con ordini, consegne e allestimenti floreali."
           : "Message us on WhatsApp, Instagram or email for orders, delivery questions and floral projects.",
-    whatsapp: locale === "ru" ? "WhatsApp" : locale === "it" ? "WhatsApp" : "WhatsApp",
-    phone: locale === "ru" ? "Телефон" : locale === "it" ? "Telefono" : "Phone",
+    phoneAndWhatsapp: locale === "ru" ? "Телефон и WhatsApp" : locale === "it" ? "Telefono e WhatsApp" : "Phone and WhatsApp",
+    call: locale === "ru" ? "Позвонить" : locale === "it" ? "Chiama" : "Call",
     email: locale === "ru" ? "Email" : locale === "it" ? "Email" : "Email",
     address: locale === "ru" ? "Адрес" : locale === "it" ? "Indirizzo" : "Address"
   };
@@ -65,24 +65,12 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
       icon: <InstagramIcon size={19} />
     },
     {
-      href: siteSettings.whatsapp,
-      label: copy.whatsapp,
-      value: siteSettings.telephone,
-      icon: <MessageCircle size={19} aria-hidden="true" />
-    },
-    {
-      href: `tel:${siteSettings.telephone.replace(/\s/g, "")}`,
-      label: copy.phone,
-      value: siteSettings.telephone,
-      icon: <Phone size={19} aria-hidden="true" />
-    },
-    {
       href: `mailto:${siteSettings.email}`,
       label: copy.email,
       value: siteSettings.email,
       icon: <Mail size={19} aria-hidden="true" />
     }
-  ];
+  ].filter((item) => item.value);
 
   return (
     <section className="container-shell grid items-start gap-7 py-9 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10 md:py-14">
@@ -91,6 +79,26 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         <h1 className="page-title mt-4">{copy.title}</h1>
         <p className="mt-4 max-w-xl leading-7 text-graphite">{copy.intro}</p>
         <div className="mt-5 grid gap-2.5">
+          {/* One number, two ways to use it: call or WhatsApp. */}
+          {siteSettings.telephone ? (
+            <div className="surface-panel grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl p-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint text-on-tint"><Phone size={19} aria-hidden="true" /></span>
+              <span className="min-w-0">
+                <span className="label block text-toile">{copy.phoneAndWhatsapp}</span>
+                <span className="mt-1 block text-sm text-graphite">{siteSettings.telephone}</span>
+              </span>
+              <div className="col-span-2 grid grid-cols-2 gap-2">
+                <a href={siteSettings.telephoneHref} className="button-secondary !min-h-11 gap-2 !px-3">
+                  <Phone size={16} aria-hidden="true" />
+                  {copy.call}
+                </a>
+                <a href={siteSettings.whatsapp} target="_blank" rel="noreferrer" className="button-primary !min-h-11 gap-2 !px-3">
+                  <MessageCircle size={16} aria-hidden="true" />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          ) : null}
           {contactLinks.map((item) => (
             <a key={item.href} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noreferrer" : undefined} className="surface-panel grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl p-3 transition-colors hover:border-ink/40">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint text-on-tint">{item.icon}</span>

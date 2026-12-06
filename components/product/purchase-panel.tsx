@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { MessageCircle, Ruler, Truck } from "lucide-react";
+import { Flower2, MessageCircle, Ruler, Truck } from "lucide-react";
 import { isBespokeProduct, Product } from "@/content/products/types";
 import { siteSettings } from "@/content/site";
 import { Locale } from "@/lib/localization/config";
@@ -12,31 +12,46 @@ import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { useCart } from "@/components/cart/cart-store";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
+import { orderLeadHours } from "@/lib/delivery/lead-time";
+import { QuantityStepper } from "@/components/cart/quantity-stepper";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
   const addItem = useCart((state) => state.addItem);
-  const [quantityText, setQuantityText] = useState("1");
-  const quantity = Math.max(1, Math.floor(Number(quantityText)) || 1);
+  const [quantity, setQuantity] = useState(1);
   const [deliveryDate, setDeliveryDate] = useState("");
-  const minDate = useEarliestDeliveryDate(product.minimumLeadTimeHours);
+  const minDate = useEarliestDeliveryDate(orderLeadHours([product.minimumLeadTimeHours]));
   const [dateError, setDateError] = useState(false);
   const tProduct = useTranslations("product");
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("10:00-12:00");
-  const [buyVisible, setBuyVisible] = useState(true);
+  const [pastBuy, setPastBuy] = useState(false);
+  const [footerNear, setFooterNear] = useState(false);
   const buyRef = useRef<HTMLButtonElement>(null);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
 
-  // Phones: when the main button is off screen, a buy bar with the price stays at the bottom.
+  // Phones: a buy bar with the price appears only once the main button has been scrolled
+  // past (above the screen), and steps aside again when the footer comes near, so it never
+  // covers the description on first load or the last lines of the page.
   useEffect(() => {
     const node = buyRef.current;
     if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setBuyVisible(entry.isIntersecting));
-    observer.observe(node);
-    return () => observer.disconnect();
+    const buyObserver = new IntersectionObserver(([entry]) =>
+      setPastBuy(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    buyObserver.observe(node);
+    const footer = document.querySelector(".site-footer");
+    const footerObserver = new IntersectionObserver(([entry]) => setFooterNear(entry.isIntersecting), {
+      rootMargin: "0px 0px 96px 0px"
+    });
+    if (footer) footerObserver.observe(footer);
+    return () => {
+      buyObserver.disconnect();
+      footerObserver.disconnect();
+    };
   }, []);
+  const barVisible = pastBuy && !footerNear;
 
   function buy() {
     if (isBespoke) {
@@ -64,6 +79,18 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
     });
   }
 
+  // How much notice this arrangement needs, said plainly next to "Ready / Made to order".
+  const leadHours = product.minimumLeadTimeHours;
+  const leadDays = Math.ceil(leadHours / 24);
+  const leadNotice =
+    leadHours <= 24
+      ? t("заказ за 24 часа", "order 24 hours ahead", "ordina con 24 ore di anticipo")
+      : leadHours < 48
+        ? t(`заказ за ${leadHours} часов`, `order ${leadHours} hours ahead`, `ordina con ${leadHours} ore di anticipo`)
+        : t(`заказ за ${leadDays} ${leadDays >= 5 ? "дней" : "дня"}`, `order ${leadDays} days ahead`, `ordina con ${leadDays} giorni di anticipo`);
+  const size = text(product.sizeDescription, locale);
+  const composition = text(product.flowerComposition, locale);
+
   const details: [string, string][] = [
     [
       t("Как проходит заказ", "How ordering works", "Come funziona l'ordine"),
@@ -73,7 +100,6 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         "Aggiungi la composizione al carrello e invia la richiesta. Ti rispondiamo su WhatsApp per confermare i fiori disponibili, la dimensione, la data e il costo della consegna. Dopo la conferma prepariamo e consegniamo."
       )
     ],
-    [t("Состав", "Composition", "Composizione"), text(product.flowerComposition, locale)],
     [t("Уход", "Care", "Cura"), text(product.careInstructions, locale)],
     [t("Сезонность", "Seasonal note", "Stagionalità"), text(product.seasonalDisclaimer, locale)]
   ];
@@ -90,11 +116,13 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         <span className="text-2xl tabular-nums">{formatCurrency(product.exactPrice, locale)}</span>
         <span className="text-sm text-graphite">
           {product.madeToOrder ? t("Под заказ", "Made to order", "Su ordinazione") : t("Готово к заказу", "Ready to order", "Pronto da ordinare")}
+          {" · "}
+          {leadNotice}
         </span>
       </p>
       <p className="mt-5 max-w-[52ch] text-lg leading-8 text-graphite">{text(product.shortDescription, locale)}</p>
 
-      <div className="mt-8 grid grid-cols-2 gap-3">
+      <div className="mt-8 grid grid-cols-2 items-start gap-3">
         <label className="col-span-2 grid gap-1.5 text-sm">
           {t("Дата доставки", "Delivery date", "Data di consegna")}
           <input
@@ -125,18 +153,29 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
             <option>{t("По договоренности", "By appointment", "Su appuntamento")}</option>
           </select>
         </label>
-        <label className="grid min-w-0 gap-1.5 text-sm">
-          {t("Количество", "Quantity", "Quantità")}
-          <input className="field-shell min-h-11 w-full min-w-0 px-3 text-base" type="number" min="1" inputMode="numeric" value={quantityText} onChange={(event) => setQuantityText(event.target.value)} onBlur={() => setQuantityText(String(quantity))} />
-        </label>
+        <div className="grid min-w-0 gap-1.5 text-sm">
+          <span aria-hidden="true">{t("Количество", "Quantity", "Quantità")}</span>
+          <QuantityStepper value={quantity} onChange={setQuantity} locale={locale} label={t("Количество", "Quantity", "Quantità")} />
+        </div>
       </div>
       <button ref={buyRef} className="button-primary mt-5 w-full" onClick={buy}>{buyLabel}</button>
 
       <ul className="mt-6 grid gap-3 border-y border-[var(--border)] py-5 text-sm text-graphite">
         <li className="flex items-center gap-3"><Truck size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />{text(siteSettings.announcement, locale)}</li>
-        <li className="flex items-center gap-3">
-          <Ruler size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />
-          {t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")}
+        {composition ? (
+          <li className="flex items-start gap-3">
+            <Flower2 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-toile" aria-hidden="true" />
+            <span><span className="text-ink">{t("Состав", "Composition", "Composizione")}:</span> {composition}</span>
+          </li>
+        ) : null}
+        <li className="flex items-start gap-3">
+          <Ruler size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-toile" aria-hidden="true" />
+          {/* The size comes from the product data; without one, it is agreed on WhatsApp. */}
+          {size ? (
+            <span><span className="text-ink">{t("Размер", "Size", "Dimensioni")}:</span> {size}</span>
+          ) : (
+            t("Размер композиции согласуем индивидуально в WhatsApp.", "The size is agreed individually on WhatsApp.", "La dimensione della composizione si concorda su WhatsApp.")
+          )}
         </li>
         <li>
           <a href={whatsappUrl(t(`Здравствуйте! У меня вопрос о композиции «${title}».`, `Hello! I have a question about “${title}”.`, `Buongiorno! Ho una domanda sulla composizione «${title}».`))} className="flex min-h-11 items-center gap-3 text-ink underline-offset-4 hover:underline">
@@ -158,9 +197,9 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         ))}
       </div>
 
-      <div className="product-buy-bar md:hidden" data-visible={!buyVisible} aria-hidden={buyVisible}>
+      <div className="product-buy-bar md:hidden" data-visible={barVisible} aria-hidden={!barVisible}>
         <span className="text-base font-medium tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</span>
-        <button className="button-primary flex-1 !min-h-11" tabIndex={buyVisible ? -1 : 0} onClick={buy}>{buyLabel}</button>
+        <button className="button-primary flex-1 !min-h-11" tabIndex={barVisible ? 0 : -1} onClick={buy}>{buyLabel}</button>
       </div>
     </div>
   );

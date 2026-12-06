@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { Reviews } from "@/components/trust/reviews";
+import { InstagramBand } from "@/components/trust/instagram-band";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -7,7 +9,6 @@ import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { EventCard } from "@/components/events/event-card";
 import { ParallaxPhoto } from "@/components/motion/parallax-photo";
 import { HeroTitle } from "@/components/motion/hero-title";
-import { MobileOrderBar } from "@/components/home/mobile-order-bar";
 import { ServiceTiles } from "@/components/services/service-tiles";
 import { products } from "@/content/products/products";
 import { archivedEvents, upcomingEvents } from "@/content/events/events";
@@ -30,7 +31,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const pick = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   const shopLabel = pick("Смотреть коллекции", "View collections", "Scopri le collezioni");
 
-  // Who the studio is, for search engines. Opening hours are left out until the owner confirms them.
+  // Who the studio is, for search engines, with the opening hours shown in the footer.
   const florist = {
     "@context": "https://schema.org",
     "@type": "Florist",
@@ -41,7 +42,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
     telephone: siteSettings.telephone,
     areaServed: ["Como", "Lake Como"],
     address: { "@type": "PostalAddress", addressRegion: "Lombardia", addressCountry: "IT" },
-    sameAs: [siteSettings.instagramUrl.split("?")[0]]
+    ...(siteSettings.openingHoursSchema ? { openingHours: siteSettings.openingHoursSchema } : {}),
+    sameAs: [siteSettings.instagramUrl]
   };
 
   return (
@@ -56,7 +58,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
             alt={text(photos.hero.alt, locale)}
             fill
             priority
-            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 53vw"
+            sizes="(max-width: 767px) 67vw, (max-width: 1023px) 80vw, 53vw"
             className="object-cover"
             style={{ objectPosition: photos.hero.focus.hero }}
           />
@@ -136,6 +138,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
+      {/* Client reviews (hidden until there are some). */}
+      <Reviews locale={locale} page="home" />
+
       {/* 6. Bespoke enquiry. */}
       <section className="bespoke-band section-pad">
         <div className="container-shell grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16 md:items-start">
@@ -160,6 +165,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </section>
       )}
 
+      <InstagramBand locale={locale} />
+
       <section className="border-t border-[var(--border)] bg-porcelain py-14 md:py-20">
         <div className="container-shell grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16">
           <h2 data-reveal="lines" className="section-title">{t("deliveryTitle")}</h2>
@@ -172,7 +179,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       </section>
 
-      <MobileOrderBar href={`/${locale}/shop`} label={shopLabel} />
     </>
   );
 }

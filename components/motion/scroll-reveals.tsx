@@ -66,7 +66,17 @@ export function ScrollReveals() {
         const copy = hero.querySelector(".hero-copy");
         const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
         if (photo) tl.to(photo, { yPercent: 8, scale: 1.06, ease: "none" }, 0);
-        if (copy) tl.to(copy, { yPercent: -10, autoAlpha: 0.2, ease: "none" }, 0);
+        // The copy (and its buttons) only fades while it is actually leaving the top of the screen,
+        // never while it is still readable: a half-faded button looks disabled.
+        // Each child fades on its own: on phones the home copy box is display: contents (no box to measure).
+        Array.from(copy?.children ?? []).forEach((part) =>
+          // fromTo: an explicit start, so a still-running entrance animation is never captured as the start value.
+          gsap.fromTo(part, { autoAlpha: 1 }, {
+            autoAlpha: 0.2,
+            ease: "none",
+            scrollTrigger: { trigger: part, start: "bottom 12%", end: "bottom top", scrub: true }
+          })
+        );
       }
 
       // Photos and fonts change layout after load; recompute trigger positions once they settle.

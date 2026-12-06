@@ -5,7 +5,13 @@ import { FooterLanguages } from "@/components/layout/footer-languages";
 import { text } from "@/lib/localization/strings";
 import { BrandLogo } from "@/components/layout/brand-logo";
 
+const nonBreaking = (value: string) => value.replace(/ /g, "\u00a0");
+
 export function Footer({ locale }: { locale: Locale }) {
+  const { companyName, vatNumber } = siteSettings.legal;
+  // Shown only once the owner has filled in the details in content/site.ts.
+  const legalLine = [companyName, vatNumber && `P.IVA ${vatNumber}`].filter(Boolean).join(" · ");
+  const phoneLabel = locale === "ru" ? "Тел." : locale === "it" ? "Tel." : "Tel.";
   return (
     <footer className="site-footer">
       <div className="container-shell grid grid-cols-2 gap-x-4 gap-y-6 pb-28 pt-14 sm:gap-x-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:pb-16 lg:pt-20">
@@ -20,9 +26,7 @@ export function Footer({ locale }: { locale: Locale }) {
                 ? "Flowers Boutique. Floristica d'autore, consegne, matrimoni, proposte e workshop sul Lago di Como."
                 : "Flowers Boutique. Artful floristry, delivery, weddings, proposals and workshops on Lake Como."}
           </p>
-          <p className="mt-3 text-xs leading-5 text-graphite">
-            {siteSettings.legal.companyName} · P.IVA {siteSettings.legal.vatNumber}
-          </p>
+          {legalLine ? <p className="mt-3 text-xs leading-5 text-graphite">{legalLine}</p> : null}
         </div>
         <div>
           <p className="label">{locale === "ru" ? "Навигация" : locale === "it" ? "Navigazione" : "Navigation"}</p>
@@ -35,8 +39,9 @@ export function Footer({ locale }: { locale: Locale }) {
         <div>
           <p className="label">{locale === "ru" ? "Контакты" : locale === "it" ? "Contatti" : "Contact"}</p>
           <div className="mt-3 grid gap-2 text-sm text-graphite [&_a]:flex [&_a]:items-center [&_a]:min-h-10 [&_a]:[overflow-wrap:anywhere] [&_a:hover]:underline">
-            <a href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a>
-            <a href={siteSettings.whatsapp}>WhatsApp {siteSettings.telephone}</a>
+            {siteSettings.email ? <a href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a> : null}
+            <a href={siteSettings.telephoneHref} className="whitespace-nowrap">{phoneLabel}{"\u00a0"}{nonBreaking(siteSettings.telephone)}</a>
+            <a href={siteSettings.whatsapp}>WhatsApp</a>
             <span>{text(siteSettings.address, locale)}</span>
             <span>{text(siteSettings.openingHours, locale)}</span>
           </div>

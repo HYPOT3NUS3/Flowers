@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe/server";
 import { checkoutRequestSchema, PricingFailure, priceOrder } from "@/lib/checkout/price-order";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { defaultLocale, isLocale, Locale } from "@/lib/localization/config";
+import { siteUrl } from "@/lib/seo/page-metadata";
 
 type CheckoutApiTranslator = Awaited<ReturnType<typeof getTranslations<"checkoutApi">>>;
 
@@ -68,7 +69,8 @@ export async function POST(request: Request) {
     });
   }
 
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  // The one site address setting (NEXT_PUBLIC_SITE_URL, else Netlify URL) used by every link.
+  const base = siteUrl;
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     currency: "eur",

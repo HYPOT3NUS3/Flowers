@@ -11,7 +11,7 @@ export function EventCard({ event, locale }: { event: StudioEvent; locale: Local
     type: locale === "ru" ? "Формат" : locale === "it" ? "Formato" : "Type"
   };
   const eventTypes = {
-    workshop: locale === "ru" ? "Воркшоп" : locale === "it" ? "Workshop" : "Workshop",
+    workshop: locale === "ru" ? "Мастер-класс" : locale === "it" ? "Workshop" : "Workshop",
     gathering: locale === "ru" ? "Встреча" : locale === "it" ? "Incontro" : "Gathering",
     private: locale === "ru" ? "Частный формат" : locale === "it" ? "Formato privato" : "Private"
   };

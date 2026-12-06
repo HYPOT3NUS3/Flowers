@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-placeholders.mjs && next build",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
