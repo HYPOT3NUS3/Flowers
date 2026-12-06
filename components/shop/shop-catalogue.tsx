@@ -56,12 +56,31 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
   }, [category, locale, query, sort]);
 
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
+  const chipRow = useRef<HTMLDivElement>(null);
+  const [chipsMore, setChipsMore] = useState(true);
+  const updateChipsMore = (row: HTMLElement) => setChipsMore(row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+  useEffect(() => {
+    const row = chipRow.current;
+    if (!row) return;
+    const check = () => updateChipsMore(row);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   return (
     <div className="pb-16 md:pb-24">
       <div className="container-shell">
         <div className="border-y border-[var(--border)] py-4">
-          <div className="chip-row" role="group" aria-label={t("Категория", "Category", "Categoria")}>
+          {/* Phones: the row scrolls sideways; a fade on the right edge shows there is more, until the end is reached. */}
+          <div
+            className="chip-row"
+            role="group"
+            aria-label={t("Категория", "Category", "Categoria")}
+            data-more={chipsMore}
+            ref={chipRow}
+            onScroll={(event) => updateChipsMore(event.currentTarget)}
+          >
             {categories.map((item) => (
               <button key={item.id} className="chip" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>
                 {text(item.label, locale)}

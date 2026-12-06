@@ -1102,6 +1102,14 @@ input[type="search"]::-webkit-search-decoration {
   display: none;
 }
 
+/* More chips off to the right: the row fades out at its right edge as a hint to swipe. */
+@media (max-width: 767px) {
+  .chip-row[data-more="true"] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent);
+  }
+}
+
 @media (min-width: 768px) {
   .chip-row {
     flex-wrap: wrap;

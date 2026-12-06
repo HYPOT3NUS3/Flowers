@@ -14,7 +14,9 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const addLabel = locale === "ru" ? "В корзину" : locale === "it" ? "Aggiungi al carrello" : "Add to cart";
-  const bespokeLabel = locale === "ru" ? "Запросить" : locale === "it" ? "Richiedi" : "Request";
+  // Made-to-order pieces are not added to the bag: the outlined button asks for a quote instead.
+  const bespokeLabel = locale === "ru" ? "Запросить расчёт" : locale === "it" ? "Richiedi preventivo" : "Request a quote";
+  const bespokeNote = locale === "ru" ? "Под заказ · цену подтверждаем" : locale === "it" ? "Su ordinazione · prezzo da confermare" : "Made to order · price confirmed by us";
 
   return (
     <article className="group flex h-full min-w-0 flex-col">
@@ -29,6 +31,7 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
             <p className="shrink-0 text-sm tabular-nums text-ink">{formatCurrency(product.exactPrice, locale)}</p>
           </div>
           <p className="mt-1 line-clamp-2 text-[0.82rem] leading-5 text-graphite [text-wrap:pretty] md:text-sm">{text(product.shortDescription, locale)}</p>
+          {isBespoke ? <p className="mt-auto pt-2 text-[0.72rem] uppercase leading-4 tracking-[0.08em] text-toile">{bespokeNote}</p> : null}
         </div>
       </Link>
       {isBespoke ? (
