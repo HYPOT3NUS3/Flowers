@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Locale } from "@/lib/localization/config";
 import { formatCurrency } from "@/lib/localization/strings";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
+import { timeSlotLabel } from "@/lib/delivery/time-slots";
 import { ProductImage } from "@/components/ui/product-image";
 import { useCart, useCartTotals } from "./cart-store";
 import { QuantityStepper } from "./quantity-stepper";
@@ -12,14 +13,14 @@ export function CartPageClient({ locale }: { locale: Locale }) {
   const { items, removeItem, updateQuantity } = useCart();
   const { subtotal } = useCartTotals();
   const copy = {
-    empty: locale === "ru" ? "Корзина пуста." : locale === "it" ? "Il carrello è vuoto." : "Your cart is empty.",
+    empty: locale === "ru" ? "Корзина пуста." : locale === "it" ? "Il carrello è vuoto." : "Your bag is empty.",
     collections: locale === "ru" ? "Смотреть коллекции" : locale === "it" ? "Scopri le collezioni" : "View collections",
-    bag: locale === "ru" ? "Корзина" : locale === "it" ? "Carrello" : "Cart",
+    bag: locale === "ru" ? "Корзина" : locale === "it" ? "Carrello" : "Bag",
     remove: locale === "ru" ? "Удалить" : locale === "it" ? "Rimuovi" : "Remove",
-    dateLater: locale === "ru" ? "Дата: выбирается при оформлении" : locale === "it" ? "Data: da scegliere al checkout" : "Date: choose at checkout",
+    dateLater: locale === "ru" ? "Дата: выберете на следующем шаге" : locale === "it" ? "Data: da scegliere nel prossimo passaggio" : "Date: choose in the next step",
     qty: locale === "ru" ? "Количество" : locale === "it" ? "Quantità" : "Quantity",
     subtotal: locale === "ru" ? "Итого" : locale === "it" ? "Subtotale" : "Subtotal",
-    checkout: locale === "ru" ? "Оформить заказ" : locale === "it" ? "Conferma ordine" : "Proceed to checkout",
+    checkout: locale === "ru" ? "Оформить заявку" : locale === "it" ? "Continua con la richiesta" : "Continue to request",
     continue: locale === "ru" ? "Продолжить покупки" : locale === "it" ? "Continua lo shopping" : "Continue shopping",
     note:
       locale === "ru"
@@ -54,7 +55,7 @@ export function CartPageClient({ locale }: { locale: Locale }) {
                 {/* Added from the shop grid there is no date yet: say where it is chosen instead of showing nothing. */}
                 <p className="mt-4 text-sm text-graphite">
                   {item.deliveryDate || item.deliveryTimeSlot
-                    ? [item.deliveryDate && formatDeliveryDate(item.deliveryDate, locale), item.deliveryTimeSlot].filter(Boolean).join(" · ")
+                    ? [item.deliveryDate && formatDeliveryDate(item.deliveryDate, locale), timeSlotLabel(item.deliveryTimeSlot, locale)].filter(Boolean).join(" · ")
                     : copy.dateLater}
                 </p>
                 <button className="min-h-11 text-xs uppercase tracking-[0.08em] hover:underline" onClick={() => removeItem(item.id)}>{copy.remove}</button>

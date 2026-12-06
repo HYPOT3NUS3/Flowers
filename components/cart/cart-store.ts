@@ -25,8 +25,9 @@ type CartState = {
   addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
-  clearCart: () => void;
-  /** Puts back a bag that was just emptied (the Undo on the thank-you page). */
+  /** Takes out the arrangements of a request that was sent; anything added since stays. */
+  removeItems: (ids: string[]) => void;
+  /** Puts back the arrangements of a sent request (the Undo on the last-step page). */
   restoreItems: (items: CartItem[]) => void;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -60,16 +61,26 @@ export const useCart = create<CartState>()(
         set((state) => ({
           items: state.items.map((item) => (item.id === id ? { ...item, quantity: clampQuantity(quantity) } : item))
         })),
-      clearCart: () => set({ items: [] }),
-      restoreItems: (items) => set({ items: items.map((item) => ({ ...item, quantity: clampQuantity(item.quantity) })) }),
+      removeItems: (ids) => set((state) => ({ items: state.items.filter((item) => !ids.includes(item.id)) })),
+      restoreItems: (items) =>
+        set((state) => ({
+          items: [
+            ...items.map((item) => ({ ...item, quantity: clampQuantity(item.quantity) })),
+            ...state.items.filter((current) => !items.some((item) => item.id === current.id))
+          ]
+        })),
       openDrawer: () => set({ drawerOpen: true }),
       closeDrawer: () => set({ drawerOpen: false })
     }),
     {
       name: "flowers-boutique-cart",
       // Version 2: the catalogue was replaced and product ids were reused, so older saved bags are dropped.
-      version: 2,
-      migrate: () => ({ items: [] }),
+      // Version 3: times are saved as ids. Older bags held translated text, or a time nobody had picked
+      // (10:00-12:00 was preselected), so their time is cleared and asked for again at checkout.
+      version: 3,
+      migrate: (saved, version) => ({
+        items: version === 2 ? ((saved as { items?: CartItem[] } | null)?.items ?? []).map((item) => ({ ...item, deliveryTimeSlot: "" })) : []
+      }),
       // Only the items are remembered. The drawer must never reopen by itself on the next page.
       partialize: (state) => ({ items: state.items })
     }

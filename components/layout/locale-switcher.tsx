@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Locale, localeNames, locales } from "@/lib/localization/config";
@@ -14,14 +14,31 @@ export function switchLocale(pathname: string, nextLocale: Locale) {
   return parts.join("/") || `/${nextLocale}`;
 }
 
-function LocaleOptions({ locale, onPick }: { locale: Locale; onPick?: () => void }) {
+type HrefFor = (nextLocale: Locale) => string;
+
+// What an enquiry is about (/contact?product=...): kept when the language changes.
+const CONTEXT_PARAMS = ["product", "service", "event"];
+
+function WithContext({ children }: { children: (hrefFor: HrefFor) => React.ReactNode }) {
   const pathname = usePathname();
+  const search = useSearchParams();
+  const kept = new URLSearchParams(CONTEXT_PARAMS.flatMap((key) => (search.get(key) ? [[key, search.get(key)!]] : []))).toString();
+  return children((item) => `${switchLocale(pathname, item)}${kept ? `?${kept}` : ""}`);
+}
+
+/** Gives its children the address of this page in another language. Plain links are in the first HTML; the context joins on the device. */
+export function LocaleHrefs({ children }: { children: (hrefFor: HrefFor) => React.ReactNode }) {
+  const pathname = usePathname();
+  return <Suspense fallback={children((item) => switchLocale(pathname, item))}><WithContext>{children}</WithContext></Suspense>;
+}
+
+function LocaleOptions({ locale, onPick }: { locale: Locale; onPick?: () => void }) {
   const t = useTranslations("header");
 
-  return locales.map((item) => (
+  return <LocaleHrefs>{(hrefFor) => locales.map((item) => (
     <Link
       key={item}
-      href={switchLocale(pathname, item)}
+      href={hrefFor(item)}
       hrefLang={item}
       lang={item}
       aria-label={`${localeNames[item]}, ${t(`languageNames.${item}`)}`}
@@ -31,12 +48,12 @@ function LocaleOptions({ locale, onPick }: { locale: Locale; onPick?: () => void
     >
       {localeNames[item]}
     </Link>
-  ));
+  ))}</LocaleHrefs>;
 }
 
 /**
  * Header language switcher. Tablet and desktop: RU · EN · IT in one frosted pill.
- * Phones: a single pill with the current language that opens the three choices below it.
+ * Phones: the current language as plain text that opens the three choices below it.
  */
 export function LocaleSwitcher({ locale }: { locale: Locale }) {
   const t = useTranslations("header");
@@ -72,7 +89,7 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
       <button
         ref={triggerRef}
         type="button"
-        className="lang-glass-trigger lang-glass-surface"
+        className="lang-glass-trigger"
         aria-expanded={open}
         aria-controls={popoverId}
         aria-label={t("languageButton", { language: t(`languageNames.${locale}`) })}

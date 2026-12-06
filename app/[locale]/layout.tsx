@@ -56,9 +56,10 @@ export default async function LocaleLayout({
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <a href="#main" className="skip-link">{locale === "ru" ? "Перейти к содержанию" : locale === "it" ? "Vai al contenuto" : "Skip to content"}</a>
           {/* Events joins the main menu only while there are open dates; the page stays reachable from the footer. */}
           <Header locale={locale} showEvents={upcomingEvents().length > 0} />
-          <main className="site-main">{children}</main>
+          <main id="main" tabIndex={-1} className="site-main">{children}</main>
           <Footer locale={locale} />
           <CartDrawer locale={locale} />
           <FloatingWhatsApp locale={locale} />

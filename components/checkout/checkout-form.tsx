@@ -8,12 +8,13 @@ import { UseFormRegisterReturn, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { checkoutSchema } from "@/lib/validation/schemas";
 import { Locale } from "@/lib/localization/config";
-import { formatCurrency } from "@/lib/localization/strings";
+import { formatCurrency, text } from "@/lib/localization/strings";
 import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
+import { timeSlotLabel, timeSlots } from "@/lib/delivery/time-slots";
 import { saveLastRequest } from "@/lib/checkout/last-request";
 
 type CheckoutInput = z.input<typeof checkoutSchema>;
@@ -111,7 +112,7 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
       values.customerEmail ? `Email: ${values.customerEmail}` : null,
       ...recipientLines,
       `${pick(locale, "Адрес", "Address", "Indirizzo")}: ${address}`,
-      `${pick(locale, "Желаемые дата и время", "Preferred date and time", "Data e orario preferiti")}: ${formatDeliveryDate(values.deliveryDate, locale)}, ${values.deliveryTimeSlot}`,
+      `${pick(locale, "Желаемые дата и время", "Preferred date and time", "Data e orario preferiti")}: ${formatDeliveryDate(values.deliveryDate, locale)}, ${timeSlotLabel(values.deliveryTimeSlot, locale)}`,
       values.deliveryInstructions ? `${pick(locale, "Комментарий", "Notes", "Note")}: ${values.deliveryInstructions}` : null,
       values.conciergeContact ? `${pick(locale, "Контакт на месте", "On-site contact", "Contatto in loco")}: ${values.conciergeContact}` : null,
       values.blankCard
@@ -143,8 +144,8 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
     setManualErrors({});
     const message = buildMessage(parsed.data);
     const url = whatsappUrl(message);
-    // WhatsApp opens in a new tab (or the app) and this tab moves on to the thank-you page, which
-    // shows what was sent, offers WhatsApp again and empties the bag with an Undo.
+    // WhatsApp opens in a new tab (or the app) and this tab moves on to the last-step page, which
+    // shows the message, offers WhatsApp again and keeps the bag until the customer says it was sent.
     saveLastRequest({ message, url, items, sentAt: Date.now() });
     window.open(url, "_blank", "noopener,noreferrer");
     router.push(`/${locale}/order-success`);
@@ -177,7 +178,6 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
     date: pick(locale, "Желаемая дата", "Preferred date", "Data preferita"),
     time: pick(locale, "Желаемое время", "Preferred time", "Orario preferito"),
     choose: pick(locale, "Выберите", "Choose", "Scegli"),
-    anyTime: pick(locale, "Любое время", "Any time", "Qualsiasi orario"),
     instructions: pick(locale, "Комментарий к доставке (необязательно)", "Delivery notes (optional)", "Note per la consegna (facoltative)"),
     concierge: pick(locale, "Контакт консьержа или виллы (необязательно)", "Hotel concierge or villa contact (optional)", "Contatto concierge o villa (facoltativo)"),
     card: pick(locale, "Текст для открытки", "Card message", "Messaggio per il biglietto"),
@@ -270,10 +270,7 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
             {copy.time}
             <select className={field} aria-invalid={errorFor("deliveryTimeSlot") ? true : undefined} aria-describedby={errorFor("deliveryTimeSlot") ? "deliveryTimeSlot-note" : undefined} {...register("deliveryTimeSlot")}>
               <option value="">{copy.choose}</option>
-              <option>10:00-12:00</option>
-              <option>12:00-15:00</option>
-              <option>15:00-18:00</option>
-              <option>{copy.anyTime}</option>
+              {timeSlots.map((slot) => <option key={slot.id} value={slot.id}>{text(slot.label, locale)}</option>)}
             </select>
             {errorFor("deliveryTimeSlot") ? <span id="deliveryTimeSlot-note" className="text-xs text-red-700">{errorFor("deliveryTimeSlot")}</span> : null}
           </label>
@@ -286,9 +283,11 @@ function CheckoutFormInner({ locale, leadTimes, titles }: { locale: Locale; lead
             {copy.card}
             <textarea className={`${field} min-h-28`} {...register("cardMessage")} />
           </label>
-          <Checkbox label={copy.blankCard} props={register("blankCard")} />
-          <Checkbox label={copy.anonymousSender} props={register("anonymousSender")} />
-          <div className="mt-2 grid gap-3 border-t border-[var(--border)] pt-5">
+          <div className="grid gap-1">
+            <Checkbox label={copy.blankCard} props={register("blankCard")} />
+            <Checkbox label={copy.anonymousSender} props={register("anonymousSender")} />
+          </div>
+          <div className="grid gap-1 border-t border-[var(--border)] pt-4">
             <Checkbox label={copy.seasonal} props={register("seasonalDisclaimer")} error={errorFor("seasonalDisclaimer")} />
             <Checkbox label={consentLabel} props={register("terms")} error={errorFor("terms")} />
           </div>
@@ -353,8 +352,8 @@ function Input({
 
 function Checkbox({ label, props, error }: { label: React.ReactNode; props: UseFormRegisterReturn; error?: string }) {
   return (
-    <label className="flex min-h-11 items-start gap-3 text-sm">
-      <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" aria-invalid={error ? true : undefined} {...props} />
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm leading-6">
+      <input type="checkbox" className="check-box mt-0.5" aria-invalid={error ? true : undefined} {...props} />
       <span>{label}{error ? <span className="block text-xs text-red-700">{error}</span> : null}</span>
     </label>
   );

@@ -8,5 +8,7 @@ export default createMiddleware({
 });
 
 export const config = {
-  matcher: ["/", "/(ru|en|it)/:path*"]
+  // Every page address, so one without a language (/xyz, /shop) goes to the visitor's language.
+  // Files (anything with a dot), the API and Next's own addresses are left alone.
+  matcher: ["/", "/((?!api|_next|_vercel|.*\\..*).*)"]
 };

@@ -13,6 +13,7 @@ import { useCart } from "@/components/cart/cart-store";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { useEarliestDeliveryDate } from "@/lib/delivery/use-earliest-delivery-date";
 import { orderLeadHours } from "@/lib/delivery/lead-time";
+import { timeSlots } from "@/lib/delivery/time-slots";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 
 export function PurchasePanel({ product, locale }: { product: Product; locale: Locale }) {
@@ -22,14 +23,15 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   const minDate = useEarliestDeliveryDate(orderLeadHours([product.minimumLeadTimeHours]));
   const [dateError, setDateError] = useState(false);
   const tProduct = useTranslations("product");
-  const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("10:00-12:00");
+  const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("");
   const [pastBuy, setPastBuy] = useState(false);
   const [footerNear, setFooterNear] = useState(false);
   const buyRef = useRef<HTMLButtonElement>(null);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
-  const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to cart", "Aggiungi al carrello");
+  const optional = t("необязательно", "optional", "facoltativo");
+  const buyLabel = isBespoke ? t("Отправить запрос", "Send a request", "Invia una richiesta") : t("Добавить в корзину", "Add to bag", "Aggiungi al carrello");
 
   // Phones: a buy bar with the price appears only once the main button has been scrolled
   // past (above the screen), and steps aside again when the footer comes near, so it never
@@ -68,7 +70,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
       return;
     }
     addItem({
-      id: `${product.id}-${deliveryDate || "open"}-${deliveryTimeSlot}`,
+      id: `${product.id}-${deliveryDate || "open"}-${deliveryTimeSlot || "open"}`,
       slug: product.slug,
       title,
       price: product.exactPrice,
@@ -107,11 +109,11 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
   return (
     <div className="px-4 pt-6 md:sticky md:top-28 md:px-0 md:pt-0">
       <nav aria-label={t("Навигационная цепочка", "Breadcrumb", "Percorso di navigazione")} className="text-sm text-graphite">
-        <Link href={`/${locale}/shop`} className="underline-offset-4 hover:underline">{t("Коллекции", "Collections", "Collezioni")}</Link>
+        <Link href={`/${locale}/shop`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("Коллекции", "Collections", "Collezioni")}</Link>
         <span aria-hidden="true" className="mx-2">/</span>
         <span className="text-ink">{title}</span>
       </nav>
-      <h1 className="page-title mt-3">{title}</h1>
+      <h1 className="page-title mt-1">{title}</h1>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-2xl tabular-nums">{formatCurrency(product.exactPrice, locale)}</span>
         <span className="text-sm text-graphite">
@@ -124,7 +126,7 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
 
       <div className="mt-8 grid grid-cols-2 items-start gap-3">
         <label className="col-span-2 grid gap-1.5 text-sm">
-          {t("Дата доставки", "Delivery date", "Data di consegna")}
+          <span>{t("Дата доставки", "Delivery date", "Data di consegna")} <span className="text-graphite">({optional})</span></span>
           <input
             id="product-delivery-date"
             className="field-shell min-h-11 w-full min-w-0 px-3 text-base"
@@ -145,12 +147,10 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
           ) : null}
         </label>
         <label className="grid min-w-0 gap-1.5 text-sm">
-          {t("Временной интервал", "Time slot", "Fascia oraria")}
+          <span>{t("Время", "Time", "Orario")} <span className="text-graphite">({optional})</span></span>
           <select className="field-shell min-h-11 w-full min-w-0 px-3 text-base" value={deliveryTimeSlot} onChange={(event) => setDeliveryTimeSlot(event.target.value)}>
-            <option>10:00-12:00</option>
-            <option>12:00-15:00</option>
-            <option>15:00-18:00</option>
-            <option>{t("По договоренности", "By appointment", "Su appuntamento")}</option>
+            <option value="">{t("Выберите", "Choose", "Scegli")}</option>
+            {timeSlots.map((slot) => <option key={slot.id} value={slot.id}>{text(slot.label, locale)}</option>)}
           </select>
         </label>
         <div className="grid min-w-0 gap-1.5 text-sm">
@@ -159,6 +159,11 @@ export function PurchasePanel({ product, locale }: { product: Product; locale: L
         </div>
       </div>
       <button ref={buyRef} className="button-primary mt-5 w-full" onClick={buy}>{buyLabel}</button>
+      {isBespoke ? null : (
+        <p className="mt-3 text-center text-sm text-graphite">
+          {t("Сейчас ничего не оплачивается: мы подтвердим заявку в WhatsApp.", "No payment now: we confirm your request on WhatsApp.", "Nessun pagamento ora: confermiamo la richiesta su WhatsApp.")}
+        </p>
+      )}
 
       <ul className="mt-6 grid gap-3 border-y border-[var(--border)] py-5 text-sm text-graphite">
         <li className="flex items-center gap-3"><Truck size={18} strokeWidth={1.5} className="shrink-0 text-toile" aria-hidden="true" />{text(siteSettings.announcement, locale)}</li>

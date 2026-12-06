@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OrderSuccess } from "@/components/order/order-success";
 import { Locale } from "@/lib/localization/config";
+import { isPaidSession } from "@/lib/stripe/server";
 
 // Reached after "Send request on WhatsApp" (and, when card payment is switched on, after paying). Never indexed.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -14,5 +15,5 @@ export default async function OrderSuccessPage({
 }) {
   const { locale } = await params;
   const { session_id } = await searchParams;
-  return <OrderSuccess locale={locale} paid={Boolean(session_id)} />;
+  return <OrderSuccess locale={locale} paid={await isPaidSession(Array.isArray(session_id) ? session_id[0] : session_id)} />;
 }

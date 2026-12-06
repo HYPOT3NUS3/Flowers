@@ -13,7 +13,7 @@ export function ProductCard({ product, locale, eager = false }: { product: Produ
   const addItem = useCart((state) => state.addItem);
   const title = text(product.title, locale);
   const isBespoke = isBespokeProduct(product);
-  const addLabel = locale === "ru" ? "В корзину" : locale === "it" ? "Aggiungi al carrello" : "Add to cart";
+  const addLabel = locale === "ru" ? "В корзину" : locale === "it" ? "Aggiungi al carrello" : "Add to bag";
   // Made-to-order pieces are not added to the bag: the outlined button asks for a quote instead.
   const bespokeLabel = locale === "ru" ? "Запросить расчёт" : locale === "it" ? "Richiedi preventivo" : "Request a quote";
   const bespokeNote = locale === "ru" ? "Под заказ · цену подтверждаем" : locale === "it" ? "Su ordinazione · prezzo da confermare" : "Made to order · price confirmed by us";

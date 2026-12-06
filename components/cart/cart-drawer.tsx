@@ -14,9 +14,10 @@ export function CartDrawer({ locale }: { locale: Locale }) {
   const { items, drawerOpen, closeDrawer, removeItem, updateQuantity } = useCart();
   const { subtotal } = useCartTotals();
   const pathname = usePathname();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Close on navigation and on Escape.
+  // Close on navigation.
   useEffect(() => {
     closeDrawer();
   }, [pathname, closeDrawer]);
@@ -25,32 +26,41 @@ export function CartDrawer({ locale }: { locale: Locale }) {
     if (!drawerOpen) return;
     // Move keyboard focus into the dialog, and give it back to whatever opened it on close.
     const opener = document.activeElement as HTMLElement | null;
+    // showModal makes the page behind unreachable, so Tab stays in the bag.
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
     closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && closeDrawer();
-    window.addEventListener("keydown", onKey);
     document.documentElement.classList.add("drawer-open");
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("drawer-open");
       opener?.focus?.();
     };
-  }, [drawerOpen, closeDrawer]);
+  }, [drawerOpen]);
   const copy = {
-    bag: locale === "ru" ? "Корзина" : locale === "it" ? "Carrello" : "Cart",
-    close: locale === "ru" ? "Закрыть корзину" : locale === "it" ? "Chiudi il carrello" : "Close cart",
-    empty: locale === "ru" ? "Корзина пуста." : locale === "it" ? "Il carrello è vuoto." : "Your cart is empty.",
+    bag: locale === "ru" ? "Корзина" : locale === "it" ? "Carrello" : "Bag",
+    close: locale === "ru" ? "Закрыть корзину" : locale === "it" ? "Chiudi il carrello" : "Close bag",
+    empty: locale === "ru" ? "Корзина пуста." : locale === "it" ? "Il carrello è vuoto." : "Your bag is empty.",
     remove: locale === "ru" ? "Удалить" : locale === "it" ? "Rimuovi" : "Remove",
     qty: locale === "ru" ? "Количество" : locale === "it" ? "Quantità" : "Quantity",
     subtotal: locale === "ru" ? "Итого" : locale === "it" ? "Subtotale" : "Subtotal",
-    viewBag: locale === "ru" ? "Открыть корзину" : locale === "it" ? "Vedi carrello" : "View cart",
-    checkout: locale === "ru" ? "Оформить заказ" : locale === "it" ? "Procedi all'ordine" : "Checkout"
+    viewBag: locale === "ru" ? "Открыть корзину" : locale === "it" ? "Vedi carrello" : "View bag",
+    checkout: locale === "ru" ? "Оформить заявку" : locale === "it" ? "Continua con la richiesta" : "Continue to request"
   };
 
   if (!drawerOpen) return null;
 
   return (
-    <div data-lenis-prevent className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={copy.bag}>
-      <button className="cart-backdrop absolute inset-0 bg-ink/30" aria-label={copy.close} onClick={closeDrawer} />
+    <dialog
+      ref={dialogRef}
+      data-lenis-prevent
+      className="cart-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-ink"
+      aria-label={copy.bag}
+      onCancel={(event) => {
+        event.preventDefault();
+        closeDrawer();
+      }}
+      onClose={closeDrawer}
+    >
+      <button tabIndex={-1} className="cart-backdrop absolute inset-0 bg-ink/30" aria-label={copy.close} onClick={closeDrawer} />
       <aside className="cart-panel absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-porcelain shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
           <p className="font-serif text-2xl font-medium">{copy.bag}</p>
@@ -98,6 +108,6 @@ export function CartDrawer({ locale }: { locale: Locale }) {
           </div>
         </div>
       </aside>
-    </div>
+    </dialog>
   );
 }

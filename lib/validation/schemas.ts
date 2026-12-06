@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { timeSlots } from "@/lib/delivery/time-slots";
 
 /** Today's date in Italy as YYYY-MM-DD (the studio's calendar, not the visitor's). */
 export function todayInRome() {
@@ -37,7 +38,7 @@ export const checkoutSchema = z
     town: z.string().trim().min(2, "Enter the town."),
     postalCode: optionalText,
     deliveryDate: z.string().min(1, "Choose a delivery date."),
-    deliveryTimeSlot: z.string().min(1, "Choose a delivery time slot."),
+    deliveryTimeSlot: z.string().refine((id) => timeSlots.some((slot) => slot.id === id), "Choose a delivery time slot."),
     deliveryInstructions: optionalText,
     conciergeContact: optionalText,
     cardMessage: optionalText,

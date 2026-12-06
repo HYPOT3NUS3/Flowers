@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MessageCircle } from "lucide-react";
@@ -23,7 +23,16 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
   const errorId = useId();
   // Today on Lake Como, read on the device only (no server/client mismatch at midnight).
   const today = useEarliestDeliveryDate(0);
-  const [status, setStatus] = useState<"idle" | "success">("idle");
+  // The WhatsApp link of the prepared message: set, the last step shows instead of the form.
+  const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
+  const lastStepRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!preparedUrl) return;
+    // The form is replaced by the last step: bring its heading into view and to screen readers.
+    lastStepRef.current?.scrollIntoView({ block: "center" });
+    lastStepRef.current?.focus({ preventScroll: true });
+  }, [preparedUrl]);
   const {
     register,
     handleSubmit,
@@ -51,8 +60,10 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
       "",
       values.message
     ].filter((line): line is string => line !== null).join("\n").trim();
-    setStatus("success");
-    window.location.assign(whatsappUrl(message));
+    // Same as the checkout: WhatsApp opens in a new tab (or the app) and the site stays here.
+    const url = whatsappUrl(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setPreparedUrl(url);
   }
 
   const required = { name: true, phone: true, message: true } as Record<string, boolean>;
@@ -99,14 +110,43 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
           <span className="mt-1 block">{subject}</span>
         </p>
       ) : null}
-      <div className="grid gap-2">
-        <a href={whatsappUrl(greeting)} className="button-secondary inline-flex w-full items-center justify-center gap-2 md:w-auto md:justify-self-start">
+      {preparedUrl ? (
+        <div className="surface-panel rounded-xl p-5 md:p-7">
+          <h3 ref={lastStepRef} tabIndex={-1} className="checkout-heading outline-none">
+            {pick(locale, "Последний шаг: нажмите «Отправить» в WhatsApp", "One last step: press Send in WhatsApp", "Ultimo passo: premi Invia su WhatsApp")}
+          </h3>
+          <p className="mt-3 text-sm leading-6 text-graphite">
+            {pick(
+              locale,
+              "Ваше сообщение уже готово в WhatsApp. Мы получим его только после того, как вы нажмёте там «Отправить».",
+              "Your message is ready in WhatsApp. We receive it only once you press Send there.",
+              "Il messaggio è pronto su WhatsApp. Lo riceviamo solo quando premi Invia."
+            )}
+          </p>
+          <div className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap">
+            <a href={preparedUrl} target="_blank" rel="noopener noreferrer" className="button-primary">{pick(locale, "Открыть WhatsApp ещё раз", "Open WhatsApp again", "Apri di nuovo WhatsApp")}</a>
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => {
+                setPreparedUrl(null);
+                requestAnimationFrame(() => formRef.current?.querySelector("input")?.focus());
+              }}
+            >
+              {pick(locale, "Изменить сообщение", "Edit the message", "Modifica il messaggio")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <div className={preparedUrl ? "hidden" : "grid gap-2"}>
+        <a href={whatsappUrl(greeting)} target="_blank" rel="noopener noreferrer" className="button-secondary inline-flex w-full items-center justify-center gap-2 md:w-auto md:justify-self-start">
           <MessageCircle size={17} aria-hidden="true" />
           {pick(locale, "Написать сразу в WhatsApp", "Message us on WhatsApp", "Scrivici subito su WhatsApp")}
         </a>
         <p className="text-xs text-graphite">{pick(locale, "или оставьте пару деталей — мы ответим в WhatsApp:", "or leave a few details and we will reply on WhatsApp:", "oppure lascia qualche dettaglio e ti rispondiamo su WhatsApp:")}</p>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className={`grid gap-x-4 gap-y-3 ${compact ? "" : "md:grid-cols-2"}`}>
+      {/* Hidden, not removed, after sending: "Edit the message" brings back everything typed. */}
+      <form ref={formRef} onSubmit={handleSubmit(onSubmit)} noValidate className={`${preparedUrl ? "hidden" : "grid"} gap-x-4 gap-y-3 ${compact ? "" : "md:grid-cols-2"}`}>
         {inputs.map(({ field, type, autoComplete }) => (
           <label key={field} className="grid min-w-0 gap-1.5 text-sm font-medium">
             <span>{labelFor(field)}</span>
@@ -137,9 +177,6 @@ export function EnquiryForm({ locale, compact = false, subject }: { locale: Loca
         </label>
         <div className={compact ? "" : "md:col-span-2"}>
           <button className="button-primary w-full md:w-auto">{pick(locale, "Отправить в WhatsApp", "Send on WhatsApp", "Invia su WhatsApp")}</button>
-          {status === "success" ? (
-            <p role="status" className="mt-3 text-sm text-graphite">{pick(locale, "Открываем WhatsApp с вашим запросом. Нажмите там «Отправить».", "Opening WhatsApp with your request. Press Send there.", "Apriamo WhatsApp con la tua richiesta. Premi Invia.")}</p>
-          ) : null}
         </div>
       </form>
     </div>

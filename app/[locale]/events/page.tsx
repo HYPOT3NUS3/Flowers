@@ -19,7 +19,8 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
     label: pick("Календарь", "Schedule", "Calendario"),
     title: pick("Мероприятия и мастер-классы", "Events and workshops", "Eventi e workshop"),
     archive: pick("Как это было", "Past events", "Eventi passati"),
-    emptyTitle: pick("Сейчас открытых дат нет", "No open dates right now", "Al momento non ci sono date aperte"),
+    privateLabel: pick("По запросу", "On request", "Su richiesta"),
+    emptyTitle: pick("Частный мастер-класс для вашей компании", "A private workshop for your group", "Un workshop privato per il tuo gruppo"),
     emptyText: pick(
       "Мы проводим мастер-классы и цветочные встречи для небольших компаний, в том числе частным образом: для гостей виллы, девичника или команды. Напишите, что вы задумали, и мы предложим формат и дату.",
       "We host workshops and flower gatherings for small groups, including private ones for villa guests, a bridal party or a team. Tell us what you have in mind and we will suggest a format and a date.",
@@ -32,7 +33,7 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
     <section className="container-shell py-8 md:py-16">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <p className="label text-toile">{copy.label}</p>
+          <p className="label text-toile">{events.length ? copy.label : copy.privateLabel}</p>
           <h1 className="page-title editorial-italic mt-4 max-w-full break-words">{copy.title}</h1>
         </div>
         {hasArchive ? <Link href={`/${locale}/events/archive`} className="button-secondary self-start md:self-auto">{copy.archive}</Link> : null}

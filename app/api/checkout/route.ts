@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { getStripe } from "@/lib/stripe/server";
+import { cardPaymentsEnabled, getStripe } from "@/lib/stripe/server";
 import { checkoutRequestSchema, PricingFailure, priceOrder } from "@/lib/checkout/price-order";
 import { formatDeliveryDate } from "@/lib/delivery/earliest-date";
 import { defaultLocale, isLocale, Locale } from "@/lib/localization/config";
@@ -23,12 +23,7 @@ function failureMessage(failure: PricingFailure, t: CheckoutApiTranslator, local
   }
 }
 
-/**
- * Card payment is switched off: orders are requests confirmed on WhatsApp.
- * The route answers 404 unless CARD_PAYMENTS_ENABLED is exactly "true" (test keys only until launch).
- */
-const cardPaymentsEnabled = () => process.env.CARD_PAYMENTS_ENABLED === "true";
-
+/** Card payment is switched off: orders are requests confirmed on WhatsApp, and this route answers 404. */
 export async function POST(request: Request) {
   if (!cardPaymentsEnabled()) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { navItems, siteSettings } from "@/content/site";
@@ -11,12 +10,11 @@ import { useCart, useCartTotals } from "@/components/cart/cart-store";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { whatsappUrl } from "@/lib/contact/whatsapp";
-import { LocaleSwitcher, switchLocale } from "@/components/layout/locale-switcher";
+import { LocaleHrefs, LocaleSwitcher } from "@/components/layout/locale-switcher";
 
 export function Header({ locale, showEvents }: { locale: Locale; showEvents: boolean }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
   useEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;
@@ -36,7 +34,7 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
     closeMenu: locale === "ru" ? "Закрыть меню" : locale === "it" ? "Chiudi menu" : "Close menu",
     home: locale === "ru" ? "Flowers Boutique, главная" : locale === "it" ? "Flowers Boutique, home" : "Flowers Boutique home",
     search: locale === "ru" ? "Поиск по каталогу" : locale === "it" ? "Cerca nel catalogo" : "Search catalogue",
-    shoppingBag: locale === "ru" ? "Открыть корзину" : locale === "it" ? "Apri il carrello" : "Open cart",
+    shoppingBag: locale === "ru" ? "Открыть корзину" : locale === "it" ? "Apri il carrello" : "Open bag",
     contacts: locale === "ru" ? "Контакты" : locale === "it" ? "Contatti" : "Contacts"
   };
 
@@ -54,7 +52,7 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
 
             <nav className="hidden min-w-0 items-center justify-start gap-0.5 min-[1120px]:flex xl:gap-1">
               {leftLinks.map((item) => (
-                <Link key={item.href} href={item.href} className="rounded-full px-2 py-2 text-center text-xs leading-snug uppercase tracking-[0.07em] transition hover:bg-ink hover:text-porcelain">
+                <Link key={item.href} href={item.href} className="rounded-full px-2 py-2 text-center text-xs leading-snug xl:text-[0.8125rem] uppercase tracking-[0.07em] transition hover:bg-ink hover:text-porcelain">
                   {text(item.label, locale)}
                 </Link>
               ))}
@@ -67,7 +65,7 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
             <div className="flex min-w-0 items-center justify-end gap-1 min-[1120px]:gap-2">
               <nav className="hidden min-w-0 items-center justify-end gap-0.5 min-[1120px]:flex xl:gap-1">
                 {rightLinks.map((item) => (
-                  <Link key={item.href} href={item.href} className="rounded-full px-2 py-2 text-center text-xs leading-snug uppercase tracking-[0.07em] transition hover:bg-ink hover:text-porcelain">
+                  <Link key={item.href} href={item.href} className="rounded-full px-2 py-2 text-center text-xs leading-snug xl:text-[0.8125rem] uppercase tracking-[0.07em] transition hover:bg-ink hover:text-porcelain">
                     {text(item.label, locale)}
                   </Link>
                 ))}
@@ -101,10 +99,10 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
         </div>
         <nav className="container-shell mt-2 flex flex-col gap-2.5 pb-10">
           <div className="mb-2 grid grid-cols-3 gap-3">
-            {locales.map((item) => (
+            <LocaleHrefs>{(hrefFor) => locales.map((item) => (
               <Link
                 key={item}
-                href={switchLocale(pathname, item)}
+                href={hrefFor(item)}
                 hrefLang={item}
                 aria-current={item === locale ? "page" : undefined}
                 className={`mobile-locale-pill ${item === locale ? "mobile-locale-pill-active" : ""}`}
@@ -112,7 +110,7 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
               >
                 {localeNames[item]}
               </Link>
-            ))}
+            ))}</LocaleHrefs>
           </div>
           {links.map((item) => (
             <Link key={item.href} href={item.href} className="mobile-menu-link" onClick={() => setOpen(false)}>

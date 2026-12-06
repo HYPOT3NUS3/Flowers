@@ -56,38 +56,19 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
   }, [category, locale, query, sort]);
 
   const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
-  const chipRow = useRef<HTMLDivElement>(null);
-  const [chipsMore, setChipsMore] = useState(true);
-  const updateChipsMore = (row: HTMLElement) => setChipsMore(row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
-  useEffect(() => {
-    const row = chipRow.current;
-    if (!row) return;
-    const check = () => updateChipsMore(row);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
 
   return (
     <div className="pb-16 md:pb-24">
       <div className="container-shell">
-        <div className="border-y border-[var(--border)] py-4">
-          {/* Phones: the row scrolls sideways; a fade on the right edge shows there is more, until the end is reached. */}
-          <div
-            className="chip-row"
-            role="group"
-            aria-label={t("Категория", "Category", "Categoria")}
-            data-more={chipsMore}
-            ref={chipRow}
-            onScroll={(event) => updateChipsMore(event.currentTarget)}
-          >
+        <div className="mt-5 border-y border-[var(--border)] py-4">
+          <div className="chip-row" role="group" aria-label={t("Категория", "Category", "Categoria")}>
             {categories.map((item) => (
               <button key={item.id} className="chip" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>
                 {text(item.label, locale)}
               </button>
             ))}
           </div>
-          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 md:grid-cols-[20rem_auto] md:justify-between">
             <label className="field-shell flex min-w-0 items-center px-3">
               <Search size={17} className="shrink-0 text-graphite" aria-hidden="true" />
               <span className="sr-only">{t("Поиск", "Search", "Cerca")}</span>
@@ -97,12 +78,12 @@ export function ShopCatalogue({ locale }: { locale: Locale }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base md:text-sm"
-                placeholder={t("Поиск букетов", "Search bouquets", "Cerca bouquet")}
+                placeholder={t("Поиск", "Search bouquets", "Cerca bouquet")}
               />
             </label>
             <label className="field-shell flex items-center">
               <span className="sr-only">{t("Сортировка", "Sort", "Ordina")}</span>
-              <select className="min-h-11 bg-transparent pl-3 pr-2 text-base md:text-sm" value={sort} onChange={(event) => setSort(event.target.value)}>
+              <select className="min-h-11 bg-transparent pl-3 text-base md:text-sm" value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="featured">{t("Рекомендуемые", "Featured", "Consigliati")}</option>
                 <option value="price-asc">{t("Цена ↑", "Price ↑", "Prezzo ↑")}</option>
                 <option value="price-desc">{t("Цена ↓", "Price ↓", "Prezzo ↓")}</option>

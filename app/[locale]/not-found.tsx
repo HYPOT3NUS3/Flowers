@@ -10,7 +10,7 @@ export default function LocaleNotFound() {
   const locale: Locale = isLocale(rawLocale || "") ? rawLocale as Locale : "en";
 
   return (
-    <main className="grid min-h-screen place-items-center bg-ivory px-6 text-center">
+    <section className="grid min-h-screen place-items-center bg-ivory px-6 text-center">
       <div>
         <p className="label">404</p>
         <h1 className="page-title mt-4">
@@ -20,6 +20,6 @@ export default function LocaleNotFound() {
           {locale === "ru" ? "На главную" : locale === "it" ? "Torna alla home" : "Return home"}
         </Link>
       </div>
-    </main>
+    </section>
   );
 }
