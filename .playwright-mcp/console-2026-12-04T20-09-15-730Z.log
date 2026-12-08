@@ -1,0 +1,4 @@
+[  710655ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3102/_next/image?url=%2Fphotos%2Fmarriage-proposal-boat-peonies.jpg&w=828&q=85:1
+[  710658ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3102/_next/image?url=%2Fphotos%2Fevents-workshop-florist.jpg&w=384&q=85:1
+[  710762ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3102/assets/logo/boutique-flowers-logo.png:1
+[  710764ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3102/assets/logo/boutique-flowers-logo.png:1
