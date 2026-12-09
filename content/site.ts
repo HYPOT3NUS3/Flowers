@@ -73,7 +73,7 @@ export const services = [
   {
     slug: "marriage-proposals",
     href: "/proposals",
-    title: { ru: "Предложения руки и сердца", en: "Marriage proposals", it: "Proposte di matrimonio" },
+    title: { ru: "Предложение руки и сердца", en: "Marriage proposal", it: "Proposta di matrimonio" },
     body: {
       ru: "Романтичные цветочные сцены на озере Комо для самого важного «да».",
       en: "Romantic floral scenes on Lake Como for the most important yes.",

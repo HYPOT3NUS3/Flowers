@@ -12,18 +12,44 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 export default async function ProposalsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = (ru: string, en: string, it: string) => (locale === "ru" ? ru : locale === "it" ? it : en);
   return (
     <ServicePage
       locale={locale}
       photo={photos.services["marriage-proposals"]}
       href="/proposals"
-      title={locale === "ru" ? "Предложения руки и сердца" : locale === "it" ? "Proposte di matrimonio" : "Marriage proposals"}
-      body={locale === "ru" ? "Цветочное оформление романтических локаций, лодок и вилл для самого важного вопроса в вашей жизни." : locale === "it" ? "Allestimenti floreali per location romantiche, barche e ville, pensati per le vostre dichiarazioni più importanti." : "Floral styling for romantic locations, boats and villas for the question that matters most."}
+      title={t("Предложение руки и сердца", "Marriage proposal", "Proposta di matrimonio")}
+      body={t(
+        "Создаём романтическое флористическое оформление для одного из самых трогательных моментов вашей жизни: изысканные цветочные композиции на борту лодки, индивидуальный декор на исторических виллах или на небольших террасах с видом на озеро Комо. Каждая деталь продумана, чтобы этот особенный день стал частью вашей красивой истории любви.",
+        "We create romantic floral styling for one of the most touching moments of your life: exquisite flower arrangements on board a boat, bespoke decor at historic villas or on small terraces overlooking Lake Como. Every detail is thought through, so that this special day becomes part of your beautiful love story.",
+        "Creiamo allestimenti floreali romantici per uno dei momenti più emozionanti della vostra vita: raffinate composizioni floreali a bordo di una barca, decorazioni su misura in ville storiche o su piccole terrazze con vista sul Lago di Como. Ogni dettaglio è pensato perché questo giorno speciale diventi parte della vostra bella storia d'amore."
+      )}
       cta={locale === "ru" ? "Спланировать предложение" : locale === "it" ? "Organizza la tua proposta" : "Plan your proposal"}
       steps={[
-        { title: locale === "ru" ? "Расскажите о плане" : locale === "it" ? "Raccontaci il tuo piano" : "Tell us your plan", text: locale === "ru" ? "Где и когда: лодка, вилла, терраса с видом на озеро. Можно написать нам заранее и без подробностей." : locale === "it" ? "Dove e quando: una barca, una villa, una terrazza sul lago. Puoi scriverci in anticipo, anche senza dettagli." : "Where and when: a boat, a villa, a terrace over the lake. You can write to us early, even without details." },
-        { title: locale === "ru" ? "Предлагаем оформление" : locale === "it" ? "Proponiamo l'allestimento" : "We suggest the styling", text: locale === "ru" ? "Цветы и декор под место, сезон и ваш бюджет." : locale === "it" ? "Fiori e decorazioni adatti al luogo, alla stagione e al tuo budget." : "Flowers and decor to suit the place, the season and your budget." },
-        { title: locale === "ru" ? "Всё готово к моменту" : locale === "it" ? "Tutto pronto per il momento" : "Ready for the moment", text: locale === "ru" ? "Детали подтверждаем в WhatsApp, и к назначенному времени всё готово." : locale === "it" ? "Confermiamo i dettagli su WhatsApp e tutto è pronto all'ora stabilita." : "We confirm the details on WhatsApp, and everything is ready at the agreed time." }
+        {
+          title: t("Обсуждаем ваше событие", "We discuss your event", "Parliamo del tuo evento"),
+          text: t(
+            "Укажите желаемую дату, место проведения и поделитесь своими пожеланиями. Мы поможем определиться с деталями, даже если у вас пока нет готовой концепции.",
+            "Tell us the date and place you have in mind and share your wishes. We will help you settle the details, even if you don't have a ready concept yet.",
+            "Indicaci la data e il luogo che desideri e raccontaci i tuoi desideri. Ti aiuteremo a definire i dettagli, anche se non hai ancora un'idea precisa."
+          )
+        },
+        {
+          title: t("Создаём индивидуальную концепцию", "We create a concept for you", "Creiamo un progetto su misura"),
+          text: t(
+            "Предлагаем флористическое оформление и декор с учётом особенностей локации, сезона, ваших предпочтений и бюджета.",
+            "We suggest floral styling and decor to suit the location, the season, your preferences and your budget.",
+            "Proponiamo allestimento floreale e decorazioni in base al luogo, alla stagione, alle tue preferenze e al tuo budget."
+          )
+        },
+        {
+          title: t("Воплощаем вашу идею", "We bring your idea to life", "Realizziamo la tua idea"),
+          text: t(
+            "Согласовываем все детали в WhatsApp, организуем доставку и оформление к назначенному времени. Вам остаётся наслаждаться особенным моментом.",
+            "We agree every detail on WhatsApp and arrange delivery and styling for the agreed time. All that is left for you is to enjoy the special moment.",
+            "Concordiamo ogni dettaglio su WhatsApp e organizziamo consegna e allestimento per l'ora stabilita. A te resta solo da goderti questo momento speciale."
+          )
+        }
       ]}
     />
   );

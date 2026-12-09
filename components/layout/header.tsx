@@ -40,7 +40,7 @@ export function Header({ locale, showEvents }: { locale: Locale; showEvents: boo
 
   return (
     <>
-      <div className="border-b border-[var(--border)] bg-porcelain px-4 py-1.5 text-center text-xs uppercase tracking-[0.1em] text-graphite">
+      <div className="announcement-bar border-b border-[var(--border)] bg-porcelain px-4 py-1.5 text-center text-xs uppercase tracking-[0.1em] text-graphite">
         {text(siteSettings.announcement, locale)}
       </div>
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-porcelain min-[1120px]:static">

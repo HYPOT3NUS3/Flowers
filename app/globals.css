@@ -83,6 +83,108 @@
   --button-light-text: var(--ink);
 }
 
+/* ===== PALETTE: BOUQUET (proposal, 2026-12-09, NOT the default until approved) =====
+   Taken from the reference bouquet: lemon carnations and kale, orange berries, powder-pink
+   garden roses, hot-pink and red pincushion flowers, on white paper.
+   Preview with ?palette=bouquet on any page. Rules of use, so the page stays calm:
+   - cream is the ground everywhere; colour sits in a few named zones, never on body text;
+   - lemon: top delivery bar, quiet info bands, hover on light controls;
+   - powder pink: menu hover, form focus, the About panel, tinted surfaces;
+   - bright pink: the primary action (buttons, selected collection chip), italic accent words;
+   - orange: small signals only (bag count, link underline, labels on pale ground);
+   - deep berry: footer. Text is always the warm near-black ink.
+   Contrast checked: ink on lemon 12:1, on powder 11.8:1, white on pink 5.4:1, pink text on cream 5.9:1. */
+:root[data-palette="bouquet"] {
+  --ivory: #fbf7ea;
+  --ivory-tw: #fbf7ea;
+  --porcelain: #fffdf6;
+  --porcelain-tw: #fffdf6;
+  --graphite: #6a5b57;
+  --graphite-tw: #5f504d;
+  --ink: #2e2022;
+  --ink-rgb: 46 32 34;
+  --toile: #b3225f;
+  --toile-rgb: 179 34 95;
+  --toile-deep: #3a1c28;
+  --powder: #f6d9d8;
+  --powder-rgb: 246 217 216;
+  --aqua: #f6d9d8;
+  --aqua-rgb: 246 217 216;
+  --aqua-deep: #e58aa6;
+  --aqua-deep-rgb: 229 138 166;
+  --champagne: #e8841f;
+  --lemon: #f3e47e;
+  --lemon-soft: #f8f0bd;
+  --orange: #e8841f;
+  --orange-deep: #b8530b;
+  --scrim-rgb: 36 20 26;
+  --tint: var(--powder);
+  --tint-rgb: var(--powder-rgb);
+  --on-tint: var(--ink);
+  --band-muted-text: #5f504d;
+  --on-dark-accent: #f3e47e;
+  --on-dark-accent-rgb: 243 228 126;
+  --hero-accent: var(--ivory);
+  --button-dark: #c42468;
+  --button-dark-hover: #a51c55;
+  --button-dark-text: #fffdf6;
+  --button-light: #f3e47e;
+  --button-light-hover: #eed85a;
+  --button-light-text: var(--ink);
+  --border: rgb(var(--ink-rgb) / 0.14);
+  --shadow-soft: 0 24px 70px rgb(94 30 52 / 0.10);
+  --shadow-lift: 0 30px 90px rgb(94 30 52 / 0.16);
+}
+
+:root[data-palette="bouquet"] .announcement-bar {
+  background: var(--lemon);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+:root[data-palette="bouquet"] .bespoke-band {
+  background: var(--lemon-soft);
+}
+
+:root[data-palette="bouquet"] .studio-story-band {
+  background: var(--porcelain);
+}
+
+:root[data-palette="bouquet"] .cart-badge {
+  background: var(--orange-deep);
+  color: #fffdf6;
+}
+
+:root[data-palette="bouquet"] .chip[aria-pressed="true"] {
+  background: var(--button-dark);
+  border-color: var(--button-dark);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-palette="bouquet"] .chip:not([aria-pressed="true"]):hover {
+    background: var(--lemon-soft);
+    border-color: var(--orange);
+  }
+}
+
+:root[data-palette="bouquet"] .site-footer .brand-logo {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-palette="bouquet"] .text-link {
+  background-image: linear-gradient(var(--orange), var(--orange));
+  background-size: 100% 2px;
+}
+
+:root[data-palette="bouquet"] .service-step-number {
+  color: var(--orange-deep);
+}
+
+:root[data-palette="bouquet"] ::selection {
+  background: var(--lemon);
+  color: var(--ink);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1135,6 +1237,68 @@ input[type="search"]::-webkit-search-decoration {
 @media (min-width: 768px) {
   .home-hero .hero-copy {
     padding-left: max(clamp(1rem, 2.5vw, 2.5rem), calc((100vw - 1480px) / 2));
+  }
+}
+
+/* Phone home hero: the terrace photograph fills the first screen. The two-line headline sits in the
+   photo's own sky, to the right of the stone column, so it never covers the column or the hills.
+   The buttons sit on the flowers at the bottom. */
+@media (max-width: 767px) {
+  .home-hero.hero-sky {
+    min-height: calc(100svh - 5.25rem);
+    background: #acb4ca;
+  }
+
+  .hero-sky .hero-photo {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A soft veil of the sky's own tone behind the words, and a darker one under the buttons. */
+  .hero-sky .hero-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(172 180 202 / 0.55) 0%, rgb(172 180 202 / 0.25) 22%, rgb(172 180 202 / 0) 36%),
+      linear-gradient(to top, rgb(var(--scrim-rgb) / 0.42) 0%, rgb(var(--scrim-rgb) / 0) 26%);
+  }
+
+  .hero-sky .hero-copy {
+    padding: 1.75rem 1rem 0;
+  }
+
+  .hero-sky .hero-sky-text {
+    margin-left: auto;
+    width: min(72%, 17.5rem);
+  }
+
+  .hero-sky .hero-title {
+    font-size: clamp(1.8rem, 9.4vw, 2.7rem);
+    line-height: 1.04;
+  }
+
+  /* The Italian first line is longer: a smaller size keeps the headline on two lines. */
+  .hero-sky .hero-title:lang(it) {
+    font-size: clamp(1.5rem, 7.8vw, 2.3rem);
+  }
+
+  .hero-sky .hero-lede {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .hero-sky .hero-actions {
+    margin-top: auto;
+    /* Clear the round WhatsApp button that floats in the bottom-right corner. */
+    padding-bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.75rem);
+  }
+
+  .hero-sky .hero-actions .button-primary {
+    box-shadow: 0 10px 24px -10px rgb(var(--scrim-rgb) / 0.6);
   }
 }
 

@@ -48,10 +48,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(florist) }} />
-      {/* 1. Hero: the studio's own bouquet on the lake. Phones: photograph, headline and both buttons
-          in one screen. From tablet up: copy beside the photograph, which bleeds to the screen edge. */}
-      <section className="home-hero relative isolate flex flex-col md:grid md:min-h-[min(calc(100svh-6.75rem),900px)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <div data-enter className="hero-photo relative h-[41svh] min-h-[13rem] overflow-hidden md:col-start-2 md:row-start-1 md:h-auto">
+      {/* 1. Hero: the villa terrace above the lake. Phones: the photograph fills the first screen, the
+          two-line headline sits in its sky to the right of the stone column, the buttons sit on the
+          flowers at the bottom. From tablet up: copy beside the photograph, which bleeds to the edge. */}
+      <section className="home-hero hero-sky relative isolate flex flex-col md:grid md:min-h-[min(calc(100svh-6.75rem),900px)] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div data-enter className="hero-photo relative overflow-hidden md:col-start-2 md:row-start-1">
           <Image
             src={photos.hero.src}
             alt={text(photos.hero.alt, locale)}
@@ -63,10 +64,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
             style={{ objectPosition: photos.hero.focus.hero }}
           />
         </div>
-        <div className="hero-copy flex flex-col justify-center px-4 pb-10 pt-6 text-ink md:col-start-1 md:row-start-1 md:py-16 md:pr-12">
-          <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} className="editorial-title hero-title max-w-[11ch] max-md:max-w-none max-md:!text-[clamp(2.4rem,11vw,3.4rem)]" />
-          <p data-enter className="mt-3 max-w-md text-base leading-7 text-graphite md:mt-8 md:text-lg">{text(homeCopy.heroText, locale)}</p>
-          <div data-enter className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap md:mt-8">
+        <div className="hero-copy relative z-10 flex flex-1 flex-col text-ink md:col-start-1 md:row-start-1 md:justify-center md:py-16 md:pr-12">
+          <div className="hero-sky-text">
+            <HeroTitle text={text(homeCopy.heroTitle, locale)} accent={pick("озере Комо", "Lake Como", "Lago di Como")} breakBeforeAccent className="editorial-title hero-title max-w-[11ch] max-md:max-w-none" />
+            <p data-enter className="hero-lede mt-3 max-w-md text-base leading-7 text-graphite md:mt-8 md:text-lg">{text(homeCopy.heroText, locale)}</p>
+          </div>
+          <div data-enter className="hero-actions mt-5 grid gap-2.5 sm:flex sm:flex-wrap md:mt-8">
             <Link href={`/${locale}/shop`} className="button-primary">{shopLabel}</Link>
             <Link href={`/${locale}/contact?service=bespoke`} className="button-secondary !bg-porcelain">
               {pick("Букет под ваш бюджет", "A bouquet to your budget", "Un bouquet per il tuo budget")}

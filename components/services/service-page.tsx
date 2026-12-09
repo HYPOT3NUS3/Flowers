@@ -69,7 +69,11 @@ export function ServicePage({
         <div className="hero-copy flex flex-col justify-center px-4 py-8 text-ink md:col-start-1 md:row-start-1 md:py-16 md:pr-12">
           <HeroTitle text={title} className="page-title hero-title max-w-[12ch] break-words md:max-lg:!text-[2.25rem]" />
           <div data-enter className="mt-6 max-w-md">
-            <p className="text-base leading-7 text-graphite md:text-lg">{body}</p>
+            <div className="space-y-4 text-base leading-7 text-graphite md:text-lg">
+              {body.split("\n\n").map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
             <Link href={`#${formId}`} className="button-primary mt-6 w-full sm:w-auto">
               {cta ?? t("Отправить запрос", "Send a request", "Invia una richiesta")}
             </Link>

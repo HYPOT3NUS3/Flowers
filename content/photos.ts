@@ -102,8 +102,8 @@ const studio: Photo = {
 };
 
 export const photos = {
-  /** Home, first screen: the studio's bouquet on the lake. */
-  hero: proposal,
+  /** Home, first screen: the villa terrace above the lake (the headline sits in its sky). */
+  hero: terrace,
   weddings: wedding,
   /** Home: studio section beside the philosophy. */
   studio,

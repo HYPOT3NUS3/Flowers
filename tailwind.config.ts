@@ -9,11 +9,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ivory: "#F7F4EC",
-        porcelain: "#FDFBF6",
+        ivory: "var(--ivory-tw, #F7F4EC)",
+        porcelain: "var(--porcelain-tw, #FDFBF6)",
         // Palette colours come from the CSS variables in app/globals.css, so one switch there changes them all.
         ink: "rgb(var(--ink-rgb) / <alpha-value>)",
-        graphite: "#545B66",
+        graphite: "var(--graphite-tw, #545B66)",
         powder: "rgb(var(--powder-rgb) / <alpha-value>)",
         toile: "rgb(var(--toile-rgb) / <alpha-value>)",
         tint: "rgb(var(--tint-rgb) / <alpha-value>)",

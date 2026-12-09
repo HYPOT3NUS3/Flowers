@@ -60,7 +60,11 @@ export default async function LocaleLayout({
 
   // Colour palette: warm graphite and champagne by default. For the original blue, add data-palette="toile-blue" to <html>.
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* TEMPORARY, for the colour review: open any page with ?palette=bouquet to preview the new colours, ?palette=default to go back. Remove after approval. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var q=new URLSearchParams(location.search).get("palette"),k="flowers-palette";if(q)sessionStorage.setItem(k,q);var v=sessionStorage.getItem(k);if(v&&v!=="default")document.documentElement.dataset.palette=v}catch(e){}` }} />
+      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <a href="#main" className="skip-link">{locale === "ru" ? "Перейти к содержанию" : locale === "it" ? "Vai al contenuto" : "Skip to content"}</a>
